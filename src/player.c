@@ -3,7 +3,6 @@
 #include <string.h> 
 
 struct player_t{
-    char const* name;
     enum player_color_t color;
     vertex_t position;
     unsigned int remaining_walls;
@@ -12,17 +11,17 @@ struct player_t{
 
 struct player_t* players[NUM_PLAYERS];
 
-char const* get_player_name(){
     /* Access to player informations
  * RETURNS:
  * - the player name as an [a-zA-Z0-9 -_]* string
- */
+ */ 
+char const* get_player_name(){
+
+    return "random";
 }
 
 
 
-
-void initialize(unsigned int player_id, struct graph_t* graph){
     /* Player initialization. Is called once before the start of the game.
  * PARAM:
  * - player_id:    the id of the player, between 0 and NUM_PLAYERS-1
@@ -33,9 +32,10 @@ void initialize(unsigned int player_id, struct graph_t* graph){
  *   and this matrix is the responsibility of the player, and in
  *   particular must be freed in `finalize`
  */
+void initialize(unsigned int player_id, struct graph_t* graph){
+
 
     struct player_t* player = malloc(sizeof(player));
-    player->name = get_player_name();
     player->color = (player_id == 0)? BLACK:WHITE;
     player->remaining_walls = graph.;
     player->checked_objectives = 0;
@@ -44,19 +44,45 @@ void initialize(unsigned int player_id, struct graph_t* graph){
 }
 
 
-// struct move_t play(const struct move_t previous_move);
-// {
-//     if (previous_move.t == 2)
-//     {
-//         struct move_t optimal = optimal_position(previous_move , pt2) (pt1 est le point quotidien , pt2 est le point d'arrivée)
-//         return optimal;
-//         to implement
-//     }
-//     modifier la matrice d'adjacence en plaçant un arret (edge_t)
-// }
 
+    /* Computes next move
+ * PARAM:
+ * - previous_move: the move from the previous player. If this is the
+ *                  first move of the game, the move type is equal to NO_TYPE
+ * RETURNS:
+ * - the next move for the player.
+ */
+struct move_t play(const struct move_t previous_move){
+
+    struct move_t next_move;
+    next_move.c = (previous_move.c == WHITE)? BLACK:WHITE;
+    struct move_t optimal_choice = optimal_choice();
+    if (optimal_choice == MOVE){
+        vertex_t optimal_vertex = optimal_vertex();
+        next_move.t = MOVE;
+        next_move.m = optimal_vertex;
+    }
+    else{
+        struct edge_t *e = optimal_edge(); 
+        next_move.t = WALL;
+        next_move.e[0]=e[0];
+        next_move.e[1]=e[1];
+    }
+    return next_move;
+}
+
+
+ /* Clean up the resources the player has been using. Is called once at
+   the end of the game.
+ * POSTCOND:
+ * - every allocation done during the calls to `initialize` and `play`
+ *   functions must have been freed
+ */
 void finalize()
-{
-    free(players[0]);
-    free(players[1]);
+{  
+    for(int i=0; i<NUM_PLAYERS; i++){
+        if(players[i]){
+            free(players[i]);
+        }
+    }
 }
