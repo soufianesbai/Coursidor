@@ -16,8 +16,8 @@ struct player_t* players[NUM_PLAYERS];
  * - the player name as an [a-zA-Z0-9 -_]* string
  */ 
 char const* get_player_name(){
-
-    return "random";
+    
+    return "Random";
 }
 
 
