@@ -127,3 +127,13 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
 
     return graph;
 }
+
+void free_graph(struct graph_t* graph) {
+    if (graph) {
+        if (graph->t) {
+            gsl_spmatrix_uint_free(graph->t);
+        }
+        
+        free(graph);
+    }
+}
