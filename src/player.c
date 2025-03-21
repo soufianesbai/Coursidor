@@ -16,7 +16,7 @@ struct player_t* players[NUM_PLAYERS];
  * - the player name as an [a-zA-Z0-9 -_]* string
  */ 
 char const* get_player_name(){
-    
+
     return "Random";
 }
 
@@ -57,6 +57,9 @@ struct move_t play(const struct move_t previous_move){
     struct move_t next_move;
     next_move.c = (previous_move.c == WHITE)? BLACK:WHITE;
     struct move_t optimal_choice = optimal_choice();
+
+
+    // TODO: Implement the logic to compute the optimal move based on the previous move, the graph, and the player's information.
     if (optimal_choice == MOVE){
         vertex_t optimal_vertex = optimal_vertex();
         next_move.t = MOVE;
