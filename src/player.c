@@ -37,10 +37,10 @@ void initialize(unsigned int player_id, struct graph_t* graph){
 
     struct player_t* player = malloc(sizeof(player));
     player->color = (player_id == 0)? BLACK:WHITE;
-    player->remaining_walls = graph.;
+    player->remaining_walls = // constante à chaque début de jeux àcompleter;
     player->checked_objectives = 0;
     player->position = graph->start[player_id];
-    // players[player_id] = player;
+    players[player_id] = player;
 }
 
 
