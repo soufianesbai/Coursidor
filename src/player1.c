@@ -45,7 +45,7 @@ char const* get_player_name(){
  */
 
 void initialize(unsigned int player_id, struct graph_t* graph){
-    struct player_t* player = malloc(sizeof(player));
+    struct player_t* player = (struct player_t *)malloc(sizeof(*player));
     player->color = (player_id == 0)? BLACK:WHITE;
     player->position = graph->start[player_id];
     adversary = (player->color == WHITE)? BLACK:WHITE;
@@ -53,13 +53,13 @@ void initialize(unsigned int player_id, struct graph_t* graph){
     player->remaining_walls = 0;// constante à chaque début de jeux àcompleter;
 
     player->remaining_objectives = graph->num_objectives;
-    player->objectives = malloc(graph->num_objectives * sizeof(vertex_t));
+    player->objectives = (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
     memcpy(player->objectives, graph->objectives, graph->num_objectives * sizeof(vertex_t));
 
     p = player;
 
     t=gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
-    gsl_matrix_memcpy(t, graph->t);
+    gsl_spmatrix_uint_memcpy(t, graph->t);
 }
 
 enum move_type_t optimalChoice(const struct move_t previous_move){
@@ -86,13 +86,16 @@ vertex_t optimalVertex(const struct move_t previous_move){
     // version simple : renvoie un sommet accessible & vide
     for(size_t i=0; i<(t->size1); i++){
         if(gsl_spmatrix_uint_get(t, i, p->position)!= NO_EDGE && i!= adversary){
+            // printf("player 1 : %ld\n", i);
             return (vertex_t)i;
         }
     }
     return p->position;
 }
 // fonction non utilisée dans la version simple
-struct edge_t *optimalEdge(const struct move_t previous_move);
+struct edge_t *optimalEdge(const struct move_t previous_move){
+    return NULL;
+};
 /* Computes next move
  * PARAM:
  * - previous_move: the move from the previous player. If this is the
@@ -100,9 +103,15 @@ struct edge_t *optimalEdge(const struct move_t previous_move);
  * RETURNS:
  * - the next move for the player.
 */
+void visualize_graph();
 struct move_t play(const struct move_t previous_move){
-    Update(previous_move);
+    update(previous_move);
 
+    if(previous_move.t == NO_TYPE){
+        printf("Initial graph : \n");
+        visualize_graph();
+        printf("\n");
+    }
     struct move_t next_move;
     next_move.c = p->color;
     enum move_type_t op_choice = optimalChoice(previous_move);
@@ -111,9 +120,10 @@ struct move_t play(const struct move_t previous_move){
         vertex_t op_vertex = optimalVertex(previous_move);
         next_move.t = MOVE;
         next_move.m = op_vertex;
+        p->position = op_vertex;
     }
     else if (op_choice == WALL){
-        struct edge_t e[2] = optimalEdge(previous_move); 
+        struct edge_t *e = optimalEdge(previous_move); 
         next_move.t = WALL;
         next_move.e[0]=e[0];
         next_move.e[1]=e[1];
@@ -139,9 +149,9 @@ void finalize()
     free(p);
 }
 
-#define PLAYER_COLOR   "\033[0;32m"  // Green for player
-#define ADVERSARY_COLOR "\033[0;31m" // Red for adversary
-#define RESET_COLOR     "\033[0m"    // Reset to default color
+#define PLAYER_COLOR   "\033[0;32m"  
+#define ADVERSARY_COLOR "\033[0;31m" 
+#define RESET_COLOR     "\033[0m"    
 
 void visualize_graph() {
     // Loop through all vertices
@@ -149,13 +159,13 @@ void visualize_graph() {
         // Print the vertex number
         if (i == p->position) {
             // Print player vertex in green
-            printf("%sP%d%s", PLAYER_COLOR, i, RESET_COLOR);
+            printf("%sA%ld%s", PLAYER_COLOR, i, RESET_COLOR);
         } else if (i == adversary) {
             // Print adversary vertex in red
-            printf("%sA%d%s", ADVERSARY_COLOR, i, RESET_COLOR);
+            printf("%sB%ld%s", ADVERSARY_COLOR, i, RESET_COLOR);
         } else {
             // Print other vertices normally
-            printf("V%d", i);
+            printf("V%ld", i);
         }
 
         // Print the edges for this vertex
@@ -164,12 +174,12 @@ void visualize_graph() {
                 printf(" -- ");
                 if (j == p->position) {
                     // Print player vertex in green
-                    printf("%sP%d%s", PLAYER_COLOR, j, RESET_COLOR);
+                    printf("%sA%ld%s", PLAYER_COLOR, j, RESET_COLOR);
                 } else if (j == adversary) {
                     // Print adversary vertex in red
-                    printf("%sA%d%s", ADVERSARY_COLOR, j, RESET_COLOR);
+                    printf("%sB%ld%s", ADVERSARY_COLOR, j, RESET_COLOR);
                 } else {
-                    printf("V%d", j);
+                    printf("V%ld", j);
                 }
             }
         }
