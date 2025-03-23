@@ -115,6 +115,12 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
             break;
 
         default:
+            graph->start[0] = 0;
+            graph->start[1] = 3;
+            graph->num_objectives = 2;
+            graph->objectives = (vertex_t *)malloc(2*sizeof(vertex_t));
+            graph->objectives[0] = 1;
+            graph->objectives[1] = 2;
             gsl_spmatrix_uint_set(graph->t, 0, 1, 3); // t[0][1] = 3
             gsl_spmatrix_uint_set(graph->t, 0, 2, 4); // t[0][2] = 4
             gsl_spmatrix_uint_set(graph->t, 1, 0, 6); // t[1][0] = 6
