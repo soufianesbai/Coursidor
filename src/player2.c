@@ -121,6 +121,7 @@ struct move_t play(const struct move_t previous_move){
     else{
         next_move.t = NO_TYPE;
     }
+    visualize_graph();
     return next_move;
 }
 
@@ -136,4 +137,42 @@ void finalize()
     free(p->objectives);
     gsl_spmatrix_uint_free(t);
     free(p);
+}
+
+#define PLAYER_COLOR   "\033[0;31m" // Green for player
+#define ADVERSARY_COLOR "\033[0;32m" // Red for adversary
+#define RESET_COLOR     "\033[0m"    // Reset to default color
+
+void visualize_graph() {
+    // Loop through all vertices
+    for (size_t i = 0; i < t->size1; i++) {
+        // Print the vertex number
+        if (i == p->position) {
+            // Print player vertex in green
+            printf("%sP%d%s", PLAYER_COLOR, i, RESET_COLOR);
+        } else if (i == adversary) {
+            // Print adversary vertex in red
+            printf("%sA%d%s", ADVERSARY_COLOR, i, RESET_COLOR);
+        } else {
+            // Print other vertices normally
+            printf("V%d", i);
+        }
+
+        // Print the edges for this vertex
+        for (size_t j = 0; j < t->size2; j++) {
+            if (gsl_spmatrix_uint_get(t, i, j) != 0) {
+                printf(" -- ");
+                if (j == p->position) {
+                    // Print player vertex in green
+                    printf("%sP%d%s", PLAYER_COLOR, j, RESET_COLOR);
+                } else if (j == adversary) {
+                    // Print adversary vertex in red
+                    printf("%sA%d%s", ADVERSARY_COLOR, j, RESET_COLOR);
+                } else {
+                    printf("V%d", j);
+                }
+            }
+        }
+        printf("\n");
+    }
 }

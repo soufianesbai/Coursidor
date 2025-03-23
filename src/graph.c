@@ -139,7 +139,9 @@ void free_graph(struct graph_t* graph) {
         if (graph->t) {
             gsl_spmatrix_uint_free(graph->t);
         }
-        
+        if(graph->objectives){
+            free(graph->objectives);
+        }
         free(graph);
     }
 }
