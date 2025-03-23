@@ -9,7 +9,7 @@ int is_valid_move(struct move * move, vertex_t * start){
 
 
 //TODO: compute all possible moves based on the previous move
-vertex_t * possible_moves(struct graph_t graph, struct move * previous_move){
+vertex_t * possible_moves(struct graph_t *graph, struct move * previous_move){
     // si le déplacement se fait dans la même direction que le mouvement précédent, le pion peut se déplacer jusqu'à une distance 3 dans la même direction;
     // si le déplacement se fait dans une direction à 30° du mouvement précédent, le pion peut se déplacer jusqu'à une distance 2 dans la même direction;
     // sinon le déplacement se déplace sur un sommet voisin.
@@ -26,10 +26,10 @@ enum move_type_t optimal_choice(struct graph_t * graph){
     // TODO: retourner le type de mouvement optimal 
     // soit MOVE soit WALL
 }
-struct move optimal_vertex(struct graph_t graph, vertex_t * possible_moves){
+struct move optimal_vertex(struct graph_t *graph, vertex_t * possible_moves){
     // TODO: retourner le sommet optimal pour le deplacement 
 }
 
-struct edge_t* optimal_edge(struct graph_t graph){
+struct edge_t* optimal_edge(struct graph_t *graph){
     // TODO: retourner les 2 arêtes optimals pour la construction d'un mur 
 }

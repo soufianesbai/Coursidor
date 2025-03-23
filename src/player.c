@@ -7,7 +7,7 @@ struct player_t{
     vertex_t position;
     unsigned int remaining_walls;
     unsigned int checked_objectives; //une fois on check un objective on le supprime dans vertex_t* dans la struct graphe pour pas le compter deux fois
-}
+};
 
 struct player_t* players[NUM_PLAYERS];
 
@@ -22,7 +22,7 @@ char const* get_player_name(){
 
 
 
-    /* Player initialization. Is called once before the start of the game.
+/* Player initialization. Is called once before the start of the game.
  * PARAM:
  * - player_id:    the id of the player, between 0 and NUM_PLAYERS-1
  * - graph:        the graph on which the game is played
@@ -32,6 +32,7 @@ char const* get_player_name(){
  *   and this matrix is the responsibility of the player, and in
  *   particular must be freed in `finalize`
  */
+
 void initialize(unsigned int player_id, struct graph_t* graph){
 
 
@@ -52,18 +53,22 @@ void initialize(unsigned int player_id, struct graph_t* graph){
  * RETURNS:
  * - the next move for the player.
  */
+
+struct move_t optimal_choice();
+vertex_t optimal_vertex();
+
 struct move_t play(const struct move_t previous_move){
 
     struct move_t next_move;
     next_move.c = (previous_move.c == WHITE)? BLACK:WHITE;
-    struct move_t optimal_choice = optimal_choice();
+    struct move_t op_choice = optimal_choice();
 
 
     // TODO: Implement the logic to compute the optimal move based on the previous move, the graph, and the player's information.
-    if (optimal_choice == MOVE){
-        vertex_t optimal_vertex = optimal_vertex();
+    if (op_choice.t == MOVE){
+        vertex_t op_vertex = optimal_vertex();
         next_move.t = MOVE;
-        next_move.m = optimal_vertex;
+        next_move.m = op_vertex;
     }
     else{
         struct edge_t *e = optimal_edge(); 
