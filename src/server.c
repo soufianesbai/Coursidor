@@ -60,22 +60,27 @@ void initialize_game(struct graph_t* graph) {
 }
 
 // Function to simulate the game
-void game() {
+void game(int seed) {
+    srand(seed);
   struct move_t move = {.c=NO_COLOR, .t=NO_TYPE};
-  int i=6;
+  int winner=0;
+  int max = 10;
   int current = rand() % 2;
   printf("first player : %d\n",current+1);
   printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n","\033[0;32m",'A',"\033[0m" ,"\033[0;31m",'B',"\033[0m" );
-  while(i--) {
+  while(max && !winner) {
     switch(current) {
       case 0:
         move = play1(move);
-        printf("player 1 move : %d | %u\n\n", move.t, move.m);
         break;
       case 1:
         move = play2(move);
-        printf("player 2 move : %d | %u\n\n", move.t, move.m);
         break;
+    }
+    // max--;
+    if(move.t==NO_TYPE){
+        winner = 1;
+        printf("Player %s a gagné\n", (move.c==BLACK)?"\033[0;32mA\033[0m":"\033[0;31mB\033[0m");
     }
     current = (current)?0:1;
   }
@@ -88,14 +93,18 @@ void finalize_game() {
 }
 struct graph_t* graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t* graph);
-int main() {
+int main(int argc,char*argv[]) {
+    int seed=0;
+    if(argc==2)
+        seed = atoi(argv[1]);
+
     load_libraries("./client1.so", "./client2.so");
 
     struct graph_t *graph = graph_create(5,5);
 
     initialize_game(graph);
 
-    game();
+    game(seed);
 
     finalize_game();
 

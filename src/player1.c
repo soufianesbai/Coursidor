@@ -1,7 +1,9 @@
 #include "graph.h"
 #include "player.h"
 #include <string.h> 
-
+#define PLAYER_COLOR   "\033[0;32m"  
+#define ADVERSARY_COLOR "\033[0;31m" 
+#define RESET_COLOR     "\033[0m"  
 struct player_t{
     enum player_color_t color;
     vertex_t position;
@@ -18,8 +20,9 @@ struct player_t* p;
 gsl_spmatrix_uint* t;
 // global variable holding the position of the adversary
 vertex_t adversary;
-
-//These 2 variables will be modified later by 'play'
+// global variable holding the start position for the player
+vertex_t start;
+//These variables will be modified later by 'play'
 //----------------------------------------------------------------
 
     
@@ -49,6 +52,7 @@ void initialize(unsigned int player_id, struct graph_t* graph){
     player->color = (player_id == 0)? BLACK:WHITE;
     player->position = graph->start[player_id];
     adversary = (player->color == WHITE)? BLACK:WHITE;
+    start = graph->start[player_id];
 
     player->remaining_walls = 0;// constante à chaque début de jeux àcompleter;
 
@@ -75,27 +79,53 @@ void update(const struct move_t previous_move){
             gsl_spmatrix_uint_set(t,previous_move.e[1].to,previous_move.e[1].fr,NO_EDGE);
             break;
         case MOVE:
-            adversary = previous_move.m;
+            if(previous_move.t != p->color)
+                adversary = previous_move.m;
             break;
         default:
             break;
     }
 }
-
 vertex_t optimalVertex(const struct move_t previous_move){
     // version simple : renvoie un sommet accessible & vide
+    vertex_t possibilities[t->size1];
+    size_t count = 0;
     for(size_t i=0; i<(t->size1); i++){
-        if(gsl_spmatrix_uint_get(t, i, p->position)!= NO_EDGE && i!= adversary){
-            // printf("player 1 : %ld\n", i);
-            return (vertex_t)i;
+        if(gsl_spmatrix_uint_get(t, p->position,i)!= NO_EDGE && i!= adversary){
+            possibilities[count++]=(vertex_t)i;
         }
     }
+    if(count){
+        int i = rand() % count;
+        return possibilities[i];
+    }
+    printf("\nno new position was found !\n");
     return p->position;
 }
 // fonction non utilisée dans la version simple
 struct edge_t *optimalEdge(const struct move_t previous_move){
     return NULL;
 };
+
+// fonction that checks if the player achieved the goal and return 1. else it checks if he's on one of the objectives and deletes 
+// it and then returns 0;
+int checkObjective(){
+    if(p->remaining_objectives==0 && p->position==start)
+        return 1;
+
+    for(size_t i=0; i<p->remaining_objectives; i++){
+        if(p->objectives[i] == p->position){
+            printf("\nPlayer %sA%s has reached objective %u\n",PLAYER_COLOR,RESET_COLOR, p->objectives[i]);
+            for(size_t j = i; j<(p->remaining_objectives)-1;j++){
+                p->objectives[j] = p->objectives[j+1];
+            }
+            p->remaining_objectives--;
+            break;
+        }
+    }
+    return 0;
+}
+
 /* Computes next move
  * PARAM:
  * - previous_move: the move from the previous player. If this is the
@@ -108,7 +138,7 @@ struct move_t play(const struct move_t previous_move){
     update(previous_move);
 
     if(previous_move.t == NO_TYPE){
-        printf("Initial graph : \n");
+        printf("Initial graph : \n\n");
         visualize_graph();
         printf("\n");
     }
@@ -121,12 +151,16 @@ struct move_t play(const struct move_t previous_move){
         next_move.t = MOVE;
         next_move.m = op_vertex;
         p->position = op_vertex;
+        if(checkObjective())
+            next_move.t = NO_TYPE;
     }
     else if (op_choice == WALL){
         struct edge_t *e = optimalEdge(previous_move); 
         next_move.t = WALL;
         next_move.e[0]=e[0];
         next_move.e[1]=e[1];
+        p->remaining_walls--;
+        update(next_move);
     }
     else{
         next_move.t = NO_TYPE;
@@ -149,11 +183,10 @@ void finalize()
     free(p);
 }
 
-#define PLAYER_COLOR   "\033[0;32m"  
-#define ADVERSARY_COLOR "\033[0;31m" 
-#define RESET_COLOR     "\033[0m"    
+  
 
 void visualize_graph() {
+    printf("player %sA%s \nremaining objectives: %u, start %u, position %u\n",PLAYER_COLOR,RESET_COLOR,p->remaining_objectives,start,p->position);
     // Loop through all vertices
     for (size_t i = 0; i < t->size1; i++) {
         // Print the vertex number
