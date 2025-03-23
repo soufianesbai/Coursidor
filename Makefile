@@ -7,28 +7,28 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build
 
-build: server client
-
-server: src/server.c src/graph.c
-	$(CC) -o graph.o -c src/graph.c $(CFLAGS)
-	$(CC) -o server src/server.c graph.o $(LDFLAGS) -L. client1 client2
+build: client server
 
 client: client1.so client2.so
 
 client1.so: src/player1.c src/player.h
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
 
-client2.so: src/player1.c src/player.h
+client2.so: src/player2.c src/player.h
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
+
+server: src/server.c src/graph.c
+	$(CC) -o graph.o -c src/graph.c $(CFLAGS)
+	$(CC) -o server src/server.c graph.o $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client1.so ./client2.so
 
 alltests:
 
 test: alltests
 
-install: server client test
+install: server client
 	cp server client1.so client2.so install/
 
 clean:
-	@rm -f *~ src/*~ test/*~
+	@rm -vf *~ src/*~ test/*~ *.o *.so server
 
 .PHONY: client install test clean
