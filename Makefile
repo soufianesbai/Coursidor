@@ -7,7 +7,10 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build
 
-build: client common server 
+build: format client common server 
+
+format:
+	clang-format --style=file -i src/*.[ch] #test/*.[ch]
 
 client: client1.so client2.so
 
