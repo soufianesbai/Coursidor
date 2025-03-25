@@ -1,14 +1,14 @@
 #ifndef _CORS_PLAYER_H_
 #define _CORS_PLAYER_H_
 
-#include "move.h"
 #include "graph.h"
+#include "move.h"
 
 /* Access to player informations
  * RETURNS:
  * - the player name as an [a-zA-Z0-9 -_]* string
  */
-char const* get_player_name();
+char const *get_player_name();
 
 /* Player initialization. Is called once before the start of the game.
  * PARAM:
@@ -20,7 +20,7 @@ char const* get_player_name();
  *   and this matrix is the responsibility of the player, and in
  *   particular must be freed in `finalize`
  */
-void initialize(unsigned int player_id, struct graph_t* graph);
+void initialize(unsigned int player_id, struct graph_t *graph);
 
 /* Computes next move
  * PARAM:
