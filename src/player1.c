@@ -81,7 +81,7 @@ void update(const struct move_t previous_move) {
                           NO_EDGE);
     break;
   case MOVE:
-    if (previous_move.t != p->color)
+    if (previous_move.c != p->color)
       adversary = previous_move.m;
     break;
   default:
