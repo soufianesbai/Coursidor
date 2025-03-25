@@ -2,7 +2,9 @@
 #define COMMON_H
 
 #include "graph.h"
-#include "player.h"
+#include "move.h"
+#include <stdio.h>
+
 #include <string.h>
 
 #define PLAYER1_COLOR "\033[0;32m"

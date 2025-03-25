@@ -1,0 +1,33 @@
+#include "../src/common.h"
+#include <assert.h>
+#include <dlfcn.h>
+
+struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
+
+void free_graph(struct graph_t *);
+void test_initialize() {
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(3, 0);
+  for (size_t i = 0; i < 2; i++) {
+    struct player_t *p = initializeCommon(i, graph);
+
+    assert(p->color == i);
+    assert(p->remaining_objectives == graph->num_objectives);
+    // assert(p->remaining_walls == 0);
+    assert(p->position == graph->start[i]);
+    assert(p->objectives[0] == graph->objectives[0]);
+    assert(p->objectives[1] == graph->objectives[1]);
+    assert(p->adversary == graph->start[(i + 1) % 2]);
+
+    finalizeCommon(p);
+  }
+  free_graph(graph);
+  printf("OK\n");
+}
+
+int main() {
+  void *handle = dlopen("./common.so", RTLD_NOW | RTLD_GLOBAL);
+  test_initialize();
+  dlclose(handle);
+  return 0;
+}

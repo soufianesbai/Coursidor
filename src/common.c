@@ -5,7 +5,7 @@ struct player_t *initializeCommon(unsigned int player_id,
   struct player_t *player = (struct player_t *)malloc(sizeof(*player));
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
-  player->adversary = (player_id == 0) ? WHITE : BLACK;
+  player->adversary = graph->start[!player_id];
   player->start = graph->start[player_id];
 
   player->remaining_walls = 0; // constante à chaque début de jeux àcompleter;

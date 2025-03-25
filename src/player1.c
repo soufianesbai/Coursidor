@@ -1,4 +1,5 @@
 #include "common.h"
+#include "player.h"
 #include <dlfcn.h>
 
 // global variable holding the player created by 'initialize'

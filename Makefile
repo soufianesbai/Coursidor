@@ -7,10 +7,10 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build
 
-build: client common server 
+build: client common server test
 
 format:
-	clang-format --style=file -i src/*.[ch] #test/*.[ch]
+	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
 client: client1.so client2.so
 
@@ -26,14 +26,15 @@ common: src/common.c src/common.h
 server: src/server.c src/graph.c
 	$(CC) -o server src/graph.c src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client1.so ./client2.so ./common.so
 
-alltests:
+alltests: test/test_simple.c src/graph.h src/graph.c common 
+	$(CC) -o $@ src/graph.c test/test_simple.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./common.so
 
 test: alltests
 
-install: server client common.so
-	cp server *.so install/
+install: server client common.so alltests
+	cp server alltests *.so install/
 
 clean:
-	@rm -vf *~ src/*~ test/*~ *.o *.so server
+	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server
 
 .PHONY: client install test clean
