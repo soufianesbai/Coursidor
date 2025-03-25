@@ -72,7 +72,7 @@ void visualize_graph(struct player_t *p) {
       printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), i, RESET_COLOR);
     } else if (i == p->adversary) {
       // Print adversary vertex in red
-      printf("%sc%ld%s",COLOR(!p->color),LETTER(!p->color), i, RESET_COLOR);
+      printf("%s%c%ld%s",COLOR(!p->color),LETTER(!p->color), i, RESET_COLOR);
     } else {
       // Print other vertices normally
       printf("V%ld", i);
@@ -87,7 +87,7 @@ void visualize_graph(struct player_t *p) {
           printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), j, RESET_COLOR);
         } else if (j == p->adversary) {
           // Print adversary vertex in red
-          printf("%sc%ld%s",COLOR(!p->color),LETTER(!p->color), j, RESET_COLOR);
+          printf("%s%c%ld%s",COLOR(!p->color),LETTER(!p->color), j, RESET_COLOR);
         } else {
           printf("V%ld", j);
         }
