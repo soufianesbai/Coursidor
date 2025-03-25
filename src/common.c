@@ -1,7 +1,7 @@
 #include "common.h"
 
-
-struct player_t * initializeCommon(unsigned int player_id, struct graph_t *graph){
+struct player_t *initializeCommon(unsigned int player_id,
+                                  struct graph_t *graph) {
   struct player_t *player = (struct player_t *)malloc(sizeof(*player));
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
@@ -22,7 +22,7 @@ struct player_t * initializeCommon(unsigned int player_id, struct graph_t *graph
   return player;
 }
 
-void update(const struct move_t previous_move,struct player_t *p) {
+void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
     gsl_spmatrix_uint_set(p->t, previous_move.e[0].fr, previous_move.e[0].to,
@@ -49,7 +49,8 @@ int checkObjective(struct player_t *p) {
 
   for (size_t i = 0; i < p->remaining_objectives; i++) {
     if (p->objectives[i] == p->position) {
-      printf("\nPlayer %s%c%s has reached objective %u\n",COLOR(p->color),LETTER(p->color),RESET_COLOR, p->objectives[i]);
+      printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
+             LETTER(p->color), RESET_COLOR, p->objectives[i]);
       for (size_t j = i; j < (p->remaining_objectives) - 1; j++) {
         p->objectives[j] = p->objectives[j + 1];
       }
@@ -60,19 +61,19 @@ int checkObjective(struct player_t *p) {
   return 0;
 }
 
-
 void visualize_graph(struct player_t *p) {
-  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",COLOR(p->color),LETTER(p->color), RESET_COLOR, p->remaining_objectives, p->start,
-         p->position);
+  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(p->color), LETTER(p->color), RESET_COLOR,
+         p->remaining_objectives, p->start, p->position);
   // Loop through all vertices
   for (size_t i = 0; i < p->t->size1; i++) {
     // Print the vertex number
     if (i == p->position) {
       // Print player vertex in green
-      printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), i, RESET_COLOR);
+      printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), i, RESET_COLOR);
     } else if (i == p->adversary) {
       // Print adversary vertex in red
-      printf("%s%c%ld%s",COLOR(!p->color),LETTER(!p->color), i, RESET_COLOR);
+      printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), i, RESET_COLOR);
     } else {
       // Print other vertices normally
       printf("V%ld", i);
@@ -84,10 +85,12 @@ void visualize_graph(struct player_t *p) {
         printf(" -- ");
         if (j == p->position) {
           // Print player vertex in green
-          printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), j, RESET_COLOR);
+          printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), j,
+                 RESET_COLOR);
         } else if (j == p->adversary) {
           // Print adversary vertex in red
-          printf("%s%c%ld%s",COLOR(!p->color),LETTER(!p->color), j, RESET_COLOR);
+          printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), j,
+                 RESET_COLOR);
         } else {
           printf("V%ld", j);
         }
@@ -101,5 +104,5 @@ void finalizeCommon(struct player_t *p) {
   free(p->objectives);
   gsl_spmatrix_uint_free(p->t);
   free(p);
-  p=NULL;
+  p = NULL;
 }

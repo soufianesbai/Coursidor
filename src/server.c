@@ -17,7 +17,8 @@ void *client1;
 void *client2;
 void *commmon;
 // Function to load the libraries dynamically
-void load_libraries(const char *lib_path1, const char *lib_path2, const char *common_lib_path) {
+void load_libraries(const char *lib_path1, const char *lib_path2,
+                    const char *common_lib_path) {
 
   // library common
   commmon = dlopen(common_lib_path, RTLD_NOW | RTLD_GLOBAL);
@@ -110,7 +111,7 @@ int main(int argc, char *argv[]) {
   if (argc == 2)
     seed = atoi(argv[1]);
 
-  load_libraries("./client1.so", "./client2.so","./common.so");
+  load_libraries("./client1.so", "./client2.so", "./common.so");
 
   struct graph_t *graph = graph_create(5, 5);
 

@@ -24,7 +24,7 @@ char const *get_player_name() { return "Random"; }
  */
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  p  = initializeCommon(player_id, graph);
+  p = initializeCommon(player_id, graph);
 }
 
 enum move_type_t optimalChoice(const struct move_t previous_move) {
@@ -37,7 +37,8 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   vertex_t possibilities[p->t->size1];
   size_t count = 0;
   for (size_t i = 0; i < (p->t->size1); i++) {
-    if (gsl_spmatrix_uint_get(p->t, p->position, i) != NO_EDGE && i != p->adversary) {
+    if (gsl_spmatrix_uint_get(p->t, p->position, i) != NO_EDGE &&
+        i != p->adversary) {
       possibilities[count++] = (vertex_t)i;
     }
   }
@@ -51,7 +52,6 @@ vertex_t optimalVertex(const struct move_t previous_move) {
 // fonction non utilisée dans la version simple
 struct edge_t *optimalEdge(const struct move_t previous_move) { return NULL; };
 
-
 /* Computes next move
  * PARAM:
  * - previous_move: the move from the previous player. If this is the
@@ -61,7 +61,7 @@ struct edge_t *optimalEdge(const struct move_t previous_move) { return NULL; };
  */
 void visualize_graph();
 struct move_t play(const struct move_t previous_move) {
-  update(previous_move,p);
+  update(previous_move, p);
 
   if (previous_move.t == NO_TYPE) {
     printf("Initial graph : \n\n");
@@ -88,7 +88,7 @@ struct move_t play(const struct move_t previous_move) {
   } else {
     next_move.t = NO_TYPE;
   }
-  update(next_move,p);
+  update(next_move, p);
   visualize_graph(p);
   return next_move;
 }
@@ -99,7 +99,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() {
-  finalizeCommon(p);
-}
-
+void finalize() { finalizeCommon(p); }
