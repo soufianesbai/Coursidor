@@ -7,7 +7,7 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build
 
-build: format client common server 
+build: client common server 
 
 format:
 	clang-format --style=file -i src/*.[ch] #test/*.[ch]
