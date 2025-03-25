@@ -1,0 +1,105 @@
+#include "common.h"
+
+
+struct player_t * initializeCommon(unsigned int player_id, struct graph_t *graph){
+  struct player_t *player = (struct player_t *)malloc(sizeof(*player));
+  player->color = (player_id == 0) ? BLACK : WHITE;
+  player->position = graph->start[player_id];
+  player->adversary = (player_id == 0) ? WHITE : BLACK;
+  player->start = graph->start[player_id];
+
+  player->remaining_walls = 0; // constante à chaque début de jeux àcompleter;
+
+  player->remaining_objectives = graph->num_objectives;
+  player->objectives =
+      (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
+  memcpy(player->objectives, graph->objectives,
+         graph->num_objectives * sizeof(vertex_t));
+
+  player->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
+  gsl_spmatrix_uint_memcpy(player->t, graph->t);
+
+  return player;
+}
+
+void update(const struct move_t previous_move,struct player_t *p) {
+  switch (previous_move.t) {
+  case WALL:
+    gsl_spmatrix_uint_set(p->t, previous_move.e[0].fr, previous_move.e[0].to,
+                          NO_EDGE);
+    gsl_spmatrix_uint_set(p->t, previous_move.e[0].to, previous_move.e[0].fr,
+                          NO_EDGE);
+    gsl_spmatrix_uint_set(p->t, previous_move.e[1].fr, previous_move.e[1].to,
+                          NO_EDGE);
+    gsl_spmatrix_uint_set(p->t, previous_move.e[1].to, previous_move.e[1].fr,
+                          NO_EDGE);
+    break;
+  case MOVE:
+    if (previous_move.c != p->color)
+      p->adversary = previous_move.m;
+    break;
+  default:
+    break;
+  }
+}
+
+int checkObjective(struct player_t *p) {
+  if (p->remaining_objectives == 0 && p->position == p->start)
+    return 1;
+
+  for (size_t i = 0; i < p->remaining_objectives; i++) {
+    if (p->objectives[i] == p->position) {
+      printf("\nPlayer %s%c%s has reached objective %u\n",COLOR(p->color),LETTER(p->color),RESET_COLOR, p->objectives[i]);
+      for (size_t j = i; j < (p->remaining_objectives) - 1; j++) {
+        p->objectives[j] = p->objectives[j + 1];
+      }
+      p->remaining_objectives--;
+      break;
+    }
+  }
+  return 0;
+}
+
+
+void visualize_graph(struct player_t *p) {
+  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",COLOR(p->color),LETTER(p->color), RESET_COLOR, p->remaining_objectives, p->start,
+         p->position);
+  // Loop through all vertices
+  for (size_t i = 0; i < p->t->size1; i++) {
+    // Print the vertex number
+    if (i == p->position) {
+      // Print player vertex in green
+      printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), i, RESET_COLOR);
+    } else if (i == p->adversary) {
+      // Print adversary vertex in red
+      printf("%sc%ld%s",COLOR(!p->color),LETTER(!p->color), i, RESET_COLOR);
+    } else {
+      // Print other vertices normally
+      printf("V%ld", i);
+    }
+
+    // Print the edges for this vertex
+    for (size_t j = 0; j < p->t->size2; j++) {
+      if (gsl_spmatrix_uint_get(p->t, i, j) != 0) {
+        printf(" -- ");
+        if (j == p->position) {
+          // Print player vertex in green
+          printf("%s%c%ld%s", COLOR(p->color),LETTER(p->color), j, RESET_COLOR);
+        } else if (j == p->adversary) {
+          // Print adversary vertex in red
+          printf("%sc%ld%s",COLOR(!p->color),LETTER(!p->color), j, RESET_COLOR);
+        } else {
+          printf("V%ld", j);
+        }
+      }
+    }
+    printf("\n");
+  }
+}
+
+void finalizeCommon(struct player_t *p) {
+  free(p->objectives);
+  gsl_spmatrix_uint_free(p->t);
+  free(p);
+  p=NULL;
+}
