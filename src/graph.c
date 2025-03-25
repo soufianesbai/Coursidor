@@ -43,28 +43,28 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
 
     switch (type) {
         case TRIANGULAR:
-            for (int i = 0; i < m; i++) {
-                int d = m * i + i - 1;
+            for (size_t i = 0; i < m; i++) {
+                size_t d = m * i + i - 1;
                 d = (d > 0) ? d : 0;
-                for (int j = 0; j < m + i - 1; j++) {
+                for (size_t j = 0; j < m + i - 1; j++) {
                     gsl_spmatrix_uint_set(graph->t, d + j, d + j + 1, E);
                     gsl_spmatrix_uint_set(graph->t, d + j + 1, d + j, opposite_dir(E));
                 }
             }
 
-            for (int i = m - 2; i >= 0; i--) {
-                int d = m * i + i - 1;
+            for (size_t i = m - 2; (int)i >= 0; i--) {
+                size_t d = m * i + i - 1;
                 d = (d > 0) ? d : 0;
-                for (int j = 0; j < m + i - 1; j++) {
+                for (size_t j = 0; j < m + i - 1; j++) {
                     gsl_spmatrix_uint_set(graph->t, d + j, d + j + 1, E);
                     gsl_spmatrix_uint_set(graph->t, d + j + 1, d + j, opposite_dir(E));
                 }
             }
 
-            int d = 0, next_d = 0;
-            for (int i = 0; i < m; i++) {
+            size_t d = 0, next_d = 0;
+            for (size_t i = 0; i < m; i++) {
                 d = i;
-                for (int j = 0; j < m + i - 1; j++) {
+                for (size_t j = 0; j < m + i - 1; j++) {
                     next_d = d + m + j;
                     gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
                     gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
@@ -72,10 +72,10 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
                 }
             }
 
-            int start = 2 * m;
-            for (int k = 2; k < m; k++) {
+            size_t start = 2 * m;
+            for (size_t k = 2; k < m; k++) {
                 d = start;
-                for (int j = 0; j < 2 * m - k; j++) {
+                for (size_t j = 0; j < 2 * m - k; j++) {
                     next_d = d + m + 1;
                     gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
                     gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
@@ -84,9 +84,9 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
                 start += m + k;
             }
 
-            for (int i = m - 1; i >= 0; i--) {
+            for (size_t i = m - 1; (int)i >= 0; i--) {
                 d = i;
-                for (int j = 0; j < m - 1 + (m - 1 - i); j++) {
+                for (size_t j = 0; j < m - 1 + (m - 1 - i); j++) {
                     next_d = d + m + 1 + j;
                     gsl_spmatrix_uint_set(graph->t, d, next_d, SE);
                     gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SE));
@@ -95,9 +95,9 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
             }
 
             start = m;
-            for (int k = 2; k < m; k++) {
+            for (size_t k = 2; k < m; k++) {
                 d = start;
-                for (int j = 0; j < 2 * m - k; j++) { // j < 2 * m - 2 - (k - 2) 7it ya lhmar lwstanya fiha 2 * m - 1 donc li moraha 2 * m - 2 whda okola iteration kan9sso bwahd
+                for (size_t j = 0; j < 2 * m - k; j++) { // j < 2 * m - 2 - (k - 2) 7it ya lhmar lwstanya fiha 2 * m - 1 donc li moraha 2 * m - 2 whda okola iteration kan9sso bwahd
                     next_d = d + m + k + j;
                     gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
                     gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
@@ -115,6 +115,12 @@ struct graph_t* graph_create(enum graph_type_t type, unsigned int m) {
             break;
 
         default:
+            graph->start[0] = 0;
+            graph->start[1] = 3;
+            graph->num_objectives = 2;
+            graph->objectives = (vertex_t *)malloc(2*sizeof(vertex_t));
+            graph->objectives[0] = 1;
+            graph->objectives[1] = 2;
             gsl_spmatrix_uint_set(graph->t, 0, 1, 3); // t[0][1] = 3
             gsl_spmatrix_uint_set(graph->t, 0, 2, 4); // t[0][2] = 4
             gsl_spmatrix_uint_set(graph->t, 1, 0, 6); // t[1][0] = 6
@@ -133,7 +139,9 @@ void free_graph(struct graph_t* graph) {
         if (graph->t) {
             gsl_spmatrix_uint_free(graph->t);
         }
-        
+        if(graph->objectives){
+            free(graph->objectives);
+        }
         free(graph);
     }
 }
