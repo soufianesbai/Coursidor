@@ -26,8 +26,8 @@ common: src/common.c src/common.h
 server: src/server.c src/graph.c
 	$(CC) -o server src/graph.c src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client1.so ./client2.so ./common.so
 
-alltests: test/test_simple.c src/graph.h src/graph.c common 
-	$(CC) -o $@ src/graph.c test/test_simple.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./common.so
+alltests: test/test_simple.c src/graph.h src/graph.c  src/common.[ch]
+	$(CC) -o $@ src/graph.c test/test_simple.c src/common.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
 
 test: alltests
 
@@ -35,6 +35,6 @@ install: server client common.so alltests
 	cp server alltests *.so install/
 
 clean:
-	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server
+	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server *.gcno *.gcda *.gcov
 
 .PHONY: client install test clean
