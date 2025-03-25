@@ -1,6 +1,5 @@
 #include "graph.h"
 #include "move.h"
-#include "player.h"
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,8 +15,17 @@ void (*finalize2)();
 
 void *client1;
 void *client2;
+void *commmon;
 // Function to load the libraries dynamically
-void load_libraries(const char *lib_path1, const char *lib_path2) {
+void load_libraries(const char *lib_path1, const char *lib_path2, const char *common_lib_path) {
+
+  // library common
+  commmon = dlopen(common_lib_path, RTLD_NOW | RTLD_GLOBAL);
+  if (!commmon) {
+    fprintf(stderr, "Error loading %s: %s\n", common_lib_path, dlerror());
+    exit(1);
+  }
+
   // library client 1
   client1 = dlopen(lib_path1, RTLD_NOW);
   if (!client1) {
@@ -102,7 +110,7 @@ int main(int argc, char *argv[]) {
   if (argc == 2)
     seed = atoi(argv[1]);
 
-  load_libraries("./client1.so", "./client2.so");
+  load_libraries("./client1.so", "./client2.so","./common.so");
 
   struct graph_t *graph = graph_create(5, 5);
 
@@ -118,5 +126,7 @@ int main(int argc, char *argv[]) {
     dlclose(client1);
   if (client2)
     dlclose(client2);
+  if (commmon)
+    dlclose(commmon);
   return 0;
 }
