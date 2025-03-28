@@ -74,6 +74,7 @@ struct edge_t *edges(gsl_spmatrix_uint *t) {
       }
     }
   }
+  edges[count].to = t->size1*t->size1 + 1;
   return edges;
 } 
 
@@ -84,6 +85,24 @@ vertex_t *vertices(gsl_spmatrix_uint *t) {
     vertices[i] = i;
   }
   return vertices;
+}
+
+void dotfile(gsl_spmatrix_uint *t){
+  FILE *file = fopen("graph.dot", "w");
+  fprintf(file, "digraph G {\n");
+  fprintf(file, "node [shape=circle];\n");
+  struct edge_t *sommets = edges(t);
+  vertex_t *vertex = vertices(t);
+  for (size_t i = 0; i < t->size1; i++) {
+    fprintf(file, "%u;\n", vertex[i]);
+  }
+  for (size_t i = 0; i < t->size1 * t->size1; i++) {
+    if(sommets[i].to == t->size1 * t->size1 +1)
+      break;
+    fprintf(file, "%u -> %u;\n", sommets[i].fr, sommets[i].to);
+  }
+  fprintf(file, "}\n");
+  fclose(file);
 }
 
 //fonction qui retourne la liste des voisins d'un sommet
@@ -139,19 +158,19 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 // }
 
 //fonction pour retourner l'objective le plus proche de la position actuel du joueur
-vertex_t closestObjective(struct player_t *p) {
-  size_t min_distance=distance(p->position, p->objectives[0], p->t);
-  vertex_t closest_objective;
+// vertex_t closestObjective(struct player_t *p) {
+//   size_t min_distance=distance(p->position, p->objectives[0], p->t);
+//   vertex_t closest_objective;
 
-  for (size_t i = 1; i < p->remaining_objectives; i++) {
-    size_t current_distance = distance(p->position, p->objectives[i], p->t);
-    if (current_distance < min_distance) {
-      min_distance = current_distance;
-      closest_objective = p->objectives[i];
-    }
-  }
-  return closest_objective;
-}
+//   for (size_t i = 1; i < p->remaining_objectives; i++) {
+//     size_t current_distance = distance(p->position, p->objectives[i], p->t);
+//     if (current_distance < min_distance) {
+//       min_distance = current_distance;
+//       closest_objective = p->objectives[i];
+//     }
+//   }
+//   return closest_objective;
+// }
 
 void visualize_graph(struct player_t *p) {
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
