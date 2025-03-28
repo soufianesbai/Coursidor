@@ -25,9 +25,24 @@ void test_initialize() {
   printf("OK\n");
 }
 
+//test de la fonction distance
+void test_distance() {
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(3, 0);
+
+  printf("%d\t", distance(1, 2, graph->t));
+  printf("%d\t", distance(0, 3, graph->t));
+  printf("%d\t", distance(3, 2, graph->t));
+  // assert(distance(1, 2, graph->t) == 2);
+  // assert(distance(0, 3, graph->t) == 2);
+  // assert(distance(3, 2, graph->t) == 1);
+
+  printf("OK\n");
+}
 int main() {
   void *handle = dlopen("./common.so", RTLD_NOW | RTLD_GLOBAL);
   test_initialize();
   dlclose(handle);
+  test_distance();
   return 0;
 }
