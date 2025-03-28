@@ -61,6 +61,98 @@ int checkObjective(struct player_t *p) {
   return 0;
 }
 
+//fonction qui renvoie la list des aretes du graphes
+struct edge_t *edges(gsl_spmatrix_uint *t) {
+  struct edge_t *edges = (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
+  size_t count = 0;
+  for (size_t i = 0; i < t->size1; i++) {
+    for (size_t j = 0; j < t->size1; j++) {
+      if (gsl_spmatrix_uint_get(t, i, j)!= NO_EDGE) {
+        edges[count].fr = i;
+        edges[count].to = j;
+        count++;
+      }
+    }
+  }
+  return edges;
+} 
+
+//fonction qui renvoie la liste des sommets du graphe
+vertex_t *vertices(gsl_spmatrix_uint *t) {
+  vertex_t *vertices = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
+  for (size_t i = 0; i < t->size1; i++) {
+    vertices[i] = i;
+  }
+  return vertices;
+}
+
+//fonction qui retourne la liste des voisins d'un sommet
+vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
+  vertex_t *neighbors = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
+  size_t count = 0;
+  for (vertex_t i = 0; i < t->size1; i++) {
+    if (gsl_spmatrix_uint_get(t, u, i)!= NO_EDGE) {
+      neighbors[count++] = i;
+    }
+  }
+  return neighbors;
+} 
+size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
+//     size_t n = t->size1; // Nombre de sommets
+//     size_t dist[n];
+//     int visited[n];
+
+//     for (size_t i = 0; i < n; i++) {
+//         dist[i] = INFINITY;
+//         visited[i] = 0;
+//     }
+//     dist[u] = 0;
+
+//     for (size_t i = 0; i < n; i++) {
+//         int min_vertex = -1;
+//         size_t min_distance = INFINITY;
+
+//         for (size_t j = 0; j < n; j++) {
+//             if (!visited[j] && dist[j] < min_distance) {
+//                 min_distance = dist[j];
+//                 min_vertex = j;
+//             }
+//         }
+
+//         if (min_vertex == -1) {
+//             break; // Aucun sommet atteignable restant
+//         }
+
+//         visited[min_vertex] = 1;
+
+//         for (size_t j = 0; j < n; j++) {
+//             if (!visited[j]) {
+//                 unsigned int weight = gsl_spmatrix_uint_get(t, min_vertex, j);
+//                 if (weight > 0 && dist[min_vertex] != INFINITY && dist[min_vertex] + weight < dist[j]) {
+//                     dist[j] = dist[min_vertex] + weight;
+//                 }
+//             }
+//         }
+//     }
+
+//     return dist[v];
+// }
+
+//fonction pour retourner l'objective le plus proche de la position actuel du joueur
+vertex_t closestObjective(struct player_t *p) {
+  size_t min_distance=distance(p->position, p->objectives[0], p->t);
+  vertex_t closest_objective;
+
+  for (size_t i = 1; i < p->remaining_objectives; i++) {
+    size_t current_distance = distance(p->position, p->objectives[i], p->t);
+    if (current_distance < min_distance) {
+      min_distance = current_distance;
+      closest_objective = p->objectives[i];
+    }
+  }
+  return closest_objective;
+}
+
 void visualize_graph(struct player_t *p) {
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
          COLOR(p->color), LETTER(p->color), RESET_COLOR,
