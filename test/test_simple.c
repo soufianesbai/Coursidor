@@ -25,10 +25,10 @@ void test_initialize() {
   printf("OK\n");
 }
 
-//test de la fonction distance
-// void test_distance() {
-//   printf("%s\t", __func__);
-//   struct graph_t *graph = graph_create(3, 0);
+// test de la fonction distance
+//  void test_distance() {
+//    printf("%s\t", __func__);
+//    struct graph_t *graph = graph_create(3, 0);
 
 //   printf("%d\t", distance(1, 2, graph->t));
 //   printf("%d\t", distance(0, 3, graph->t));
@@ -40,7 +40,7 @@ void test_initialize() {
 //   printf("OK\n");
 // }
 
-void test_dot(){
+void test_dot() {
   struct graph_t *graph = graph_create(3, 0);
   dotfile(graph->t);
   free_graph(graph);

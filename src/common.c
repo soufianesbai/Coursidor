@@ -61,24 +61,25 @@ int checkObjective(struct player_t *p) {
   return 0;
 }
 
-//fonction qui renvoie la list des aretes du graphes
+// fonction qui renvoie la list des aretes du graphes
 struct edge_t *edges(gsl_spmatrix_uint *t) {
-  struct edge_t *edges = (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
+  struct edge_t *edges =
+      (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
   size_t count = 0;
   for (size_t i = 0; i < t->size1; i++) {
     for (size_t j = 0; j < t->size1; j++) {
-      if (gsl_spmatrix_uint_get(t, i, j)!= NO_EDGE) {
+      if (gsl_spmatrix_uint_get(t, i, j) != NO_EDGE) {
         edges[count].fr = i;
         edges[count].to = j;
         count++;
       }
     }
   }
-  edges[count].to = t->size1*t->size1 + 1;
+  edges[count].to = t->size1 * t->size1 + 1;
   return edges;
-} 
+}
 
-void dotfile(gsl_spmatrix_uint *t){
+void dotfile(gsl_spmatrix_uint *t) {
   FILE *file = fopen("graph.dot", "w");
   fprintf(file, "digraph G {\n");
   fprintf(file, "node [shape=circle];\n");
@@ -87,7 +88,7 @@ void dotfile(gsl_spmatrix_uint *t){
     fprintf(file, "%u;\n", i);
   }
   for (size_t i = 0; i < t->size1 * t->size1; i++) {
-    if(arretes[i].to == t->size1 * t->size1 +1)
+    if (arretes[i].to == t->size1 * t->size1 + 1)
       break;
     fprintf(file, "%u -> %u;\n", arretes[i].fr, arretes[i].to);
   }
@@ -96,17 +97,17 @@ void dotfile(gsl_spmatrix_uint *t){
   free(arretes);
 }
 
-//fonction qui retourne la liste des voisins d'un sommet
+// fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
   size_t count = 0;
   for (vertex_t i = 0; i < t->size1; i++) {
-    if (gsl_spmatrix_uint_get(t, u, i)!= NO_EDGE) {
+    if (gsl_spmatrix_uint_get(t, u, i) != NO_EDGE) {
       neighbors[count++] = i;
     }
   }
   return neighbors;
-} 
+}
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 //     size_t n = t->size1; // Nombre de sommets
 //     size_t dist[n];
@@ -137,8 +138,9 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 //         for (size_t j = 0; j < n; j++) {
 //             if (!visited[j]) {
-//                 unsigned int weight = gsl_spmatrix_uint_get(t, min_vertex, j);
-//                 if (weight > 0 && dist[min_vertex] != INFINITY && dist[min_vertex] + weight < dist[j]) {
+//                 unsigned int weight = gsl_spmatrix_uint_get(t, min_vertex,
+//                 j); if (weight > 0 && dist[min_vertex] != INFINITY &&
+//                 dist[min_vertex] + weight < dist[j]) {
 //                     dist[j] = dist[min_vertex] + weight;
 //                 }
 //             }
@@ -148,10 +150,11 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 //     return dist[v];
 // }
 
-//fonction pour retourner l'objective le plus proche de la position actuel du joueur
-// vertex_t closestObjective(struct player_t *p) {
-//   size_t min_distance=distance(p->position, p->objectives[0], p->t);
-//   vertex_t closest_objective;
+// fonction pour retourner l'objective le plus proche de la position actuel du
+// joueur
+//  vertex_t closestObjective(struct player_t *p) {
+//    size_t min_distance=distance(p->position, p->objectives[0], p->t);
+//    vertex_t closest_objective;
 
 //   for (size_t i = 1; i < p->remaining_objectives; i++) {
 //     size_t current_distance = distance(p->position, p->objectives[i], p->t);
