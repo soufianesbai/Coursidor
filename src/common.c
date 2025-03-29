@@ -78,31 +78,22 @@ struct edge_t *edges(gsl_spmatrix_uint *t) {
   return edges;
 } 
 
-//fonction qui renvoie la liste des sommets du graphe
-vertex_t *vertices(gsl_spmatrix_uint *t) {
-  vertex_t *vertices = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
-  for (size_t i = 0; i < t->size1; i++) {
-    vertices[i] = i;
-  }
-  return vertices;
-}
-
 void dotfile(gsl_spmatrix_uint *t){
   FILE *file = fopen("graph.dot", "w");
   fprintf(file, "digraph G {\n");
   fprintf(file, "node [shape=circle];\n");
-  struct edge_t *sommets = edges(t);
-  vertex_t *vertex = vertices(t);
-  for (size_t i = 0; i < t->size1; i++) {
-    fprintf(file, "%u;\n", vertex[i]);
+  struct edge_t *arretes = edges(t);
+  for (vertex_t i = 0; i < t->size1; i++) {
+    fprintf(file, "%u;\n", i);
   }
   for (size_t i = 0; i < t->size1 * t->size1; i++) {
-    if(sommets[i].to == t->size1 * t->size1 +1)
+    if(arretes[i].to == t->size1 * t->size1 +1)
       break;
-    fprintf(file, "%u -> %u;\n", sommets[i].fr, sommets[i].to);
+    fprintf(file, "%u -> %u;\n", arretes[i].fr, arretes[i].to);
   }
   fprintf(file, "}\n");
   fclose(file);
+  free(arretes);
 }
 
 //fonction qui retourne la liste des voisins d'un sommet
