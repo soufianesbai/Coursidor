@@ -60,9 +60,7 @@ void test_neighbors() {
   printf("OK\n");
 }
 int main() {
-  void *handle = dlopen("./common.so", RTLD_NOW | RTLD_GLOBAL);
   test_initialize();
-  dlclose(handle);
   // test_distance();
   test_dot();
   test_neighbors();

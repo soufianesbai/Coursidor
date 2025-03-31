@@ -7,31 +7,28 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build
 
-build: client common server test
+build: client server test
 
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
 client: client1.so client2.so
 
-client1.so: src/player1.c src/player.h
-	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
+client1.so: src/player1.c src/player.h src/common.[ch]
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-client2.so: src/player2.c src/player.h
-	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
-
-common: src/common.c src/common.h
-	$(CC) -shared -o common.so $^ $(CFLAGS) $(LDFLAGS)
+client2.so: src/player2.c src/player.h src/common.[ch]
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 server: src/server.c src/graph.c
-	$(CC) -o server src/graph.c src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client1.so ./client2.so ./common.so
+	$(CC) -o server src/graph.c src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client1.so ./client2.so
 
 alltests: test/test_simple.c src/graph.h src/graph.c  src/common.[ch]
 	$(CC) -o $@ src/graph.c test/test_simple.c src/common.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
 
 test: alltests
 
-install: server client common.so alltests
+install: server client alltests
 	cp server alltests *.so install/
 
 clean:

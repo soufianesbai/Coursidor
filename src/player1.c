@@ -35,18 +35,19 @@ enum move_type_t optimalChoice(const struct move_t previous_move) {
 
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
-  vertex_t possibilities[p->t->size1];
+  vertex_t *possibilities = neighbors(p->position, p->t);
+  vertex_t choice;
   size_t count = 0;
-  for (size_t i = 0; i < (p->t->size1); i++) {
-    if (gsl_spmatrix_uint_get(p->t, p->position, i) != NO_EDGE &&
-        i != p->adversary) {
-      possibilities[count++] = (vertex_t)i;
-    }
+  while(possibilities[count] != p->t->size1) {
+      count++;
   }
   if (count) {
     int i = rand() % count;
-    return possibilities[i];
+    choice = possibilities[i];
+    free(possibilities);
+    return choice;
   }
+  free(possibilities);
   printf("\nno new position was found !\n");
   return p->position;
 }
