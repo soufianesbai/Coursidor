@@ -38,8 +38,8 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   vertex_t *possibilities = neighbors(p->position, p->t);
   vertex_t choice;
   size_t count = 0;
-  while(possibilities[count] != p->t->size1) {
-      count++;
+  while (possibilities[count] != p->t->size1) {
+    count++;
   }
   if (count) {
     int i = rand() % count;
@@ -101,6 +101,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() { 
-  finalizeCommon(p); 
-}
+void finalize() { finalizeCommon(p); }
