@@ -29,7 +29,7 @@ struct player_t *initializeCommon(unsigned int player_id,
 void update(const struct move_t previous_move, struct player_t *p);
 int checkObjective(struct player_t *p);
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
-struct edge_t *edges(gsl_spmatrix_uint *t);
+struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 vertex_t closest_objective(struct player_t *p, gsl_spmatrix_uint *t);
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 void visualize_graph(struct player_t *p);
