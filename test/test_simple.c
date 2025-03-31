@@ -50,11 +50,11 @@ void test_neighbors() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(3, 0);
   vertex_t *neighbors_list = neighbors(0, graph->t);
-  
+
   assert(neighbors_list[0] == 1);
   assert(neighbors_list[1] == 2);
   assert(neighbors_list[2] == 4);
-  
+
   free_graph(graph);
   free(neighbors_list);
   printf("OK\n");

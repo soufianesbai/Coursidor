@@ -61,15 +61,19 @@ int checkObjective(struct player_t *p) {
   return 0;
 }
 
-// fonction qui renvoie la list des aretes du graphes utilisant compressed sparse collumn : CSC
+// fonction qui renvoie la list des aretes du graphes utilisant compressed
+// sparse collumn : CSC
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
-  struct edge_t *edges = (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
+  struct edge_t *edges =
+      (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
   size_t count = 0;
-  gsl_spmatrix_uint* csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
+  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
   for (unsigned int j = 0; j < t->size1; j++) { // on parcours les colonnes
-    //pour chaque colonne j on parcours les indices des "indices de ligne" des élements non nuls de csc->p[j] ---> csc->p[j+1] - 1 
+    // pour chaque colonne j on parcours les indices des "indices de ligne" des
+    // élements non nuls de csc->p[j] ---> csc->p[j+1] - 1
     for (int i = csc->p[j]; i < csc->p[j + 1]; i++) {
-      edges[count].fr = csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+      edges[count].fr =
+          csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
       edges[count].to = j;
       count++;
     }
@@ -81,7 +85,8 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 
 void dotfile(gsl_spmatrix_uint *t) {
   FILE *file = fopen("graph.dot", "w");
-  fprintf(file, "graph G {\n"); // Use "graph" instead of "digraph" for undirected
+  fprintf(file,
+          "graph G {\n"); // Use "graph" instead of "digraph" for undirected
   fprintf(file, "node [shape=circle];\n");
   fprintf(file, "edge [dir=none];\n"); // Remove arrowheads
   struct edge_t *arretes = edgesCompressed(t);
@@ -93,7 +98,8 @@ void dotfile(gsl_spmatrix_uint *t) {
       break;
     // Only print each edge once (assuming undirected/symmetric matrix)
     if (arretes[i].fr <= arretes[i].to) {
-      fprintf(file, "%u -- %u;\n", arretes[i].fr, arretes[i].to); // Use -- for undirected
+      fprintf(file, "%u -- %u;\n", arretes[i].fr,
+              arretes[i].to); // Use -- for undirected
     }
   }
   fprintf(file, "}\n");
@@ -104,10 +110,11 @@ void dotfile(gsl_spmatrix_uint *t) {
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
-  gsl_spmatrix_uint* csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
+  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
   size_t count = 0;
-  for (int i = csc->p[u]; i < csc->p[u+1]; i++) {
-    neighbors[count++] = csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+  for (int i = csc->p[u]; i < csc->p[u + 1]; i++) {
+    neighbors[count++] =
+        csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
   neighbors[count] = t->size1; // Indicate end of list
   gsl_spmatrix_uint_free(csc);
