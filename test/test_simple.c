@@ -54,26 +54,24 @@ void test_neighbors() {
   printf("OK\n");
 }
 
-
-void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i)
-{
-    printf("[ ");
-    for (unsigned int k = 0; k < size; k++) {
-        if (gsl_spmatrix_uint_get(t, i, k) != 0) {
-            printf("%u ", k);
-        }
+void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
+  printf("[ ");
+  for (unsigned int k = 0; k < size; k++) {
+    if (gsl_spmatrix_uint_get(t, i, k) != 0) {
+      printf("%u ", k);
     }
-    printf("]\n");
+  }
+  printf("]\n");
 }
 
 void test_cyclic() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(1, 5);
-  for (unsigned int i=0 ; i<12*5 - 18 ; i++){
-    printf("%u : " , i);
-    print_neighbors(graph->t , graph->num_vertices , i);
+  for (unsigned int i = 0; i < 12 * 5 - 18; i++) {
+    printf("%u : ", i);
+    print_neighbors(graph->t, graph->num_vertices, i);
   }
-  dotfile("graph.dot" , graph->t);
+  dotfile("graph.dot", graph->t);
   free_graph(graph);
 
   printf("OK\n");
