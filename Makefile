@@ -32,6 +32,6 @@ install: server client alltests
 	cp server alltests *.so install/
 
 clean:
-	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf
+	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
 
 .PHONY: client install test clean
