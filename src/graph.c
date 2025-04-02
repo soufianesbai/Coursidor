@@ -21,7 +21,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     break;
 
   case CYCLIC:
-    graph->num_vertices = 12 * m - 8;
+    graph->num_vertices = 12 * m - 18;
     graph->num_edges = 24 * m - 36;
     break;
 
@@ -111,8 +111,11 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
 
     break;
 
-  case CYCLIC:
-    break;
+  case CYCLIC:{
+    cyclic_graph(graph->t , m);
+    return graph;
+  }
+  break;
 
   case HOLEY:
     break;
@@ -136,6 +139,139 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
 
   return graph;
 }
+
+void cyclic_graph(gsl_spmatrix_uint *t , unsigned int m)
+{
+  int k=0;
+  for (unsigned int i=0 ; i<m-1 ; i++){
+    //gsl_spmatrix_uint_set(graph->t, ligne , colonne , E);
+    gsl_spmatrix_uint_set(t, i+k , i+k+1 , E);
+    gsl_spmatrix_uint_set(t, i+k+1 , i+k , W);}
+  
+    k+= m-1;
+  for (unsigned int j=0 ; j<m-1 ; j++){
+    gsl_spmatrix_uint_set(t, j+k , j+k+1 , SE);
+    gsl_spmatrix_uint_set(t, j+k+1 , j+k , NW);}
+  
+    k+=m-1;
+  for (unsigned int n=0 ; n<m-1 ; n++){
+    gsl_spmatrix_uint_set(t, n+k , n+k+1 , SW);
+    gsl_spmatrix_uint_set(t, n+k+1 , n+k , NE);}
+  
+    k+=m-1;
+  for (unsigned int o=0 ; o<m-1 ; o++){
+    gsl_spmatrix_uint_set(t, o+k , o+k+1 , W);
+    gsl_spmatrix_uint_set(t, o+k+1 , o+k , E);}
+  
+    k+=m-1;
+  for (unsigned int p=0 ; p<m-1 ; p++){
+    gsl_spmatrix_uint_set(t, p+k , p+k+1 , NW);
+    gsl_spmatrix_uint_set(t, p+k+1 , p+k , SE);}
+  
+    k+=m-1;
+  for (unsigned int q=0 ; q<m-2 ; q++){
+    gsl_spmatrix_uint_set(t, q+k , q+k+1 , NE);
+    gsl_spmatrix_uint_set(t, q+k+1 , q+k , SW);}
+  
+    k+=m-1; //k=18 pour m=4
+  gsl_spmatrix_uint_set(t, k-1 , 0 , NE);
+  gsl_spmatrix_uint_set(t, 0 , k-1 , SW);
+
+  gsl_spmatrix_uint_set(t, k-1 , k , E);
+  gsl_spmatrix_uint_set(t, k , k-1 , W);
+
+  unsigned int n = 6*(m-2);
+  int l = 0;
+  for (unsigned int i=0 ; i<m-2 ; i++){
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k+1 , E);
+    gsl_spmatrix_uint_set(t , i+k+l+1 , i+k+l , W);
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1) , NW);
+    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1) , i+l+k , SE);
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+1 , NE);
+    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+1 , i+l+k , SW);
+  }
+  
+    l+= m-2;
+  for (unsigned int j=0 ; j<m-2 ; j++){
+    gsl_spmatrix_uint_set(t , j+l+k , j+l+k+1 , SE);
+    gsl_spmatrix_uint_set(t , j+l+k+1 , j+l+k , NW);
+    gsl_spmatrix_uint_set(t , j+l+k , j+l+k-6*(m-1)+1 , NE);
+    gsl_spmatrix_uint_set(t , j+l+k-6*(m-1)+1 , j+l+k , SW);
+    gsl_spmatrix_uint_set(t , j+l+k , j+l+k-6*(m-1)+2 , E);
+    gsl_spmatrix_uint_set(t , j+l+k-6*(m-1)+2 , j+l+k , W);
+  }
+  
+    l+=m-2;
+  for (unsigned int i=0 ; i<m-2 ; i++){
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k+1 , SW);
+    gsl_spmatrix_uint_set(t , i+l+k+1 , i+l+k , NE);
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+2 , E);
+    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+2 , i+l+k , W);
+    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+3 , SE);
+    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+3 , i+l+k , NW);
+  }
+  
+    l+=m-2;
+  for (unsigned int o=0 ; o<m-2 ; o++){
+    gsl_spmatrix_uint_set(t, o+l+k , o+l+k+1 , W);
+    gsl_spmatrix_uint_set(t, o+l+k+1 , o+l+k , E);
+    gsl_spmatrix_uint_set(t, o+l+k , o+l+k-6*(m-1)+3 , SE);
+    gsl_spmatrix_uint_set(t, o+l+k-6*(m-1)+3 , o+l+k , NW);
+    gsl_spmatrix_uint_set(t, o+l+k , o+l+k-6*(m-1)+4 , SW);
+    gsl_spmatrix_uint_set(t, o+l+k-6*(m-1)+4 , o+l+k , NE);
+
+  }
+  
+    l+=m-2;
+  for (unsigned int p=0 ; p<m-2 ; p++){
+    gsl_spmatrix_uint_set(t, p+l+k , p+l+k+1 , NW);
+    gsl_spmatrix_uint_set(t, p+l+k+1 , p+l+k , SE);
+    gsl_spmatrix_uint_set(t, p+l+k , p+l+k-6*(m-1)+4 , NE);
+    gsl_spmatrix_uint_set(t, p+l+k-6*(m-1)+4 , p+l+k , SW);
+    gsl_spmatrix_uint_set(t, p+l+k , p+l+k-6*(m-1)+5 , W);
+    gsl_spmatrix_uint_set(t, p+l+k-6*(m-1)+5 , p+l+k , E);
+  }
+  
+    l+=m-2;
+  for (unsigned int q=0 ; q<m-3 ; q++){
+    gsl_spmatrix_uint_set(t, q+l+k , q+l+k+1 , NE);
+    gsl_spmatrix_uint_set(t, q+l+k+1 , q+l+k , SW);
+    gsl_spmatrix_uint_set(t, q+l+k , q+l+k-6*(m-1)+5 , W);
+    gsl_spmatrix_uint_set(t, q+l+k-6*(m-1)+5 , q+l+k , E);
+    gsl_spmatrix_uint_set(t, q+l+k , q+l+k-6*(m-1)+6 , NW);
+    gsl_spmatrix_uint_set(t, q+l+k-6*(m-1)+6 , q+l+k , SE);
+  }
+  gsl_spmatrix_uint_set(t, 12*m - 19 , k , NE);
+  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
+
+  gsl_spmatrix_uint_set(t, 12*m - 19 , k , NE);
+  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
+
+  gsl_spmatrix_uint_set(t, 12*m - 19 , 12*m - 19 -6*(m-1)+5 , W);
+  gsl_spmatrix_uint_set(t, 12*m - 19 -6*(m-1)+5 , 12*m - 19 , E);
+  gsl_spmatrix_uint_set(t, 12*m - 19 , 12*m - 19 -6*(m-1)+6 , NE);
+  gsl_spmatrix_uint_set(t, 12*m - 19 -6*(m-1)+6 , 12*m - 19 , SW);
+
+  gsl_spmatrix_uint_set(t, k+m-2 , k+m-2-6*(m-1) , NW);
+  gsl_spmatrix_uint_set(t, k+m-2-6*(m-1) , k+m-2 , SE);
+
+  gsl_spmatrix_uint_set(t, k+2*(m-2) , k+2*(m-2)-6*(m-1)+1 , NE);
+  gsl_spmatrix_uint_set(t, k+2*(m-2)-6*(m-1)+1 , k+2*(m-2) , SW);
+
+  gsl_spmatrix_uint_set(t, k+3*(m-2) , k+3*(m-2)-6*(m-1)+2 , E);
+  gsl_spmatrix_uint_set(t, k+3*(m-2)-6*(m-1)+2 , k+3*(m-2) , W);
+  gsl_spmatrix_uint_set(t, k+3*(m-2) , k+3*(m-2)-6*(m-1)+3 , SE);
+  gsl_spmatrix_uint_set(t, k+3*(m-2)-6*(m-1)+3 , k+3*(m-2) , NW);
+
+  gsl_spmatrix_uint_set(t, k+4*(m-2) , k+4*(m-2)-6*(m-1)+3 , SE);
+  gsl_spmatrix_uint_set(t, k+4*(m-2)-6*(m-1)+3 , k+4*(m-2) , NW);
+
+  gsl_spmatrix_uint_set(t, k+5*(m-2) , k+5*(m-2)-6*(m-1)+4 , SW);
+  gsl_spmatrix_uint_set(t, k+5*(m-2)-6*(m-1)+4 , k+5*(m-2) , NE);
+
+  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
+}
+
 
 void free_graph(struct graph_t *graph) {
   if (graph) {
