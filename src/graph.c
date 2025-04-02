@@ -2,6 +2,101 @@
 #include <math.h>
 #include <stdio.h>
 
+typedef struct {
+  int q, r;
+} pos;
+
+int isValid(pos p, int m) {
+  int limit_l = -p.r;
+  int limit_r = (p.r < (m - 1)) ? (m - 1) : (2 * (m - 1) - p.r);
+  if (p.r < 0 || p.r > (2 * m - 2) || p.q < (-m + 1) || p.q > (m - 1) ||
+      (p.q < limit_l) || (p.q > limit_r)) {
+    return 0;
+  }
+  return 1;
+}
+
+// vertex_t posToIndex(pos p, int m) {
+//   if(p.r<=m-1) return (vertex_t)((m+(p.r-1)/2)*p.r+ p.q + p.r);
+//   return (vertex_t)((m+1)*p.r+p.q + (!!(m%2))*2);
+// }
+
+vertex_t posToIndex(pos p, int m) {
+  if (p.r <= m - 1)
+    return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
+  return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
+                    ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
+}
+
+pos nextPos(pos p, int m) {
+  pos next;
+  int limit;
+  if (!isValid(p, m)) {
+    printf("Error: Invalid position (%d,%d)\n", p.r, p.q);
+    next.r = -m;
+    next.q = -m;
+    return next;
+  }
+  if (p.r < m - 1) {
+    limit = m - 1;
+    if (p.q < limit) {
+      next.q = p.q + 1;
+      next.r = p.r;
+    } else {
+      next.r = p.r + 1;
+      next.q = -(next.r);
+    }
+    return next;
+  } else {
+    limit = 2 * (m - 1) - p.r;
+    if (p.q < limit) {
+      next.q = p.q + 1;
+      next.r = p.r;
+    } else {
+      next.r = p.r + 1;
+      next.q = -m + 1;
+    }
+    return next;
+  }
+}
+
+pos *sommetVoisins(pos p, int m) {
+  pos *n = malloc(6 * sizeof(pos));
+
+  n[0].r = p.r - 1; // NW
+  n[0].q = p.q;
+
+  n[1].r = p.r - 1; // NE
+  n[1].q = p.q + 1;
+
+  n[2].r = p.r; // E
+  n[2].q = p.q + 1;
+
+  n[3].r = p.r + 1; // SE
+  n[3].q = p.q;
+
+  n[4].r = p.r + 1; // SW
+  n[4].q = p.q - 1;
+
+  n[5].r = p.r; // W
+  n[5].q = p.q - 1;
+  int c = 0;
+  pos *valid = malloc(6 * sizeof(pos));
+  for (int i = 0; i < 6; i++) {
+    if (isValid(n[i], m)) {
+      valid[c].r = n[i].r;
+      valid[c].q = n[i].q;
+      c++;
+    }
+  }
+  free(n);
+  valid = realloc(valid, (c + 1) * sizeof(pos));
+  valid[c].r = -m;
+  valid[c].q = -m;
+
+  return valid;
+}
+
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
       (type == TRIANGULAR && m < 2)) {
@@ -43,72 +138,22 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
 
   switch (type) {
   case TRIANGULAR:
-    for (size_t i = 0; i < m; i++) {
-      size_t d = m * i + i - 1;
-      d = (d > 0) ? d : 0;
-      for (size_t j = 0; j < m + i - 1; j++) {
-        gsl_spmatrix_uint_set(graph->t, d + j, d + j + 1, E);
-        gsl_spmatrix_uint_set(graph->t, d + j + 1, d + j, opposite_dir(E));
+    pos current = {0, 0};
+    graph->objectives = NULL;
+    for (vertex_t i = 0; i < graph->num_vertices; i++) {
+      pos *n = sommetVoisins(current, m);
+      int j = 0;
+      // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
+      while (isValid(n[j], m)) {
+        vertex_t neighbor = posToIndex(n[j], m);
+        // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
+        gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
+        j++;
       }
+      // printf("\n");
+      free(n);
+      current = nextPos(current, m);
     }
-
-    for (size_t i = m - 2; (int)i >= 0; i--) {
-      size_t d = m * i + i - 1;
-      d = (d > 0) ? d : 0;
-      for (size_t j = 0; j < m + i - 1; j++) {
-        gsl_spmatrix_uint_set(graph->t, d + j, d + j + 1, E);
-        gsl_spmatrix_uint_set(graph->t, d + j + 1, d + j, opposite_dir(E));
-      }
-    }
-
-    size_t d = 0, next_d = 0;
-    for (size_t i = 0; i < m; i++) {
-      d = i;
-      for (size_t j = 0; j < m + i - 1; j++) {
-        next_d = d + m + j;
-        gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
-        gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
-        d = next_d;
-      }
-    }
-
-    size_t start = 2 * m;
-    for (size_t k = 2; k < m; k++) {
-      d = start;
-      for (size_t j = 0; j < 2 * m - k; j++) {
-        next_d = d + m + 1;
-        gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
-        gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
-        d = next_d;
-      }
-      start += m + k;
-    }
-
-    for (size_t i = m - 1; (int)i >= 0; i--) {
-      d = i;
-      for (size_t j = 0; j < m - 1 + (m - 1 - i); j++) {
-        next_d = d + m + 1 + j;
-        gsl_spmatrix_uint_set(graph->t, d, next_d, SE);
-        gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SE));
-        d = next_d;
-      }
-    }
-
-    start = m;
-    for (size_t k = 2; k < m; k++) {
-      d = start;
-      for (size_t j = 0; j < 2 * m - k;
-           j++) { // j < 2 * m - 2 - (k - 2) 7it ya lhmar lwstanya fiha 2 * m -
-                  // 1 donc li moraha 2 * m - 2 whda okola iteration kan9sso
-                  // bwahd
-        next_d = d + m + k + j;
-        gsl_spmatrix_uint_set(graph->t, d, next_d, SW);
-        gsl_spmatrix_uint_set(graph->t, d, next_d, opposite_dir(SW));
-        d = next_d;
-      }
-      start += m + (k - 1);
-    }
-
     break;
 
   case CYCLIC:
