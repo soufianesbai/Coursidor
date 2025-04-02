@@ -2,10 +2,10 @@
 #include <math.h>
 #include <stdio.h>
 
+// fonctions auxiliaires graph Triangulaire
 typedef struct {
   int q, r;
 } pos;
-
 int isValid(pos p, int m) {
   int limit_l = -p.r;
   int limit_r = (p.r < (m - 1)) ? (m - 1) : (2 * (m - 1) - p.r);
@@ -15,19 +15,12 @@ int isValid(pos p, int m) {
   }
   return 1;
 }
-
-// vertex_t posToIndex(pos p, int m) {
-//   if(p.r<=m-1) return (vertex_t)((m+(p.r-1)/2)*p.r+ p.q + p.r);
-//   return (vertex_t)((m+1)*p.r+p.q + (!!(m%2))*2);
-// }
-
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
-
 pos nextPos(pos p, int m) {
   pos next;
   int limit;
@@ -59,7 +52,6 @@ pos nextPos(pos p, int m) {
     return next;
   }
 }
-
 pos *sommetVoisins(pos p, int m) {
   pos *n = malloc(6 * sizeof(pos));
 
@@ -96,123 +88,7 @@ pos *sommetVoisins(pos p, int m) {
 
   return valid;
 }
-
-vertex_t *objectivesT(int m) {
-  if (m == 2) {
-    vertex_t *objectives = malloc(2 * sizeof(vertex_t));
-    objectives[0] = 0;                                  // first vertex
-    objectives[1] = posToIndex((pos){0, 2 * m - 2}, m); // last vertex
-    return objectives;
-  } else {
-    // this part calculates the coordinates of the objectives
-    int offset = m / 2;
-    pos objectives[4] = {
-        {1, 0}, {m - 2, 0}, {-m + 2, 2 * m - 2}, {-1, 2 * m - 2}};
-    objectives[0].q -= offset;
-    objectives[0].r += offset;
-    objectives[1].r += offset;
-    objectives[2].r -= offset;
-    objectives[3].q += offset;
-    objectives[3].r -= offset;
-    // this part converts the coordinates to vertex_t
-    vertex_t *obj = malloc(4 * sizeof(vertex_t));
-    for (int i = 0; i < 4; i++)
-      obj[i] = posToIndex(objectives[i], m);
-
-    return obj;
-  }
-}
-struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
-  if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
-      (type == TRIANGULAR && m < 2)) {
-    return NULL;
-  }
-
-  struct graph_t *graph = malloc(sizeof(struct graph_t));
-  if (!graph)
-    return NULL;
-
-  graph->type = type;
-
-  switch (type) {
-  case TRIANGULAR:
-    graph->num_vertices = 3 * pow(m, 2) - 3 * m + 1;
-    graph->num_edges = 9 * pow(m, 2) - 15 * m + 6;
-    break;
-
-  case CYCLIC:
-    graph->num_vertices = 12 * m - 18;
-    graph->num_edges = 24 * m - 36;
-    break;
-
-  case HOLEY:
-    graph->num_vertices = 2 * m * m / 3 + 18 * m - 48;
-    graph->num_edges = 2 * m * m + 34 * m - 78;
-    break;
-
-  default:
-    graph->num_vertices = 4;
-    graph->num_edges = 4;
-  }
-
-  graph->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
-  if (!graph->t) {
-    free(graph);
-    return NULL;
-  }
-
-  switch (type) {
-  case TRIANGULAR:
-    graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
-    graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
-    graph->num_objectives = (m == 2) ? 2 : 4;
-    pos current = {0, 0};
-    graph->objectives = objectivesT(m);
-    for (vertex_t i = 0; i < graph->num_vertices; i++) {
-      pos *n = sommetVoisins(current, m);
-      int j = 0;
-      // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
-      while (isValid(n[j], m)) {
-        vertex_t neighbor = posToIndex(n[j], m);
-        // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
-        gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
-        j++;
-      }
-      // printf("\n");
-      free(n);
-      current = nextPos(current, m);
-    }
-    break;
-
-  case CYCLIC:{
-    cyclic_graph(graph->t , m);
-    return graph;
-  }
-  break;
-
-  case HOLEY:
-    break;
-
-  default:
-    graph->start[0] = 0;
-    graph->start[1] = 3;
-    graph->num_objectives = 2;
-    graph->objectives = (vertex_t *)malloc(2 * sizeof(vertex_t));
-    graph->objectives[0] = 1;
-    graph->objectives[1] = 2;
-    gsl_spmatrix_uint_set(graph->t, 0, 1, 3); // t[0][1] = 3
-    gsl_spmatrix_uint_set(graph->t, 0, 2, 4); // t[0][2] = 4
-    gsl_spmatrix_uint_set(graph->t, 1, 0, 6); // t[1][0] = 6
-    gsl_spmatrix_uint_set(graph->t, 1, 3, 4); // t[1][3] = 4
-    gsl_spmatrix_uint_set(graph->t, 2, 0, 1); // t[2][0] = 1
-    gsl_spmatrix_uint_set(graph->t, 2, 3, 3); // t[2][3] = 3
-    gsl_spmatrix_uint_set(graph->t, 3, 1, 1); // t[3][1] = 1
-    gsl_spmatrix_uint_set(graph->t, 3, 2, 6); // t[3][2] = 6
-  }
-
-  return graph;
-}
-
+//----------
 void cyclic_graph(gsl_spmatrix_uint *t , unsigned int m)
 {
   int k=0;
@@ -344,6 +220,124 @@ void cyclic_graph(gsl_spmatrix_uint *t , unsigned int m)
 
   gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
 }
+
+
+vertex_t *objectivesT(int m) {
+  if (m == 2) {
+    vertex_t *objectives = malloc(2 * sizeof(vertex_t));
+    objectives[0] = 0;                                  // first vertex
+    objectives[1] = posToIndex((pos){0, 2 * m - 2}, m); // last vertex
+    return objectives;
+  } else {
+    // this part calculates the coordinates of the objectives
+    int offset = m / 2;
+    pos objectives[4] = {
+        {1, 0}, {m - 2, 0}, {-m + 2, 2 * m - 2}, {-1, 2 * m - 2}};
+    objectives[0].q -= offset;
+    objectives[0].r += offset;
+    objectives[1].r += offset;
+    objectives[2].r -= offset;
+    objectives[3].q += offset;
+    objectives[3].r -= offset;
+    // this part converts the coordinates to vertex_t
+    vertex_t *obj = malloc(4 * sizeof(vertex_t));
+    for (int i = 0; i < 4; i++)
+      obj[i] = posToIndex(objectives[i], m);
+
+    return obj;
+  }
+}
+struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
+  if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
+      (type == TRIANGULAR && m < 2)) {
+    return NULL;
+  }
+
+  struct graph_t *graph = malloc(sizeof(struct graph_t));
+  if (!graph)
+    return NULL;
+
+  graph->type = type;
+
+  switch (type) {
+  case TRIANGULAR:
+    graph->num_vertices = 3 * pow(m, 2) - 3 * m + 1;
+    graph->num_edges = 9 * pow(m, 2) - 15 * m + 6;
+    break;
+
+  case CYCLIC:
+    graph->num_vertices = 12 * m - 18;
+    graph->num_edges = 24 * m - 36;
+    break;
+
+  case HOLEY:
+    graph->num_vertices = 2 * m * m / 3 + 18 * m - 48;
+    graph->num_edges = 2 * m * m + 34 * m - 78;
+    break;
+
+  default:
+    graph->num_vertices = 4;
+    graph->num_edges = 4;
+  }
+
+  graph->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
+  if (!graph->t) {
+    free(graph);
+    return NULL;
+  }
+
+  switch (type) {
+  case TRIANGULAR:
+    graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
+    graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
+    graph->num_objectives = (m == 2) ? 2 : 4;
+    pos current = {0, 0};
+    graph->objectives = objectivesT(m);
+    for (vertex_t i = 0; i < graph->num_vertices; i++) {
+      pos *n = sommetVoisins(current, m);
+      int j = 0;
+      // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
+      while (isValid(n[j], m)) {
+        vertex_t neighbor = posToIndex(n[j], m);
+        // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
+        gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
+        j++;
+      }
+      // printf("\n");
+      free(n);
+      current = nextPos(current, m);
+    }
+    break;
+
+  case CYCLIC:
+    cyclic_graph(graph->t, m);
+    graph->objectives = NULL;
+    break;
+
+  case HOLEY:
+    break;
+
+  default:
+    graph->start[0] = 0;
+    graph->start[1] = 3;
+    graph->num_objectives = 2;
+    graph->objectives = (vertex_t *)malloc(2 * sizeof(vertex_t));
+    graph->objectives[0] = 1;
+    graph->objectives[1] = 2;
+    gsl_spmatrix_uint_set(graph->t, 0, 1, 3); // t[0][1] = 3
+    gsl_spmatrix_uint_set(graph->t, 0, 2, 4); // t[0][2] = 4
+    gsl_spmatrix_uint_set(graph->t, 1, 0, 6); // t[1][0] = 6
+    gsl_spmatrix_uint_set(graph->t, 1, 3, 4); // t[1][3] = 4
+    gsl_spmatrix_uint_set(graph->t, 2, 0, 1); // t[2][0] = 1
+    gsl_spmatrix_uint_set(graph->t, 2, 3, 3); // t[2][3] = 3
+    gsl_spmatrix_uint_set(graph->t, 3, 1, 1); // t[3][1] = 1
+    gsl_spmatrix_uint_set(graph->t, 3, 2, 6); // t[3][2] = 6
+  }
+
+  return graph;
+}
+
+
 
 
 void free_graph(struct graph_t *graph) {
