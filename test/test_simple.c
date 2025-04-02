@@ -64,23 +64,41 @@ void test_graph_triangulaire() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 3);
   assert(graph->num_vertices == 19);
+  assert(graph->num_objectives == 4);
+  assert(graph->objectives[0] == 4);
+  assert(graph->objectives[1] == 5);
+  assert(graph->objectives[2] == 13);
+  assert(graph->objectives[3] == 14);
   dotfile("TRIANGULAIRE_M3.dot", graph->t);
   free_graph(graph);
 
   struct graph_t *graph1 = graph_create(0, 2);
   assert(graph1->num_vertices == 7);
   assert(graph1->num_edges == 12);
+  assert(graph1->num_objectives == 2);
+  assert(graph1->objectives[0] == 0);
+  assert(graph1->objectives[1] == 6);
   dotfile("TRIANGULAIRE_M2.dot", graph1->t);
   free_graph(graph1);
 
   struct graph_t *graph2 = graph_create(0, 4);
-  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
   assert(graph2->num_vertices == 37);
+  assert(graph2->num_objectives == 4);
+  assert(graph2->objectives[0] == 10);
+  assert(graph2->objectives[1] == 13);
+  assert(graph2->objectives[2] == 23);
+  assert(graph2->objectives[3] == 26);
+  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
   free_graph(graph2);
 
   struct graph_t *graph3 = graph_create(0, 5);
-  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
+  assert(graph3->num_objectives == 4);
+  assert(graph3->objectives[0] == 12);
+  assert(graph3->objectives[1] == 16);
+  assert(graph3->objectives[2] == 44);
+  assert(graph3->objectives[3] == 48);
   assert(graph3->num_vertices == 61);
+  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
   free_graph(graph3);
 
   printf("OK\n");

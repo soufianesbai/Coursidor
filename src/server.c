@@ -112,7 +112,7 @@ int main(int argc, char *argv[]) {
 
   load_libraries("./client1.so", "./client2.so");
 
-  struct graph_t *graph = graph_create(5, 5);
+  struct graph_t *graph = graph_create(0, 2);
 
   initialize_game(graph);
 
