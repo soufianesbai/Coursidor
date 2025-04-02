@@ -2,14 +2,15 @@
 #include <math.h>
 #include <stdio.h>
 
-typedef struct{
-  int q,r;
-}pos;
+typedef struct {
+  int q, r;
+} pos;
 
-int isValid(pos p,int m){
+int isValid(pos p, int m) {
   int limit_l = -p.r;
-  int limit_r = (p.r<(m-1))?(m-1):(2*(m-1)-p.r);
-  if(p.r<0 || p.r>(2*m-2) || p.q < (-m+1) || p.q > (m-1) || (p.q < limit_l) || (p.q > limit_r) ){
+  int limit_r = (p.r < (m - 1)) ? (m - 1) : (2 * (m - 1) - p.r);
+  if (p.r < 0 || p.r > (2 * m - 2) || p.q < (-m + 1) || p.q > (m - 1) ||
+      (p.q < limit_l) || (p.q > limit_r)) {
     return 0;
   }
   return 1;
@@ -21,82 +22,80 @@ int isValid(pos p,int m){
 // }
 
 vertex_t posToIndex(pos p, int m) {
-  if(p.r<=m-1) return (vertex_t)((m*p.r+((p.r-1)*p.r)/2)+ p.q + p.r);
-  return (vertex_t)(m*m + (m*(m-1))/2 + (p.r-m)*(3*m-2) - ((p.r-m)*(p.r+m-1))/2 + p.q + m -1);
+  if (p.r <= m - 1)
+    return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
+  return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
+                    ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
 
-pos nextPos(pos p,int m){
+pos nextPos(pos p, int m) {
   pos next;
   int limit;
-  if(!isValid(p,m)){
+  if (!isValid(p, m)) {
     printf("Error: Invalid position (%d,%d)\n", p.r, p.q);
     next.r = -m;
     next.q = -m;
     return next;
   }
-  if(p.r<m-1){
-    limit = m-1;
-      if(p.q<limit){
-        next.q=p.q+1;
-        next.r=p.r;
-      }
-      else{
-        next.r=p.r+1;
-        next.q= -(next.r);
-      }
-      return next;
-  }
-  else{
-    limit = 2*(m-1) - p.r;
-    if(p.q<limit){
-      next.q=p.q+1;
-      next.r=p.r;
+  if (p.r < m - 1) {
+    limit = m - 1;
+    if (p.q < limit) {
+      next.q = p.q + 1;
+      next.r = p.r;
+    } else {
+      next.r = p.r + 1;
+      next.q = -(next.r);
     }
-    else{
-      next.r=p.r+1;
-      next.q= -m+1;
+    return next;
+  } else {
+    limit = 2 * (m - 1) - p.r;
+    if (p.q < limit) {
+      next.q = p.q + 1;
+      next.r = p.r;
+    } else {
+      next.r = p.r + 1;
+      next.q = -m + 1;
     }
     return next;
   }
 }
 
-pos* sommetVoisins(pos p,int m){
-  pos* n = malloc(6*sizeof(pos));
-  
-  n[0].r = p.r-1; // NW
+pos *sommetVoisins(pos p, int m) {
+  pos *n = malloc(6 * sizeof(pos));
+
+  n[0].r = p.r - 1; // NW
   n[0].q = p.q;
-  
-  n[1].r = p.r-1; // NE
-  n[1].q = p.q+1;
+
+  n[1].r = p.r - 1; // NE
+  n[1].q = p.q + 1;
 
   n[2].r = p.r; // E
-  n[2].q = p.q+1;
-  
-  n[3].r = p.r+1; // SE
+  n[2].q = p.q + 1;
+
+  n[3].r = p.r + 1; // SE
   n[3].q = p.q;
-  
-  n[4].r = p.r+1; // SW 
-  n[4].q = p.q-1;
-  
+
+  n[4].r = p.r + 1; // SW
+  n[4].q = p.q - 1;
+
   n[5].r = p.r; // W
-  n[5].q = p.q-1;
+  n[5].q = p.q - 1;
   int c = 0;
-  pos *valid = malloc(6*sizeof(pos));
-  for(int i=0;i<6;i++){
-    if(isValid(n[i],m)){
+  pos *valid = malloc(6 * sizeof(pos));
+  for (int i = 0; i < 6; i++) {
+    if (isValid(n[i], m)) {
       valid[c].r = n[i].r;
       valid[c].q = n[i].q;
       c++;
     }
   }
   free(n);
-  valid = realloc(valid, (c+1)*sizeof(pos));
+  valid = realloc(valid, (c + 1) * sizeof(pos));
   valid[c].r = -m;
   valid[c].q = -m;
-  
+
   return valid;
 }
-
 
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
@@ -141,7 +140,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   case TRIANGULAR:
     pos current = {0, 0};
     graph->objectives = NULL;
-    for(vertex_t i=0;i<graph->num_vertices;i++){
+    for (vertex_t i = 0; i < graph->num_vertices; i++) {
       pos *n = sommetVoisins(current, m);
       int j = 0;
       // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
@@ -153,7 +152,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
       }
       // printf("\n");
       free(n);
-      current = nextPos(current,m);
+      current = nextPos(current, m);
     }
     break;
 

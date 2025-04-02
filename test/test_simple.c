@@ -60,42 +60,43 @@ void test_neighbors() {
   printf("OK\n");
 }
 
-void test_graph_triangulaire(){
+void test_graph_triangulaire() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 3);
   assert(graph->num_vertices == 19);
-  dotfile("TRIANGULAIRE_M3.dot",graph->t);
-  free_graph(graph); 
+  dotfile("TRIANGULAIRE_M3.dot", graph->t);
+  free_graph(graph);
 
   struct graph_t *graph1 = graph_create(0, 2);
   assert(graph1->num_vertices == 7);
   assert(graph1->num_edges == 12);
-  dotfile("TRIANGULAIRE_M2.dot",graph1->t);
-  free_graph(graph1); 
+  dotfile("TRIANGULAIRE_M2.dot", graph1->t);
+  free_graph(graph1);
 
   struct graph_t *graph2 = graph_create(0, 4);
-  dotfile("TRIANGULAIRE_M4.dot",graph2->t);
+  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
   assert(graph2->num_vertices == 37);
   free_graph(graph2);
-  
+
   struct graph_t *graph3 = graph_create(0, 5);
-  dotfile("TRIANGULAIRE_M5.dot",graph3->t);
+  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
   assert(graph3->num_vertices == 61);
   free_graph(graph3);
 
   printf("OK\n");
 }
-typedef struct{
-  int q,r;
-}pos;
-pos nextPos(pos p,int m);
+typedef struct {
+  int q, r;
+} pos;
+pos nextPos(pos p, int m);
 vertex_t posToIndex(pos p, int m);
-void test_next_pos4(){
+void test_next_pos4() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 4);
   pos p = {0, 0};
   for (vertex_t i = 0; i < graph->num_vertices; i++) {
-    printf("\ni:%u pos: (%d , %d) posToIndex : %u", i,p.q, p.r,posToIndex(p,4));
+    printf("\ni:%u pos: (%d , %d) posToIndex : %u", i, p.q, p.r,
+           posToIndex(p, 4));
     p = nextPos(p, 4);
   }
   printf("\n");

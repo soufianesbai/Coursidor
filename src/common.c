@@ -82,7 +82,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   gsl_spmatrix_uint_free(csc);
   return edges;
 }
-void dotfile(char *name,gsl_spmatrix_uint *t) {
+void dotfile(char *name, gsl_spmatrix_uint *t) {
   FILE *file = fopen(name, "w");
   fprintf(file,
           "graph G {\n"); // Use "graph" instead of "digraph" for undirected
