@@ -97,6 +97,31 @@ pos *sommetVoisins(pos p, int m) {
   return valid;
 }
 
+vertex_t *objectivesT(int m) {
+  if (m == 2) {
+    vertex_t *objectives = malloc(2 * sizeof(vertex_t));
+    objectives[0] = 0;                                  // first vertex
+    objectives[1] = posToIndex((pos){0, 2 * m - 2}, m); // last vertex
+    return objectives;
+  } else {
+    // this part calculates the coordinates of the objectives
+    int offset = m / 2;
+    pos objectives[4] = {
+        {1, 0}, {m - 2, 0}, {-m + 2, 2 * m - 2}, {-1, 2 * m - 2}};
+    objectives[0].q -= offset;
+    objectives[0].r += offset;
+    objectives[1].r += offset;
+    objectives[2].r -= offset;
+    objectives[3].q += offset;
+    objectives[3].r -= offset;
+    // this part converts the coordinates to vertex_t
+    vertex_t *obj = malloc(4 * sizeof(vertex_t));
+    for (int i = 0; i < 4; i++)
+      obj[i] = posToIndex(objectives[i], m);
+
+    return obj;
+  }
+}
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
       (type == TRIANGULAR && m < 2)) {
@@ -138,8 +163,11 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
 
   switch (type) {
   case TRIANGULAR:
+    graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
+    graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
+    graph->num_objectives = (m == 2) ? 2 : 4;
     pos current = {0, 0};
-    graph->objectives = NULL;
+    graph->objectives = objectivesT(m);
     for (vertex_t i = 0; i < graph->num_vertices; i++) {
       pos *n = sommetVoisins(current, m);
       int j = 0;
