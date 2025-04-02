@@ -40,58 +40,6 @@ void test_initialize() {
 //   printf("OK\n");
 // }
 
-void test_cyclic() {
-  printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 4);
-  int m = 4;
-  // vertex_t *neighbors_list = neighbors(0, graph->t);
-  int k = 0;
-  for (int i = 0; i < m - 1; i++) {
-    // gsl_spmatrix_uint_set(graph->t, ligne , colonne , E);
-    gsl_spmatrix_uint_set(graph->t, i + k, i + k + 1,
-                          E); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, i + k + 1, i + k, W);
-  }
-  k += 3;
-  for (int j = 0; j < m - 1; j++) {
-    gsl_spmatrix_uint_set(graph->t, j + k, j + k + 1,
-                          SE); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, j + k + 1, j + k, NW);
-  }
-  k += 3;
-  for (int n = 0; n < m - 1; n++) {
-    gsl_spmatrix_uint_set(graph->t, n + k, n + k + 1,
-                          SW); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, n + k + 1, n + k, NE);
-  }
-  k += 3;
-  for (int o = 0; o < m - 1; o++) {
-    gsl_spmatrix_uint_set(graph->t, o + k, o + k + 1,
-                          W); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, o + k + 1, o + k, E);
-  }
-  k += 3;
-  for (int p = 0; p < m - 1; p++) {
-    gsl_spmatrix_uint_set(graph->t, p + k, p + k + 1,
-                          NW); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, p + k + 1, p + k, SE);
-  }
-  k += 3;
-  for (int q = 0; q < m - 2; q++) {
-    gsl_spmatrix_uint_set(graph->t, q + k, q + k + 1,
-                          NE); // i+1 est a l'ouest de i
-    gsl_spmatrix_uint_set(graph->t, q + k + 1, q + k, SW);
-  }
-  k += 3; // k=18
-  // printf("%d \n" , k);
-  gsl_spmatrix_uint_set(graph->t, k - 1, 0, NE); // i+1 est a l'ouest de i
-  gsl_spmatrix_uint_set(graph->t, 0, k - 1, SW);
-  dotfile("testCycliqueM4.dot", graph->t);
-  free_graph(graph);
-  // free(neighbors_list);
-  printf("OK\n");
-}
-
 void test_neighbors() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(3, 0);
@@ -106,7 +54,7 @@ void test_neighbors() {
   printf("OK\n");
 }
 
-<<<<<<< HEAD
+
 void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i)
 {
     printf("[ ");
@@ -125,8 +73,12 @@ void test_cyclic() {
     printf("%u : " , i);
     print_neighbors(graph->t , graph->num_vertices , i);
   }
-  dotfile(graph->t);
-=======
+  dotfile("graph.dot" , graph->t);
+  free_graph(graph);
+
+  printf("OK\n");
+}
+
 void test_graph_triangulaire() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 3);
@@ -137,7 +89,6 @@ void test_graph_triangulaire() {
   assert(graph->objectives[2] == 13);
   assert(graph->objectives[3] == 14);
   dotfile("TRIANGULAIRE_M3.dot", graph->t);
->>>>>>> refs/remotes/origin/master
   free_graph(graph);
 
   struct graph_t *graph1 = graph_create(0, 2);

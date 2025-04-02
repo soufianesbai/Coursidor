@@ -253,7 +253,7 @@ void cyclic_graph(gsl_spmatrix_uint *t , unsigned int m)
   gsl_spmatrix_uint_set(t, k-1 , k , E);
   gsl_spmatrix_uint_set(t, k , k-1 , W);
 
-  unsigned int n = 6*(m-2);
+  //unsigned int n = 6*(m-2);
   int l = 0;
   for (unsigned int i=0 ; i<m-2 ; i++){
     gsl_spmatrix_uint_set(t , i+l+k , i+l+k+1 , E);
