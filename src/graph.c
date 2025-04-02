@@ -157,6 +157,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     break;
 
   case CYCLIC:
+    graph->objectives = NULL;
     break;
 
   case HOLEY:
