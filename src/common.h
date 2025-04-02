@@ -33,7 +33,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 vertex_t closest_objective(struct player_t *p, gsl_spmatrix_uint *t);
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 void visualize_graph(struct player_t *p);
-void dotfile(gsl_spmatrix_uint *t);
+void dotfile(char *name,gsl_spmatrix_uint *t);
 void finalizeCommon(struct player_t *p);
 
 #endif // COMMON_H

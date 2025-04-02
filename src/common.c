@@ -82,9 +82,8 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   gsl_spmatrix_uint_free(csc);
   return edges;
 }
-
-void dotfile(gsl_spmatrix_uint *t) {
-  FILE *file = fopen("graph.dot", "w");
+void dotfile(char *name,gsl_spmatrix_uint *t) {
+  FILE *file = fopen(name, "w");
   fprintf(file,
           "graph G {\n"); // Use "graph" instead of "digraph" for undirected
   fprintf(file, "node [shape=circle];\n");
@@ -98,7 +97,7 @@ void dotfile(gsl_spmatrix_uint *t) {
       break;
     // Only print each edge once (assuming undirected/symmetric matrix)
     if (arretes[i].fr <= arretes[i].to) {
-      fprintf(file, "%u -- %u;\n", arretes[i].fr,
+      fprintf(file, "%u--%u;\n", arretes[i].fr,
               arretes[i].to); // Use -- for undirected
     }
   }
