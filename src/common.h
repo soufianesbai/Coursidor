@@ -3,6 +3,7 @@
 
 #include "graph.h"
 #include "move.h"
+#include <assert.h>
 #include <stdio.h>
 
 #include <string.h>

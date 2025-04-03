@@ -71,6 +71,10 @@ struct edge_t *optimalEdge(const struct move_t previous_move) { return NULL; };
 void visualize_graph();
 
 struct move_t play(const struct move_t previous_move) {
+  assert(p != NULL);
+  assert(p->t != NULL);
+  assert(p->position < p->t->size1); 
+
   update(previous_move, p);
 
   if (previous_move.t == NO_TYPE) {

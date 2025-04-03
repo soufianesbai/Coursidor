@@ -21,10 +21,10 @@ common.o: src/common.c src/common.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
 client_random1.so: src/player1.c src/player.h common.o graph.o
-	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) 
 
 client_random2.so: src/player2.c src/player.h common.o graph.o
-	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS)
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) 
 
 server: src/server.c client
 	$(CC) -o server src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client_random1.so ./client_random2.so

@@ -110,9 +110,9 @@ int main(int argc, char *argv[]) {
   if (argc == 2)
     seed = atoi(argv[1]);
 
-  char lib_path1[100]="./client_random1.so";
+  char lib_path1[100]="client_random1.so";
   int done1=0;
-  char lib_path2[100]="./client_random2.so";
+  char lib_path2[100]="client_random2.so";
   int done2=0;  
   for(int i = 1; i < argc; i++) {
     if (strlen(argv[i]) > 10) {
@@ -135,9 +135,13 @@ int main(int argc, char *argv[]) {
 
   free_graph(graph);
 
-  if (client1)
+  if (client1) {
     dlclose(client1);
-  if (client2)
+    client1 = NULL;
+  }
+  if (client2) {
     dlclose(client2);
+    client2 = NULL;
+  }
   return 0;
 }
