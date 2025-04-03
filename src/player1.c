@@ -102,6 +102,8 @@ struct move_t play(const struct move_t previous_move) {
   } else {
     next_move.t = NO_TYPE;
   }
+
+  update(next_move, p);
   // visualize_graph(p);
   return next_move;
 }
