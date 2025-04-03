@@ -4,7 +4,8 @@
 
 void test_initialize() {
   printf("%s\t", __func__);
-  struct graph_t *graph=graph_create(3, 0);;
+  struct graph_t *graph = graph_create(3, 0);
+  ;
   for (size_t i = 0; i < 2; i++) {
     struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
     initializeCommon(p, i, graph);
@@ -36,7 +37,6 @@ void test_initialize() {
 
 //   printf("OK\n");
 // }
-
 
 void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
   printf("[ ");
@@ -77,9 +77,8 @@ void test_graph_triangulaire() {
   gsl_spmatrix_uint_free(t);
   free_graph(graph);
 
-  
   struct graph_t *graph1 = graph_create(0, 2);
-  t= csrToNormal(graph1->t);
+  t = csrToNormal(graph1->t);
   assert(graph1->num_vertices == 7);
   assert(graph1->num_edges == 12);
   assert(graph1->num_objectives == 2);
@@ -90,7 +89,7 @@ void test_graph_triangulaire() {
   free_graph(graph1);
 
   struct graph_t *graph2 = graph_create(0, 4);
-  t= csrToNormal(graph2->t);
+  t = csrToNormal(graph2->t);
   assert(graph2->num_vertices == 37);
   assert(graph2->num_objectives == 4);
   assert(graph2->objectives[0] == 10);
@@ -102,7 +101,7 @@ void test_graph_triangulaire() {
   free_graph(graph2);
 
   struct graph_t *graph3 = graph_create(0, 5);
-  t= csrToNormal(graph3->t);
+  t = csrToNormal(graph3->t);
   assert(graph3->num_objectives == 4);
   assert(graph3->objectives[0] == 12);
   assert(graph3->objectives[1] == 16);

@@ -46,6 +46,6 @@ struct graph_t {
 };
 
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
-void free_graph(struct graph_t*);
+void free_graph(struct graph_t *);
 
 #endif // _CORS_GRAPH_H_

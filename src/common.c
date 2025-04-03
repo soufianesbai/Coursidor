@@ -1,6 +1,6 @@
 #include "common.h"
 
-gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t){
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   unsigned int n = t->size1;
   gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
   for (unsigned int i = 0; i < n; i++) {
@@ -26,49 +26,50 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
   else
     player->m = -1;
-  
+
   // constante à chaque début de jeux àcompleter;
-  player->remaining_walls = 0; 
+  player->remaining_walls = 0;
 
   player->objectives =
       (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
   memcpy(player->objectives, graph->objectives,
          graph->num_objectives * sizeof(vertex_t));
 
-  // copie de la matrice d'adjacence       
+  // copie de la matrice d'adjacence
   player->t = NULL;
   player->t = csrToNormal(graph->t);
-  gsl_spmatrix_uint *c = gsl_spmatrix_uint_compress(player->t,GSL_SPMATRIX_CSR);
+  gsl_spmatrix_uint *c =
+      gsl_spmatrix_uint_compress(player->t, GSL_SPMATRIX_CSR);
   gsl_spmatrix_uint_free(player->t);
   player->t = c;
 
   // getting rid of the graph : all the infos are in player
   free_graph(graph);
 }
-void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i,int j) {
+void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, int j) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
-      fprintf(stderr, "Invalid indices or NULL matrix.\n");
-      return;
+    fprintf(stderr, "Invalid indices or NULL matrix.\n");
+    return;
   }
   unsigned int row_start = mat->i[i];
   unsigned int row_end = mat->i[i + 1];
   for (unsigned int k = row_start; k < row_end; k++) {
-      if (mat->p[k] == j) {  // Found the edge (i, j)
-          
-          for (unsigned int m = k; m < mat->nz - 1; m++) {
-              mat->data[m] = mat->data[m + 1];
-              mat->p[m] = mat->p[m + 1];
-          }
+    if (mat->p[k] == j) { // Found the edge (i, j)
 
-          mat->nz--;  
-
-          for (unsigned int r = i + 1; r <= mat->size1; r++) {
-              mat->i[r]--;  
-          }
-
-          remove_edge_csr(mat, j, i);
-          return;
+      for (unsigned int m = k; m < mat->nz - 1; m++) {
+        mat->data[m] = mat->data[m + 1];
+        mat->p[m] = mat->p[m + 1];
       }
+
+      mat->nz--;
+
+      for (unsigned int r = i + 1; r <= mat->size1; r++) {
+        mat->i[r]--;
+      }
+
+      remove_edge_csr(mat, j, i);
+      return;
+    }
   }
 }
 void update(const struct move_t previous_move, struct player_t *p) {
@@ -107,12 +108,14 @@ int checkObjective(struct player_t *p) {
 // fonction qui renvoie la list des aretes du graphes utilisant compressed
 // sparse collumn : CSC
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
-  struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) * sizeof(struct edge_t));
+  struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) *
+                                                 sizeof(struct edge_t));
   int count = 0;
-  for (unsigned int i = 0; i < t->size1; i++) { 
+  for (unsigned int i = 0; i < t->size1; i++) {
     for (int j = t->p[i]; j < t->p[i + 1]; j++) {
       edges[count].fr = i;
-      edges[count].to = t->i[j];;
+      edges[count].to = t->i[j];
+      ;
       count++;
     }
   }

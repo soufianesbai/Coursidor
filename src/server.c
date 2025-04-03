@@ -66,7 +66,7 @@ void load_libraries(const char *lib_path1, const char *lib_path2) {
   }
 }
 
-void initialize_game(struct graph_t *graph1,struct graph_t *graph2) {
+void initialize_game(struct graph_t *graph1, struct graph_t *graph2) {
   initialize1(0, graph1);
   initialize2(1, graph2);
 }
@@ -105,7 +105,6 @@ void finalize_game() {
   finalize1();
   finalize2();
 }
-
 
 int main(int argc, char *argv[]) {
   int seed = 0;
@@ -151,12 +150,11 @@ int main(int argc, char *argv[]) {
   struct graph_t *graph1 = graph_create(type, m);
   struct graph_t *graph2 = graph_create(type, m);
 
-  initialize_game(graph1,graph2);
+  initialize_game(graph1, graph2);
 
   game(seed);
 
   finalize_game();
-
 
   if (client1) {
     dlclose(client1);
