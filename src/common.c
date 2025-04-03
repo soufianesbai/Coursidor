@@ -110,7 +110,7 @@ void dotfile(char *name, gsl_spmatrix_uint *t) {
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
-  vertex_t *neighbors = (vertex_t *)malloc((t->size1+1) * sizeof(vertex_t));
+  vertex_t *neighbors = (vertex_t *)malloc(((t->size1)+1) * sizeof(vertex_t));
   gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
   size_t count = 0;
   for (int i = csc->p[u]; i < csc->p[u + 1]; i++) {
