@@ -66,9 +66,9 @@ void load_libraries(const char *lib_path1, const char *lib_path2) {
   }
 }
 
-void initialize_game(struct graph_t *graph) {
-  initialize1(0, graph);
-  initialize2(1, graph);
+void initialize_game(struct graph_t *graph1,struct graph_t *graph2) {
+  initialize1(0, graph1);
+  initialize2(1, graph2);
 }
 
 // Function to simulate the game
@@ -149,15 +149,18 @@ int main(int argc, char *argv[]) {
   printf("lib_path2: %s\n", lib2);
   load_libraries(lib1, lib2);
 
-  struct graph_t *graph = graph_create(type, m);
+  struct graph_t *graph1 = graph_create(type, m);
+  struct graph_t *graph2 = graph_create(type, m);
 
-  initialize_game(graph);
+  initialize_game(graph1,graph2);
 
   game(seed);
 
+  free_graph(graph1);
+  free_graph(graph2);
+
   finalize_game();
 
-  free_graph(graph);
 
   if (client1) {
     dlclose(client1);
