@@ -19,25 +19,30 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   player->position = graph->start[player_id];
   player->adversary = graph->start[!player_id];
   player->start = graph->start[player_id];
+  player->remaining_objectives = graph->num_objectives;
 
+  // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
   else
     player->m = -1;
+  
+  // constante à chaque début de jeux àcompleter;
+  player->remaining_walls = 0; 
 
-  player->remaining_walls = 0; // constante à chaque début de jeux àcompleter;
-
-  player->remaining_objectives = graph->num_objectives;
   player->objectives =
       (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
   memcpy(player->objectives, graph->objectives,
          graph->num_objectives * sizeof(vertex_t));
 
+  // copie de la matrice d'adjacence       
   player->t = NULL;
   player->t = csrToNormal(graph->t);
   gsl_spmatrix_uint *c = gsl_spmatrix_uint_compress(player->t,GSL_SPMATRIX_CSR);
   gsl_spmatrix_uint_free(player->t);
   player->t = c;
+
+  // getting rid of the graph : all the infos are in player
   free_graph(graph);
 }
 void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i,int j) {

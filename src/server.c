@@ -105,8 +105,7 @@ void finalize_game() {
   finalize1();
   finalize2();
 }
-struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
-void free_graph(struct graph_t *graph);
+
 
 int main(int argc, char *argv[]) {
   int seed = 0;
