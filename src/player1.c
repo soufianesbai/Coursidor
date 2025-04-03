@@ -3,7 +3,7 @@
 #include <dlfcn.h>
 
 // global variable holding the player created by 'initialize'
-static struct player_t *p;
+struct player_t *p;
 
 //----------------------------------------------------------------
 
