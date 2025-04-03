@@ -120,7 +120,7 @@ void test_graph_triangulaire() {
   assert(graph2->objectives[3] == 26);
   dotfile("TRIANGULAIRE_M4.dot", p->t);
   free_graph(graph2);
- 
+
   finalizeCommon(p);
   struct graph_t *graph3 = graph_create(0, 5);
   initializeCommon(p, 0, graph3);

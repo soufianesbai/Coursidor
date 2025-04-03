@@ -1,12 +1,11 @@
 #include "graph.h"
 #include "move.h"
 #include <dlfcn.h>
-#include <unistd.h> 
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
- 
+#include <unistd.h>
 
 // Functions des deux joueurs
 void (*initialize1)(unsigned int player_id, struct graph_t *graph);
@@ -109,28 +108,28 @@ void finalize_game() {
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *graph);
 
-
-
 int main(int argc, char *argv[]) {
   int seed = 0;
   unsigned int m = 3;
-  enum graph_type_t type = TRIANGULAR;  // Default graph type
+  enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
 
   while ((opt = getopt(argc, argv, "m:t:s:")) != -1) {
     switch (opt) {
-      case 'm':  // Graph size 
-        m = atoi(optarg);
-        break;
-      case 't':  
-        type = atoi(optarg);
-        break;
-      case 's':  // Seed for RNG
-        seed = atoi(optarg);
-        break;
-      default:
-        fprintf(stderr, "Usage: %s [-m SIZE] [-t TYPE] [-s SEED] PLAYER1_SO PLAYER2_SO\n", argv[0]);
-        exit(1);
+    case 'm': // Graph size
+      m = atoi(optarg);
+      break;
+    case 't':
+      type = atoi(optarg);
+      break;
+    case 's': // Seed for RNG
+      seed = atoi(optarg);
+      break;
+    default:
+      fprintf(stderr,
+              "Usage: %s [-m SIZE] [-t TYPE] [-s SEED] PLAYER1_SO PLAYER2_SO\n",
+              argv[0]);
+      exit(1);
     }
   }
 
@@ -145,7 +144,7 @@ int main(int argc, char *argv[]) {
   const char *lib2 = argv[optind + 1];
   printf("lib_path1: %s\n", lib1);
   printf("lib_path2: %s\n", lib2);
-  load_libraries(lib1,lib2);
+  load_libraries(lib1, lib2);
 
   struct graph_t *graph = graph_create(type, m);
 
