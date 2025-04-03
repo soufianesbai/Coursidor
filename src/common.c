@@ -1,16 +1,12 @@
 #include "common.h"
 
-void initializeCommon(struct player_t *player, unsigned int player_id,
-                      struct graph_t *graph) {
+struct player_t *initializeCommon(unsigned int player_id,
+                                  struct graph_t *graph) {
+  struct player_t *player = (struct player_t *)malloc(sizeof(*player));
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
   player->adversary = graph->start[!player_id];
   player->start = graph->start[player_id];
-
-  if (graph->type == TRIANGULAR)
-    player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
-  else
-    player->m = -1;
 
   player->remaining_walls = 0; // constante à chaque début de jeux àcompleter;
 
@@ -22,6 +18,8 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
 
   player->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
   gsl_spmatrix_uint_memcpy(player->t, graph->t);
+
+  return player;
 }
 
 void update(const struct move_t previous_move, struct player_t *p) {
@@ -110,7 +108,7 @@ void dotfile(char *name, gsl_spmatrix_uint *t) {
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
-  vertex_t *neighbors = (vertex_t *)malloc(((t->size1)+1) * sizeof(vertex_t));
+  vertex_t *neighbors = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
   gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
   size_t count = 0;
   for (int i = csc->p[u]; i < csc->p[u + 1]; i++) {
@@ -186,10 +184,6 @@ void visualize_graph(struct player_t *p) {
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
          COLOR(p->color), LETTER(p->color), RESET_COLOR,
          p->remaining_objectives, p->start, p->position);
-  if (p->m == -1) {
-    printf("this graph type visualiser not implemented yet\n");
-    return;
-  }
   /*
   print the graphe in the shape :
         V0 -- V1
@@ -197,7 +191,7 @@ void visualize_graph(struct player_t *p) {
         V5 -- V6
   for m = 2 for example
   */
-  int m = p->m;
+  int m = 2;
   pos pos = {0, 0};
   int space;
   for (unsigned int i = 0; i < p->t->size1; i++) {
@@ -217,9 +211,9 @@ void visualize_graph(struct player_t *p) {
     }
 
     if (i == p->position) {
-      printf("  %s%c%s ", COLOR(p->color), LETTER(p->color), RESET_COLOR);
+      printf(" %s%c%s ", COLOR(p->color), LETTER(p->color), RESET_COLOR);
     } else if (i == p->adversary) {
-      printf("  %s%c%s ", COLOR(!p->color), LETTER(!p->color), RESET_COLOR);
+      printf(" %s%c%s ", COLOR(!p->color), LETTER(!p->color), RESET_COLOR);
     } else {
       printf(" %u ", i);
     }
