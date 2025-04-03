@@ -114,7 +114,7 @@ int main(int argc, char *argv[]) {
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
 
-  while ((opt = getopt(argc, argv, "m:t:s:")) != -1) {
+  while ((opt = getopt(argc, argv, "m:t:s:M:")) != -1) {
     switch (opt) {
     case 'm': // Graph size
       m = atoi(optarg);
@@ -124,6 +124,9 @@ int main(int argc, char *argv[]) {
       break;
     case 's': // Seed for RNG
       seed = atoi(optarg);
+      break;
+    case 'M': // Max moves
+      // num_p = atoi(optarg);
       break;
     default:
       fprintf(stderr,
