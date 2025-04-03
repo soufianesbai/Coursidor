@@ -15,7 +15,7 @@ void (*finalize2)();
 
 void *client1;
 void *client2;
-void *commmon;
+// void *commmon;
 // Function to load the libraries dynamically
 void load_libraries(const char *lib_path1, const char *lib_path2) {
 
@@ -27,14 +27,14 @@ void load_libraries(const char *lib_path1, const char *lib_path2) {
   // }
 
   // library client 1
-  client1 = dlopen(lib_path1, RTLD_NOW);
+  client1 = dlopen(lib_path1, RTLD_NOW | RTLD_LOCAL);
   if (!client1) {
     fprintf(stderr, "Error loading %s: %s\n", lib_path1, dlerror());
     exit(1);
   }
 
   // library client 2
-  client2 = dlopen(lib_path2, RTLD_NOW);
+  client2 = dlopen(lib_path2, RTLD_NOW | RTLD_LOCAL);
   if (!client2) {
     fprintf(stderr, "Error loading %s: %s\n", lib_path2, dlerror());
     exit(1);
@@ -110,9 +110,9 @@ int main(int argc, char *argv[]) {
   if (argc == 2)
     seed = atoi(argv[1]);
 
-  load_libraries("./client1.so", "./client2.so");
+  load_libraries("./client_random1.so", "./client_random2.so");
 
-  struct graph_t *graph = graph_create(0, 2);
+  struct graph_t *graph = graph_create(0, 4);
 
   initialize_game(graph);
 

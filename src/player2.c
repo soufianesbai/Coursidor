@@ -3,7 +3,7 @@
 #include <dlfcn.h>
 
 // global variable holding the player created by 'initialize'
-struct player_t *p;
+static struct player_t *p;
 
 //----------------------------------------------------------------
 
@@ -25,9 +25,9 @@ char const *get_player_name() { return "Anass"; }
  */
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  p = initializeCommon(player_id, graph);
+  p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, player_id, graph);
 }
-
 enum move_type_t optimalChoice(const struct move_t previous_move) {
   // version simple : choisit 'MOVE' toujours
   return MOVE;
@@ -73,7 +73,7 @@ struct move_t play(const struct move_t previous_move) {
 
   if (previous_move.t == NO_TYPE) {
     printf("Initial graph : \n\n");
-    // visualize_graph(p);
+    visualize_graph(p);
     printf("\n");
   }
   struct move_t next_move;
@@ -97,7 +97,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = NO_TYPE;
   }
   update(next_move, p);
-  // visualize_graph(p);
+  visualize_graph(p);
   return next_move;
 }
 

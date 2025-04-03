@@ -9,7 +9,8 @@ void test_initialize() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(3, 0);
   for (size_t i = 0; i < 2; i++) {
-    struct player_t *p = initializeCommon(i, graph);
+    struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+    initializeCommon(p, i, graph);
 
     assert(p->color == i);
     assert(p->remaining_objectives == graph->num_objectives);
