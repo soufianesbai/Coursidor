@@ -14,10 +14,13 @@ format:
 
 client: client1.so client2.so
 
-client1.so: src/player1.c src/player.h src/common.[ch]
+common.o: src/common.c src/common.h
+	$(CC) -c -o $@ $< $(CFLAGS)
+
+client1.so: src/player1.c src/player.h common.o src/graph.c
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-client2.so: src/player2.c src/player.h src/common.[ch]
+client2.so: src/player2.c src/player.h common.o src/graph.c
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 server: src/server.c src/graph.c

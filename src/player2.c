@@ -42,8 +42,14 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     count++;
   }
   if (count) {
-    int i = rand() % count;
-    choice = possibilities[i];
+    int chosen = 0;
+    while (!chosen) {
+      int i = rand() % count;
+      if (possibilities[i] != p->adversary) {
+        choice = possibilities[i];
+        chosen = 1;
+      }
+    }
     free(possibilities);
     return choice;
   }
@@ -67,7 +73,7 @@ struct move_t play(const struct move_t previous_move) {
 
   if (previous_move.t == NO_TYPE) {
     printf("Initial graph : \n\n");
-    visualize_graph(p);
+    // visualize_graph(p);
     printf("\n");
   }
   struct move_t next_move;
@@ -91,7 +97,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = NO_TYPE;
   }
   update(next_move, p);
-  visualize_graph(p);
+  // visualize_graph(p);
   return next_move;
 }
 

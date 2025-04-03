@@ -176,44 +176,51 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 //   }
 //   return closest_objective;
 // }
-
+typedef struct {
+  int q, r;
+} pos;
+pos nextPos(pos p, int m);
 void visualize_graph(struct player_t *p) {
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
          COLOR(p->color), LETTER(p->color), RESET_COLOR,
          p->remaining_objectives, p->start, p->position);
-  // Loop through all vertices
-  for (size_t i = 0; i < p->t->size1; i++) {
-    // Print the vertex number
-    if (i == p->position) {
-      // Print player vertex in green
-      printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), i, RESET_COLOR);
-    } else if (i == p->adversary) {
-      // Print adversary vertex in red
-      printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), i, RESET_COLOR);
+  /*
+  print the graphe in the shape :
+        V0 -- V1
+      V2 -- V3 -- V4
+        V5 -- V6
+  for m = 2 for example
+  */
+  int m = 2;
+  pos pos = {0, 0};
+  int space;
+  for (unsigned int i = 0; i < p->t->size1; i++) {
+    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
+        (pos.r > (m - 1) && pos.q != -m + 1)) {
+      space = 0;
+    } else if (pos.r <= (m - 1)) {
+      if (pos.r)
+        printf("\n\n");
+      space = m - 1 - pos.r;
     } else {
-      // Print other vertices normally
-      printf("V%ld", i);
+      printf("\n\n");
+      space = pos.r - m + 1;
+    }
+    while (space--) {
+      printf("  ");
     }
 
-    // Print the edges for this vertex
-    for (size_t j = 0; j < p->t->size2; j++) {
-      if (gsl_spmatrix_uint_get(p->t, i, j) != 0) {
-        printf(" -- ");
-        if (j == p->position) {
-          // Print player vertex in green
-          printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), j,
-                 RESET_COLOR);
-        } else if (j == p->adversary) {
-          // Print adversary vertex in red
-          printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), j,
-                 RESET_COLOR);
-        } else {
-          printf("V%ld", j);
-        }
-      }
+    if (i == p->position) {
+      printf(" %s%c%s ", COLOR(p->color), LETTER(p->color), RESET_COLOR);
+    } else if (i == p->adversary) {
+      printf(" %s%c%s ", COLOR(!p->color), LETTER(!p->color), RESET_COLOR);
+    } else {
+      printf(" %u ", i);
     }
-    printf("\n");
+
+    pos = nextPos(pos, m);
   }
+  printf("\n");
 }
 
 void finalizeCommon(struct player_t *p) {
