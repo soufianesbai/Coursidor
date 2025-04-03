@@ -156,9 +156,6 @@ int main(int argc, char *argv[]) {
 
   game(seed);
 
-  free_graph(graph1);
-  free_graph(graph2);
-
   finalize_game();
 
 

@@ -37,5 +37,6 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 void visualize_graph(struct player_t *p);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 void finalizeCommon(struct player_t *p);
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 
 #endif // COMMON_H

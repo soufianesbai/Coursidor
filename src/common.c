@@ -1,5 +1,18 @@
 #include "common.h"
 
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t){
+  unsigned int n = t->size1;
+  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
+  for (unsigned int i = 0; i < n; i++) {
+    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      unsigned int col = t->i[j];
+      unsigned int val = t->data[j];
+      gsl_spmatrix_uint_set(normal, i, col, val);
+    }
+  }
+  return normal;
+}
+
 void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
@@ -20,7 +33,12 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   memcpy(player->objectives, graph->objectives,
          graph->num_objectives * sizeof(vertex_t));
 
-  player->t = graph -> t;
+  player->t = NULL;
+  player->t = csrToNormal(graph->t);
+  gsl_spmatrix_uint *c = gsl_spmatrix_uint_compress(player->t,GSL_SPMATRIX_CSR);
+  gsl_spmatrix_uint_free(player->t);
+  player->t = c;
+  free_graph(graph);
 }
 void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i,int j) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
@@ -241,6 +259,7 @@ void visualize_graph(struct player_t *p) {
 
 void finalizeCommon(struct player_t *p) {
   free(p->objectives);
+  gsl_spmatrix_uint_free(p->t);
   free(p);
   p = NULL;
 }

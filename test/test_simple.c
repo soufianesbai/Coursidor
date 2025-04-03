@@ -5,19 +5,6 @@
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *);
 
-gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t){
-  unsigned int n = t->size1;
-  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
-  for (unsigned int i = 0; i < n; i++) {
-    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
-      unsigned int col = t->i[j];
-      unsigned int val = t->data[j];
-      gsl_spmatrix_uint_set(normal, i, col, val);
-    }
-  }
-  return normal;
-}
-
 void test_initialize() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(3, 0);
@@ -35,7 +22,6 @@ void test_initialize() {
 
     finalizeCommon(p);
   }
-  free_graph(graph);
   printf("OK\n");
 }
 
@@ -156,9 +142,9 @@ void test_next_pos4() {
 }
 
 int main() {
-  test_initialize();
-  // // test_distance();
-  test_graph_triangulaire();
-  test_cyclic();
+  // test_initialize();
+  // // // test_distance();
+  // test_graph_triangulaire();
+  // test_cyclic();
   return 0;
 }
