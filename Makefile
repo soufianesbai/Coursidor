@@ -37,7 +37,10 @@ test: alltests
 install: server client alltests
 	cp server alltests *.so install/
 
-dot:
+dot: test
+	if [ ! -f *.dot ]; then \
+		./alltests; \
+	fi
 	for file in *.dot; do \
 		dot -Tpdf $$file -o $${file%.dot}.pdf; \
 	done
@@ -45,4 +48,4 @@ dot:
 clean:
 	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
 
-.PHONY: client install test clean
+.PHONY: client install test clean format
