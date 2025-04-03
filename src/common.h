@@ -3,6 +3,7 @@
 
 #include "graph.h"
 #include "move.h"
+#include <assert.h>
 #include <stdio.h>
 
 #include <string.h>
@@ -22,10 +23,11 @@ struct player_t {
   vertex_t adversary;
   vertex_t start;
   gsl_spmatrix_uint *t;
+  int m;
 };
 
-struct player_t *initializeCommon(unsigned int player_id,
-                                  struct graph_t *graph);
+void initializeCommon(struct player_t *p, unsigned int player_id,
+                      struct graph_t *graph);
 void update(const struct move_t previous_move, struct player_t *p);
 int checkObjective(struct player_t *p);
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
