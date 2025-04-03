@@ -29,8 +29,8 @@ client_random2.so: src/player2.c src/player.h common.o graph.o
 server: src/server.c client
 	$(CC) -o server src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client_random1.so ./client_random2.so
 
-alltests: test/test_simple.c src/graph.h src/graph.c  src/common.[ch]
-	$(CC) -o $@ src/graph.c test/test_simple.c src/common.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
+alltests: test/test_simple.c src/graph.h src/graph.c common.o
+	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
 
 test: alltests
 

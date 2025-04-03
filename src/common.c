@@ -20,25 +20,39 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   memcpy(player->objectives, graph->objectives,
          graph->num_objectives * sizeof(vertex_t));
 
-  player->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
-  for (unsigned int i = 0; i < graph->num_vertices; i++) {
-    for (int j = graph->t->p[i]; j < graph->t->p[i + 1]; j++) {
-      gsl_spmatrix_uint_set(player->t, i, graph->t->i[j], graph->t->data[j]);
-    }
+  player->t = graph -> t;
+}
+void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i,int j) {
+  if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
+      fprintf(stderr, "Invalid indices or NULL matrix.\n");
+      return;
+  }
+  unsigned int row_start = mat->i[i];
+  unsigned int row_end = mat->i[i + 1];
+  for (unsigned int k = row_start; k < row_end; k++) {
+      if (mat->p[k] == j) {  // Found the edge (i, j)
+          
+          for (unsigned int m = k; m < mat->nz - 1; m++) {
+              mat->data[m] = mat->data[m + 1];
+              mat->p[m] = mat->p[m + 1];
+          }
+
+          mat->nz--;  
+
+          for (unsigned int r = i + 1; r <= mat->size1; r++) {
+              mat->i[r]--;  
+          }
+
+          remove_edge_csr(mat, j, i);
+          return;
+      }
   }
 }
-
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    gsl_spmatrix_uint_set(p->t, previous_move.e[0].fr, previous_move.e[0].to,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[0].to, previous_move.e[0].fr,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[1].fr, previous_move.e[1].to,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[1].to, previous_move.e[1].fr,
-                          NO_EDGE);
+    remove_edge_csr(p->t, previous_move.e[0].fr, previous_move.e[0].to);
+    remove_edge_csr(p->t, previous_move.e[1].fr, previous_move.e[1].to);
     break;
   case MOVE:
     if (previous_move.c != p->color)
@@ -70,22 +84,16 @@ int checkObjective(struct player_t *p) {
 // fonction qui renvoie la list des aretes du graphes utilisant compressed
 // sparse collumn : CSC
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
-  struct edge_t *edges =
-      (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
-  size_t count = 0;
-  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
-  for (unsigned int j = 0; j < t->size1; j++) { // on parcours les colonnes
-    // pour chaque colonne j on parcours les indices des "indices de ligne" des
-    // élements non nuls de csc->p[j] ---> csc->p[j+1] - 1
-    for (int i = csc->p[j]; i < csc->p[j + 1]; i++) {
-      edges[count].fr =
-          csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
-      edges[count].to = j;
+  struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) * sizeof(struct edge_t));
+  int count = 0;
+  for (unsigned int i = 0; i < t->size1; i++) { 
+    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      edges[count].fr = i;
+      edges[count].to = t->i[j];;
       count++;
     }
   }
   edges[count].to = t->size1;
-  gsl_spmatrix_uint_free(csc);
   return edges;
 }
 void dotfile(char *name, gsl_spmatrix_uint *t) {
@@ -115,14 +123,12 @@ void dotfile(char *name, gsl_spmatrix_uint *t) {
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
-  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
   size_t count = 0;
-  for (int i = csc->p[u]; i < csc->p[u + 1]; i++) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     neighbors[count++] =
-        csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
   neighbors[count] = t->size1; // Indicate end of list
-  gsl_spmatrix_uint_free(csc);
   return neighbors;
 }
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
@@ -235,7 +241,6 @@ void visualize_graph(struct player_t *p) {
 
 void finalizeCommon(struct player_t *p) {
   free(p->objectives);
-  gsl_spmatrix_uint_free(p->t);
   free(p);
   p = NULL;
 }
