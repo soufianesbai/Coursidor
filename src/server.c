@@ -27,14 +27,14 @@ void load_libraries(const char *lib_path1, const char *lib_path2) {
   // }
 
   // library client 1
-  client1 = dlopen(lib_path1, RTLD_NOW | RTLD_LOCAL);
+  client1 = dlopen(lib_path1, RTLD_NOW);
   if (!client1) {
     fprintf(stderr, "Error loading %s: %s\n", lib_path1, dlerror());
     exit(1);
   }
 
   // library client 2
-  client2 = dlopen(lib_path2, RTLD_NOW | RTLD_LOCAL);
+  client2 = dlopen(lib_path2, RTLD_NOW);
   if (!client2) {
     fprintf(stderr, "Error loading %s: %s\n", lib_path2, dlerror());
     exit(1);
@@ -110,7 +110,20 @@ int main(int argc, char *argv[]) {
   if (argc == 2)
     seed = atoi(argv[1]);
 
-  load_libraries("./client_random1.so", "./client_random2.so");
+  char lib_path1[100]="./client_random1.so";
+  int done1=0;
+  char lib_path2[100]="./client_random2.so";
+  int done2=0;  
+  for(int i = 1; i < argc; i++) {
+    if (strlen(argv[i]) > 10) {
+      if (!done1) {strcpy(lib_path1, argv[i]);done1=1;}
+      else if (!done2) {strcpy(lib_path2, argv[i]);done2=1;}
+      else break;
+    }
+  }
+  printf("lib_path1: %s\n", lib_path1);
+  printf("lib_path2: %s\n", lib_path2);
+  load_libraries(lib_path1,lib_path2);
 
   struct graph_t *graph = graph_create(0, 4);
 
