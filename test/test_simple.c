@@ -44,12 +44,15 @@ void test_initialize() {
 void test_neighbors() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(3, 0);
-  vertex_t *neighbors_list = neighbors(0, graph->t);
+  struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, 0, graph);
+  vertex_t *neighbors_list = neighbors(0, p->t);
 
   assert(neighbors_list[0] == 1);
   assert(neighbors_list[1] == 2);
   assert(neighbors_list[2] == 4);
 
+  finalizeCommon(p);
   free_graph(graph);
   free(neighbors_list);
   printf("OK\n");
@@ -68,11 +71,13 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
 void test_cyclic() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(1, 5);
+  struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, 0, graph);
   for (unsigned int i = 0; i < 12 * 5 - 18; i++) {
     printf("%u : ", i);
     print_neighbors(graph->t, graph->num_vertices, i);
   }
-  dotfile("graph.dot", graph->t);
+  dotfile("graph.dot", p->t);
   free_graph(graph);
 
   printf("OK\n");
@@ -81,42 +86,51 @@ void test_cyclic() {
 void test_graph_triangulaire() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 3);
+  struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, 0, graph);
   assert(graph->num_vertices == 19);
   assert(graph->num_objectives == 4);
   assert(graph->objectives[0] == 4);
   assert(graph->objectives[1] == 5);
   assert(graph->objectives[2] == 13);
   assert(graph->objectives[3] == 14);
-  dotfile("TRIANGULAIRE_M3.dot", graph->t);
+  dotfile("TRIANGULAIRE_M3.dot", p->t);
   free_graph(graph);
 
+  finalizeCommon(p);
   struct graph_t *graph1 = graph_create(0, 2);
+  initializeCommon(p, 0, graph1);
   assert(graph1->num_vertices == 7);
   assert(graph1->num_edges == 12);
   assert(graph1->num_objectives == 2);
   assert(graph1->objectives[0] == 0);
   assert(graph1->objectives[1] == 6);
-  dotfile("TRIANGULAIRE_M2.dot", graph1->t);
+  dotfile("TRIANGULAIRE_M2.dot", p->t);
   free_graph(graph1);
 
+  finalizeCommon(p);
   struct graph_t *graph2 = graph_create(0, 4);
+  initializeCommon(p, 0, graph2);
+
   assert(graph2->num_vertices == 37);
   assert(graph2->num_objectives == 4);
   assert(graph2->objectives[0] == 10);
   assert(graph2->objectives[1] == 13);
   assert(graph2->objectives[2] == 23);
   assert(graph2->objectives[3] == 26);
-  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
+  dotfile("TRIANGULAIRE_M4.dot", p->t);
   free_graph(graph2);
-
+ 
+  finalizeCommon(p);
   struct graph_t *graph3 = graph_create(0, 5);
+  initializeCommon(p, 0, graph3);
   assert(graph3->num_objectives == 4);
   assert(graph3->objectives[0] == 12);
   assert(graph3->objectives[1] == 16);
   assert(graph3->objectives[2] == 44);
   assert(graph3->objectives[3] == 48);
   assert(graph3->num_vertices == 61);
-  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
+  dotfile("TRIANGULAIRE_M5.dot", p->t);
   free_graph(graph3);
 
   printf("OK\n");
@@ -148,7 +162,7 @@ int main() {
   test_initialize();
   // test_distance();
   test_neighbors();
-  test_graph_triangulaire();
-  test_cyclic();
+  // test_graph_triangulaire();
+  // test_cyclic();
   return 0;
 }

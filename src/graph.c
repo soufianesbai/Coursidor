@@ -346,7 +346,9 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     gsl_spmatrix_uint_set(graph->t, 3, 1, 1); // t[3][1] = 1
     gsl_spmatrix_uint_set(graph->t, 3, 2, 6); // t[3][2] = 6
   }
-
+  gsl_spmatrix_uint *c = gsl_spmatrix_uint_compress(graph->t, GSL_SPMATRIX_CSR);
+  gsl_spmatrix_uint_free(graph->t);
+  graph->t = c;
   return graph;
 }
 
@@ -354,6 +356,7 @@ void free_graph(struct graph_t *graph) {
   if (graph) {
     if (graph->t) {
       gsl_spmatrix_uint_free(graph->t);
+      graph->t = NULL;
     }
     if (graph->objectives) {
       free(graph->objectives);

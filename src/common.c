@@ -21,7 +21,11 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
          graph->num_objectives * sizeof(vertex_t));
 
   player->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
-  gsl_spmatrix_uint_memcpy(player->t, graph->t);
+  for(unsigned int i = 0; i < graph->num_vertices; i++) {
+    for (unsigned int j = graph->t->p[i]; j < graph->t->p[i+1]; j++) {
+      gsl_spmatrix_uint_set(player->t, i, graph->t->i[j], graph->t->data[j]);
+    }
+  }
 }
 
 void update(const struct move_t previous_move, struct player_t *p) {
