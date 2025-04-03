@@ -77,7 +77,7 @@ struct move_t play(const struct move_t previous_move) {
 
   if (previous_move.t == NO_TYPE) {
     printf("Initial graph : \n\n");
-    visualize_graph(p);
+    // visualize_graph(p);
     printf("\n");
   }
   struct move_t next_move;
@@ -101,7 +101,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = NO_TYPE;
   }
   update(next_move, p);
-  visualize_graph(p);
+  // visualize_graph(p);
   return next_move;
 }
 
