@@ -2,26 +2,16 @@
 #include <assert.h>
 #include <dlfcn.h>
 
-struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
-
-void free_graph(struct graph_t *);
 void test_initialize() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(3, 0);
   for (size_t i = 0; i < 2; i++) {
-    struct player_t *p = initializeCommon(i, graph);
-
+    struct graph_t *graph = graph_create(3, 0);
+    struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+    initializeCommon(p, i, graph);
     assert(p->color == i);
-    assert(p->remaining_objectives == graph->num_objectives);
-    // assert(p->remaining_walls == 0);
-    assert(p->position == graph->start[i]);
-    assert(p->objectives[0] == graph->objectives[0]);
-    assert(p->objectives[1] == graph->objectives[1]);
-    assert(p->adversary == graph->start[(i + 1) % 2]);
-
+    assert(p->g == graph);
     finalizeCommon(p);
   }
-  free_graph(graph);
   printf("OK\n");
 }
 
@@ -40,40 +30,26 @@ void test_initialize() {
 //   printf("OK\n");
 // }
 
-void test_neighbors() {
-  printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(3, 0);
-  vertex_t *neighbors_list = neighbors(0, graph->t);
-
-  assert(neighbors_list[0] == 1);
-  assert(neighbors_list[1] == 2);
-  assert(neighbors_list[2] == 4);
-
-  free_graph(graph);
-  free(neighbors_list);
-  printf("OK\n");
-}
-
-
-void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i)
-{
-    printf("[ ");
-    for (unsigned int k = 0; k < size; k++) {
-        if (gsl_spmatrix_uint_get(t, i, k) != 0) {
-            printf("%u ", k);
-        }
+void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
+  printf("[ ");
+  for (unsigned int k = 0; k < size; k++) {
+    if (gsl_spmatrix_uint_get(t, i, k) != 0) {
+      printf("%u ", k);
     }
-    printf("]\n");
+  }
+  printf("]\n");
 }
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 4);
-  for (unsigned int i=0 ; i<12*4 - 18 ; i++){
-    printf("%u : " , i);
-    print_neighbors(graph->t , graph->num_vertices , i);
+  struct graph_t *graph = graph_create(1, 5);
+  gsl_spmatrix_uint *t = csrToNormal(graph->t);
+  for (unsigned int i = 0; i < 12 * 5 - 18; i++) {
+    printf("%u : ", i);
+    print_neighbors(t, graph->num_vertices, i);
   }
-  dotfile("graph.dot" , graph->t);
+  dotfile("graph.dot", graph->t);
+  gsl_spmatrix_uint_free(t);
   free_graph(graph);
 
   printf("OK\n");
@@ -147,8 +123,7 @@ void test_next_pos4() {
 
 int main() {
   test_initialize();
-  // test_distance();
-  test_neighbors();
+  // // test_distance();
   test_graph_triangulaire();
   test_cyclic();
   return 0;

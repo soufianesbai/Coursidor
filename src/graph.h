@@ -1,12 +1,11 @@
 #ifndef _CORS_GRAPH_H_
 #define _CORS_GRAPH_H_
 
+#include "move.h"
 #include <gsl/gsl_spblas.h>
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
-#include <stddef.h> // Necessary for gsl
-
-#include "move.h"
+#include <stddef.h>
 
 /* Possible directions of the graph */
 enum dir_t {
@@ -44,5 +43,16 @@ struct graph_t {
   unsigned int num_objectives; // Number of objectives in the graph
   vertex_t *objectives;        // Objectives of the graph
 };
+
+struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
+void free_graph(struct graph_t *);
+
+// macros for visualisation
+#define PLAYER1_COLOR "\033[0;32m"
+#define PLAYER2_COLOR "\033[0;31m"
+#define RESET_COLOR "\033[0m"
+#define COLOR(i) (i ? PLAYER1_COLOR : PLAYER2_COLOR)
+#define LETTER(i) (i ? 'B' : 'A')
+void visualize_graph(struct graph_t **g, vertex_t *players);
 
 #endif // _CORS_GRAPH_H_

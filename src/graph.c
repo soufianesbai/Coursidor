@@ -1,11 +1,13 @@
 #include "graph.h"
+#include "move.h"
+#include "player.h"
 #include <math.h>
 #include <stdio.h>
 
+// fonctions auxiliaires graph Triangulaire
 typedef struct {
   int q, r;
 } pos;
-
 int isValid(pos p, int m) {
   int limit_l = -p.r;
   int limit_r = (p.r < (m - 1)) ? (m - 1) : (2 * (m - 1) - p.r);
@@ -15,19 +17,12 @@ int isValid(pos p, int m) {
   }
   return 1;
 }
-
-// vertex_t posToIndex(pos p, int m) {
-//   if(p.r<=m-1) return (vertex_t)((m+(p.r-1)/2)*p.r+ p.q + p.r);
-//   return (vertex_t)((m+1)*p.r+p.q + (!!(m%2))*2);
-// }
-
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
-
 pos nextPos(pos p, int m) {
   pos next;
   int limit;
@@ -59,7 +54,6 @@ pos nextPos(pos p, int m) {
     return next;
   }
 }
-
 pos *sommetVoisins(pos p, int m) {
   pos *n = malloc(6 * sizeof(pos));
 
@@ -95,6 +89,152 @@ pos *sommetVoisins(pos p, int m) {
   valid[c].q = -m;
 
   return valid;
+}
+//----------
+void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
+  int k = 0;
+  for (unsigned int i = 0; i < m - 1; i++) {
+    // gsl_spmatrix_uint_set(graph->t, ligne , colonne , E);
+    gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
+    gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
+  }
+
+  k += m - 1;
+  for (unsigned int j = 0; j < m - 1; j++) {
+    gsl_spmatrix_uint_set(t, j + k, j + k + 1, SE);
+    gsl_spmatrix_uint_set(t, j + k + 1, j + k, NW);
+  }
+
+  k += m - 1;
+  for (unsigned int n = 0; n < m - 1; n++) {
+    gsl_spmatrix_uint_set(t, n + k, n + k + 1, SW);
+    gsl_spmatrix_uint_set(t, n + k + 1, n + k, NE);
+  }
+
+  k += m - 1;
+  for (unsigned int o = 0; o < m - 1; o++) {
+    gsl_spmatrix_uint_set(t, o + k, o + k + 1, W);
+    gsl_spmatrix_uint_set(t, o + k + 1, o + k, E);
+  }
+
+  k += m - 1;
+  for (unsigned int p = 0; p < m - 1; p++) {
+    gsl_spmatrix_uint_set(t, p + k, p + k + 1, NW);
+    gsl_spmatrix_uint_set(t, p + k + 1, p + k, SE);
+  }
+
+  k += m - 1;
+  for (unsigned int q = 0; q < m - 2; q++) {
+    gsl_spmatrix_uint_set(t, q + k, q + k + 1, NE);
+    gsl_spmatrix_uint_set(t, q + k + 1, q + k, SW);
+  }
+
+  k += m - 1; // k=18 pour m=4
+  gsl_spmatrix_uint_set(t, k - 1, 0, NE);
+  gsl_spmatrix_uint_set(t, 0, k - 1, SW);
+
+  gsl_spmatrix_uint_set(t, k - 1, k, E);
+  gsl_spmatrix_uint_set(t, k, k - 1, W);
+
+  // unsigned int n = 6*(m-2);
+  int l = 0;
+  for (unsigned int i = 0; i < m - 2; i++) {
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k + 1, E);
+    gsl_spmatrix_uint_set(t, i + k + l + 1, i + k + l, W);
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k - 6 * (m - 1), NW);
+    gsl_spmatrix_uint_set(t, i + l + k - 6 * (m - 1), i + l + k, SE);
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k - 6 * (m - 1) + 1, NE);
+    gsl_spmatrix_uint_set(t, i + l + k - 6 * (m - 1) + 1, i + l + k, SW);
+  }
+
+  l += m - 2;
+  for (unsigned int j = 0; j < m - 2; j++) {
+    gsl_spmatrix_uint_set(t, j + l + k, j + l + k + 1, SE);
+    gsl_spmatrix_uint_set(t, j + l + k + 1, j + l + k, NW);
+    gsl_spmatrix_uint_set(t, j + l + k, j + l + k - 6 * (m - 1) + 1, NE);
+    gsl_spmatrix_uint_set(t, j + l + k - 6 * (m - 1) + 1, j + l + k, SW);
+    gsl_spmatrix_uint_set(t, j + l + k, j + l + k - 6 * (m - 1) + 2, E);
+    gsl_spmatrix_uint_set(t, j + l + k - 6 * (m - 1) + 2, j + l + k, W);
+  }
+
+  l += m - 2;
+  for (unsigned int i = 0; i < m - 2; i++) {
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k + 1, SW);
+    gsl_spmatrix_uint_set(t, i + l + k + 1, i + l + k, NE);
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k - 6 * (m - 1) + 2, E);
+    gsl_spmatrix_uint_set(t, i + l + k - 6 * (m - 1) + 2, i + l + k, W);
+    gsl_spmatrix_uint_set(t, i + l + k, i + l + k - 6 * (m - 1) + 3, SE);
+    gsl_spmatrix_uint_set(t, i + l + k - 6 * (m - 1) + 3, i + l + k, NW);
+  }
+
+  l += m - 2;
+  for (unsigned int o = 0; o < m - 2; o++) {
+    gsl_spmatrix_uint_set(t, o + l + k, o + l + k + 1, W);
+    gsl_spmatrix_uint_set(t, o + l + k + 1, o + l + k, E);
+    gsl_spmatrix_uint_set(t, o + l + k, o + l + k - 6 * (m - 1) + 3, SE);
+    gsl_spmatrix_uint_set(t, o + l + k - 6 * (m - 1) + 3, o + l + k, NW);
+    gsl_spmatrix_uint_set(t, o + l + k, o + l + k - 6 * (m - 1) + 4, SW);
+    gsl_spmatrix_uint_set(t, o + l + k - 6 * (m - 1) + 4, o + l + k, NE);
+  }
+
+  l += m - 2;
+  for (unsigned int p = 0; p < m - 2; p++) {
+    gsl_spmatrix_uint_set(t, p + l + k, p + l + k + 1, NW);
+    gsl_spmatrix_uint_set(t, p + l + k + 1, p + l + k, SE);
+    gsl_spmatrix_uint_set(t, p + l + k, p + l + k - 6 * (m - 1) + 4, NE);
+    gsl_spmatrix_uint_set(t, p + l + k - 6 * (m - 1) + 4, p + l + k, SW);
+    gsl_spmatrix_uint_set(t, p + l + k, p + l + k - 6 * (m - 1) + 5, W);
+    gsl_spmatrix_uint_set(t, p + l + k - 6 * (m - 1) + 5, p + l + k, E);
+  }
+
+  l += m - 2;
+  for (unsigned int q = 0; q < m - 3; q++) {
+    gsl_spmatrix_uint_set(t, q + l + k, q + l + k + 1, NE);
+    gsl_spmatrix_uint_set(t, q + l + k + 1, q + l + k, SW);
+    gsl_spmatrix_uint_set(t, q + l + k, q + l + k - 6 * (m - 1) + 5, W);
+    gsl_spmatrix_uint_set(t, q + l + k - 6 * (m - 1) + 5, q + l + k, E);
+    gsl_spmatrix_uint_set(t, q + l + k, q + l + k - 6 * (m - 1) + 6, NW);
+    gsl_spmatrix_uint_set(t, q + l + k - 6 * (m - 1) + 6, q + l + k, SE);
+  }
+  gsl_spmatrix_uint_set(t, 12 * m - 19, k, NE);
+  gsl_spmatrix_uint_set(t, k, 12 * m - 19, SW);
+
+  gsl_spmatrix_uint_set(t, 12 * m - 19, k, NE);
+  gsl_spmatrix_uint_set(t, k, 12 * m - 19, SW);
+
+  gsl_spmatrix_uint_set(t, 12 * m - 19, 12 * m - 19 - 6 * (m - 1) + 5, W);
+  gsl_spmatrix_uint_set(t, 12 * m - 19 - 6 * (m - 1) + 5, 12 * m - 19, E);
+  gsl_spmatrix_uint_set(t, 12 * m - 19, 12 * m - 19 - 6 * (m - 1) + 6, NE);
+  gsl_spmatrix_uint_set(t, 12 * m - 19 - 6 * (m - 1) + 6, 12 * m - 19, SW);
+
+  gsl_spmatrix_uint_set(t, k + m - 2, k + m - 2 - 6 * (m - 1), NW);
+  gsl_spmatrix_uint_set(t, k + m - 2 - 6 * (m - 1), k + m - 2, SE);
+
+  gsl_spmatrix_uint_set(t, k + 2 * (m - 2), k + 2 * (m - 2) - 6 * (m - 1) + 1,
+                        NE);
+  gsl_spmatrix_uint_set(t, k + 2 * (m - 2) - 6 * (m - 1) + 1, k + 2 * (m - 2),
+                        SW);
+
+  gsl_spmatrix_uint_set(t, k + 3 * (m - 2), k + 3 * (m - 2) - 6 * (m - 1) + 2,
+                        E);
+  gsl_spmatrix_uint_set(t, k + 3 * (m - 2) - 6 * (m - 1) + 2, k + 3 * (m - 2),
+                        W);
+  gsl_spmatrix_uint_set(t, k + 3 * (m - 2), k + 3 * (m - 2) - 6 * (m - 1) + 3,
+                        SE);
+  gsl_spmatrix_uint_set(t, k + 3 * (m - 2) - 6 * (m - 1) + 3, k + 3 * (m - 2),
+                        NW);
+
+  gsl_spmatrix_uint_set(t, k + 4 * (m - 2), k + 4 * (m - 2) - 6 * (m - 1) + 3,
+                        SE);
+  gsl_spmatrix_uint_set(t, k + 4 * (m - 2) - 6 * (m - 1) + 3, k + 4 * (m - 2),
+                        NW);
+
+  gsl_spmatrix_uint_set(t, k + 5 * (m - 2), k + 5 * (m - 2) - 6 * (m - 1) + 4,
+                        SW);
+  gsl_spmatrix_uint_set(t, k + 5 * (m - 2) - 6 * (m - 1) + 4, k + 5 * (m - 2),
+                        NE);
+
+  gsl_spmatrix_uint_set(t, k, 12 * m - 19, SW);
 }
 
 vertex_t *objectivesT(int m) {
@@ -184,11 +324,10 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     }
     break;
 
-  case CYCLIC:{
-    cyclic_graph(graph->t , m);
-    return graph;
-  }
-  break;
+  case CYCLIC:
+    cyclic_graph(graph->t, m);
+    graph->objectives = NULL;
+    break;
 
   case HOLEY:
     break;
@@ -209,151 +348,78 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     gsl_spmatrix_uint_set(graph->t, 3, 1, 1); // t[3][1] = 1
     gsl_spmatrix_uint_set(graph->t, 3, 2, 6); // t[3][2] = 6
   }
-
+  gsl_spmatrix_uint *c = gsl_spmatrix_uint_compress(graph->t, GSL_SPMATRIX_CSR);
+  gsl_spmatrix_uint_free(graph->t);
+  graph->t = c;
   return graph;
 }
-
-void cyclic_graph(gsl_spmatrix_uint *t , unsigned int m)
-{
-  int k=0;
-  for (unsigned int i=0 ; i<m-1 ; i++){
-    //gsl_spmatrix_uint_set(graph->t, ligne , colonne , E);
-    gsl_spmatrix_uint_set(t, i+k , i+k+1 , E);
-    gsl_spmatrix_uint_set(t, i+k+1 , i+k , W);}
-  
-    k+= m-1;
-  for (unsigned int j=0 ; j<m-1 ; j++){
-    gsl_spmatrix_uint_set(t, j+k , j+k+1 , SE);
-    gsl_spmatrix_uint_set(t, j+k+1 , j+k , NW);}
-  
-    k+=m-1;
-  for (unsigned int n=0 ; n<m-1 ; n++){
-    gsl_spmatrix_uint_set(t, n+k , n+k+1 , SW);
-    gsl_spmatrix_uint_set(t, n+k+1 , n+k , NE);}
-  
-    k+=m-1;
-  for (unsigned int o=0 ; o<m-1 ; o++){
-    gsl_spmatrix_uint_set(t, o+k , o+k+1 , W);
-    gsl_spmatrix_uint_set(t, o+k+1 , o+k , E);}
-  
-    k+=m-1;
-  for (unsigned int p=0 ; p<m-1 ; p++){
-    gsl_spmatrix_uint_set(t, p+k , p+k+1 , NW);
-    gsl_spmatrix_uint_set(t, p+k+1 , p+k , SE);}
-  
-    k+=m-1;
-  for (unsigned int q=0 ; q<m-2 ; q++){
-    gsl_spmatrix_uint_set(t, q+k , q+k+1 , NE);
-    gsl_spmatrix_uint_set(t, q+k+1 , q+k , SW);}
-  
-    k+=m-1; //k=18 pour m=4
-  gsl_spmatrix_uint_set(t, k-1 , 0 , NE);
-  gsl_spmatrix_uint_set(t, 0 , k-1 , SW);
-
-  gsl_spmatrix_uint_set(t, k-1 , k , E);
-  gsl_spmatrix_uint_set(t, k , k-1 , W);
-
-  //unsigned int n = 6*(m-2);
-  int l = 0;
-  for (unsigned int i=0 ; i<m-2 ; i++){
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k+1 , E);
-    gsl_spmatrix_uint_set(t , i+k+l+1 , i+k+l , W);
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1) , NW);
-    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1) , i+l+k , SE);
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+1 , NE);
-    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+1 , i+l+k , SW);
-  }
-  
-    l+= m-2;
-  for (unsigned int j=0 ; j<m-2 ; j++){
-    gsl_spmatrix_uint_set(t , j+l+k , j+l+k+1 , SE);
-    gsl_spmatrix_uint_set(t , j+l+k+1 , j+l+k , NW);
-    gsl_spmatrix_uint_set(t , j+l+k , j+l+k-6*(m-1)+1 , NE);
-    gsl_spmatrix_uint_set(t , j+l+k-6*(m-1)+1 , j+l+k , SW);
-    gsl_spmatrix_uint_set(t , j+l+k , j+l+k-6*(m-1)+2 , E);
-    gsl_spmatrix_uint_set(t , j+l+k-6*(m-1)+2 , j+l+k , W);
-  }
-  
-    l+=m-2;
-  for (unsigned int i=0 ; i<m-2 ; i++){
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k+1 , SW);
-    gsl_spmatrix_uint_set(t , i+l+k+1 , i+l+k , NE);
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+2 , E);
-    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+2 , i+l+k , W);
-    gsl_spmatrix_uint_set(t , i+l+k , i+l+k-6*(m-1)+3 , SE);
-    gsl_spmatrix_uint_set(t , i+l+k-6*(m-1)+3 , i+l+k , NW);
-  }
-  
-    l+=m-2;
-  for (unsigned int o=0 ; o<m-2 ; o++){
-    gsl_spmatrix_uint_set(t, o+l+k , o+l+k+1 , W);
-    gsl_spmatrix_uint_set(t, o+l+k+1 , o+l+k , E);
-    gsl_spmatrix_uint_set(t, o+l+k , o+l+k-6*(m-1)+3 , SE);
-    gsl_spmatrix_uint_set(t, o+l+k-6*(m-1)+3 , o+l+k , NW);
-    gsl_spmatrix_uint_set(t, o+l+k , o+l+k-6*(m-1)+4 , SW);
-    gsl_spmatrix_uint_set(t, o+l+k-6*(m-1)+4 , o+l+k , NE);
-
-  }
-  
-    l+=m-2;
-  for (unsigned int p=0 ; p<m-2 ; p++){
-    gsl_spmatrix_uint_set(t, p+l+k , p+l+k+1 , NW);
-    gsl_spmatrix_uint_set(t, p+l+k+1 , p+l+k , SE);
-    gsl_spmatrix_uint_set(t, p+l+k , p+l+k-6*(m-1)+4 , NE);
-    gsl_spmatrix_uint_set(t, p+l+k-6*(m-1)+4 , p+l+k , SW);
-    gsl_spmatrix_uint_set(t, p+l+k , p+l+k-6*(m-1)+5 , W);
-    gsl_spmatrix_uint_set(t, p+l+k-6*(m-1)+5 , p+l+k , E);
-  }
-  
-    l+=m-2;
-  for (unsigned int q=0 ; q<m-3 ; q++){
-    gsl_spmatrix_uint_set(t, q+l+k , q+l+k+1 , NE);
-    gsl_spmatrix_uint_set(t, q+l+k+1 , q+l+k , SW);
-    gsl_spmatrix_uint_set(t, q+l+k , q+l+k-6*(m-1)+5 , W);
-    gsl_spmatrix_uint_set(t, q+l+k-6*(m-1)+5 , q+l+k , E);
-    gsl_spmatrix_uint_set(t, q+l+k , q+l+k-6*(m-1)+6 , NW);
-    gsl_spmatrix_uint_set(t, q+l+k-6*(m-1)+6 , q+l+k , SE);
-  }
-  gsl_spmatrix_uint_set(t, 12*m - 19 , k , NE);
-  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
-
-  gsl_spmatrix_uint_set(t, 12*m - 19 , k , NE);
-  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
-
-  gsl_spmatrix_uint_set(t, 12*m - 19 , 12*m - 19 -6*(m-1)+5 , W);
-  gsl_spmatrix_uint_set(t, 12*m - 19 -6*(m-1)+5 , 12*m - 19 , E);
-  gsl_spmatrix_uint_set(t, 12*m - 19 , 12*m - 19 -6*(m-1)+6 , NE);
-  gsl_spmatrix_uint_set(t, 12*m - 19 -6*(m-1)+6 , 12*m - 19 , SW);
-
-  gsl_spmatrix_uint_set(t, k+m-2 , k+m-2-6*(m-1) , NW);
-  gsl_spmatrix_uint_set(t, k+m-2-6*(m-1) , k+m-2 , SE);
-
-  gsl_spmatrix_uint_set(t, k+2*(m-2) , k+2*(m-2)-6*(m-1)+1 , NE);
-  gsl_spmatrix_uint_set(t, k+2*(m-2)-6*(m-1)+1 , k+2*(m-2) , SW);
-
-  gsl_spmatrix_uint_set(t, k+3*(m-2) , k+3*(m-2)-6*(m-1)+2 , E);
-  gsl_spmatrix_uint_set(t, k+3*(m-2)-6*(m-1)+2 , k+3*(m-2) , W);
-  gsl_spmatrix_uint_set(t, k+3*(m-2) , k+3*(m-2)-6*(m-1)+3 , SE);
-  gsl_spmatrix_uint_set(t, k+3*(m-2)-6*(m-1)+3 , k+3*(m-2) , NW);
-
-  gsl_spmatrix_uint_set(t, k+4*(m-2) , k+4*(m-2)-6*(m-1)+3 , SE);
-  gsl_spmatrix_uint_set(t, k+4*(m-2)-6*(m-1)+3 , k+4*(m-2) , NW);
-
-  gsl_spmatrix_uint_set(t, k+5*(m-2) , k+5*(m-2)-6*(m-1)+4 , SW);
-  gsl_spmatrix_uint_set(t, k+5*(m-2)-6*(m-1)+4 , k+5*(m-2) , NE);
-
-  gsl_spmatrix_uint_set(t, k , 12*m - 19 , SW);
-}
-
 
 void free_graph(struct graph_t *graph) {
   if (graph) {
     if (graph->t) {
       gsl_spmatrix_uint_free(graph->t);
+      graph->t = NULL;
     }
     if (graph->objectives) {
       free(graph->objectives);
     }
     free(graph);
   }
+}
+
+void visualize_graph(struct graph_t **g, vertex_t *players) {
+  int m;
+  if (g[0]->type == TRIANGULAR)
+    m = -1 * (g[0]->num_edges - 3 * g[0]->num_vertices - 3) / 6;
+  else
+    m = -1;
+
+  printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(0), LETTER(0), RESET_COLOR, g[0]->num_objectives, g[0]->start[0],
+         players[0]);
+  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(1), LETTER(1), RESET_COLOR, g[1]->num_objectives, g[1]->start[1],
+         players[1]);
+
+  if (m == -1) {
+    printf("this graph type visualiser not implemented yet\n");
+    return;
+  }
+  /*
+  print the graphe in the shape :
+        V0 -- V1
+      V2 -- V3 -- V4
+        V5 -- V6
+  for m = 2 for example
+  */
+
+  pos pos = {0, 0};
+  int space;
+  for (unsigned int i = 0; i < g[0]->t->size1; i++) {
+    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
+        (pos.r > (m - 1) && pos.q != -m + 1)) {
+      space = 0;
+    } else if (pos.r <= (m - 1)) {
+      if (pos.r)
+        printf("\n\n");
+      space = m - 1 - pos.r;
+    } else {
+      printf("\n\n");
+      space = pos.r - m + 1;
+    }
+    while (space--) {
+      printf("  ");
+    }
+
+    if (i == players[0]) {
+      printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
+    } else if (i == players[1]) {
+      printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
+    } else {
+      printf(" %u ", i);
+    }
+
+    pos = nextPos(pos, m);
+  }
+  printf("\n");
 }

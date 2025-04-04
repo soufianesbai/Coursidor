@@ -1,9 +1,10 @@
-#include "graph.h"
-#include "move.h"
+#include "common.h"
 #include <dlfcn.h>
+#include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 // Functions des deux joueurs
 void (*initialize1)(unsigned int player_id, struct graph_t *graph);
@@ -15,7 +16,7 @@ void (*finalize2)();
 
 void *client1;
 void *client2;
-void *commmon;
+// void *commmon;
 // Function to load the libraries dynamically
 void load_libraries(const char *lib_path1, const char *lib_path2) {
 
@@ -64,22 +65,32 @@ void load_libraries(const char *lib_path1, const char *lib_path2) {
   }
 }
 
-void initialize_game(struct graph_t *graph) {
-  initialize1(0, graph);
-  initialize2(1, graph);
+void initialize_game(struct graph_t *graph1, struct graph_t *graph2) {
+  initialize1(0, graph1);
+  initialize2(1, graph2);
 }
 
 // Function to simulate the game
-void game(int seed) {
+void game(int seed, int max, struct graph_t **g, int verbose) {
   srand(seed);
+  int max_iterations = max;
   struct move_t move = {.c = NO_COLOR, .t = NO_TYPE};
   int winner = 0;
-  int max = 10;
   int current = rand() % 2;
-  printf("first player : %d\n", current + 1);
-  printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n", "\033[0;32m", 'A', "\033[0m",
-         "\033[0;31m", 'B', "\033[0m");
-  while (max && !winner) {
+  vertex_t players[NUM_PLAYERS] = {g[0]->start[0], g[0]->start[1]};
+
+  printf("first player : %s%c%s\n", COLOR(current), LETTER(current),
+         RESET_COLOR);
+  printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n\n", COLOR(0), LETTER(0),
+         RESET_COLOR, COLOR(1), LETTER(1), RESET_COLOR);
+
+  if (verbose) {
+    printf("Initial state:\n");
+    visualize_graph(g, players);
+    printf("\n------------------\n");
+  }
+
+  while (max && is_valid_move(move, g[current]->t) && !winner) {
     switch (current) {
     case 0:
       move = play1(move);
@@ -88,13 +99,29 @@ void game(int seed) {
       move = play2(move);
       break;
     }
-    // max--;
-    if (move.t == NO_TYPE) {
+    if (move.t == MOVE)
+      players[current] = move.m;
+    max--;
+
+    if (verbose)
+      visualize_graph(g, players);
+
+    if (g[current]->num_objectives == 0 &&
+        players[current] == g[0]->start[current]) {
       winner = 1;
-      printf("Player %s a gagné\n",
-             (move.c == BLACK) ? "\033[0;32mA\033[0m" : "\033[0;31mB\033[0m");
+      printf("Player %s%c%s a gagné\n", COLOR(current), LETTER(current),
+             RESET_COLOR);
+      break;
     }
+
     current = (current) ? 0 : 1;
+  }
+  if (!winner) {
+    printf("\nmax (%d) iterations done !\n", max_iterations);
+    printf("remaining objectives for player %s%c%s : %d\n", PLAYER1_COLOR,
+           LETTER(0), RESET_COLOR, g[0]->num_objectives);
+    printf("remaining objectives for player %s%c%s : %d\n", PLAYER2_COLOR,
+           LETTER(1), RESET_COLOR, g[1]->num_objectives);
   }
 }
 
@@ -103,28 +130,70 @@ void finalize_game() {
   finalize1();
   finalize2();
 }
-struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
-void free_graph(struct graph_t *graph);
+
 int main(int argc, char *argv[]) {
   int seed = 0;
-  if (argc == 2)
-    seed = atoi(argv[1]);
+  unsigned int m = 3;
+  enum graph_type_t type = TRIANGULAR; // Default graph type
+  int opt;
+  int max = 10;
+  int verbose = 0;
 
-  load_libraries("./client1.so", "./client2.so");
+  while ((opt = getopt(argc, argv, "m:t:s:M:v:")) != -1) {
+    switch (opt) {
+    case 'm': // Graph size
+      m = atoi(optarg);
+      break;
+    case 't':
+      type = atoi(optarg);
+      break;
+    case 's': // Seed for RNG
+      seed = atoi(optarg);
+      break;
+    case 'M': // Max moves
+      max = atoi(optarg);
+      break;
+    case 'v':
+      verbose = atoi(optarg);
+      break;
+    default:
+      fprintf(stderr,
+              "Usage: %s [-m SIZE] [-t TYPE] [-s SEED] PLAYER1_SO PLAYER2_SO\n",
+              argv[0]);
+      exit(1);
+    }
+  }
 
-  struct graph_t *graph = graph_create(0, 2);
+  // After parsing options, expect exactly two player libraries
+  if (optind + 2 != argc) {
+    fprintf(stderr, "Error: Expected two player library paths after options\n");
+    exit(1);
+  }
 
-  initialize_game(graph);
+  srand(seed);
+  const char *lib1 = argv[optind];
+  const char *lib2 = argv[optind + 1];
+  printf("lib_path1: %s\n", lib1);
+  printf("lib_path2: %s\n", lib2);
+  load_libraries(lib1, lib2);
 
-  game(seed);
+  struct graph_t *graph1 = graph_create(type, m);
+  struct graph_t *graph2 = graph_create(type, m);
+
+  initialize_game(graph1, graph2);
+  struct graph_t *g[2] = {graph1, graph2};
+
+  game(seed, max, g, verbose);
 
   finalize_game();
 
-  free_graph(graph);
-
-  if (client1)
+  if (client1) {
     dlclose(client1);
-  if (client2)
+    client1 = NULL;
+  }
+  if (client2) {
     dlclose(client2);
+    client2 = NULL;
+  }
   return 0;
 }

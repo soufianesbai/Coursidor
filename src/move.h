@@ -1,9 +1,10 @@
 #ifndef _CORS_MOVE_H_
 #define _CORS_MOVE_H_
-
+#include <gsl/gsl_spblas.h>
+#include <gsl/gsl_spmatrix.h>
+#include <gsl/gsl_spmatrix_uint.h>
 #include <stddef.h>
 #include <stdint.h>
-
 /* The number of players in the game */
 #define NUM_PLAYERS 2
 
@@ -29,5 +30,6 @@ struct move_t {
   vertex_t m;            // The id of a vertex
   struct edge_t e[2];    // The two edges for the wall
 };
+int is_valid_move(struct move_t move, gsl_spmatrix_uint *t);
 
 #endif // _CORS_MOVE_H_

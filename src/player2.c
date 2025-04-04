@@ -25,7 +25,8 @@ char const *get_player_name() { return "Anass"; }
  */
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  p = initializeCommon(player_id, graph);
+  p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, player_id, graph);
 }
 
 enum move_type_t optimalChoice(const struct move_t previous_move) {
@@ -35,15 +36,21 @@ enum move_type_t optimalChoice(const struct move_t previous_move) {
 
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
-  vertex_t *possibilities = neighbors(p->position, p->t);
+  vertex_t *possibilities = neighbors(p->position, p->g->t);
   vertex_t choice;
   size_t count = 0;
-  while (possibilities[count] != p->t->size1) {
+  while (possibilities[count] != p->g->t->size1) {
     count++;
   }
   if (count) {
-    int i = rand() % count;
-    choice = possibilities[i];
+    int chosen = 0;
+    while (!chosen) {
+      int i = rand() % count;
+      if (possibilities[i] != p->adversary) {
+        choice = possibilities[i];
+        chosen = 1;
+      }
+    }
     free(possibilities);
     return choice;
   }
@@ -61,15 +68,14 @@ struct edge_t *optimalEdge(const struct move_t previous_move) { return NULL; };
  * RETURNS:
  * - the next move for the player.
  */
-void visualize_graph();
+
 struct move_t play(const struct move_t previous_move) {
+  assert(p != NULL);
+  assert(p->g->t != NULL);
+  assert(p->position < p->g->t->size1);
+
   update(previous_move, p);
 
-  if (previous_move.t == NO_TYPE) {
-    printf("Initial graph : \n\n");
-    visualize_graph(p);
-    printf("\n");
-  }
   struct move_t next_move;
   next_move.c = p->color;
   enum move_type_t op_choice = optimalChoice(previous_move);
@@ -79,8 +85,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = MOVE;
     next_move.m = op_vertex;
     p->position = op_vertex;
-    if (checkObjective(p))
-      next_move.t = NO_TYPE;
+    checkObjective(p);
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
     next_move.t = WALL;
@@ -90,8 +95,8 @@ struct move_t play(const struct move_t previous_move) {
   } else {
     next_move.t = NO_TYPE;
   }
+
   update(next_move, p);
-  visualize_graph(p);
   return next_move;
 }
 

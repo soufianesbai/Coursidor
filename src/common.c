@@ -1,38 +1,65 @@
 #include "common.h"
 
-struct player_t *initializeCommon(unsigned int player_id,
-                                  struct graph_t *graph) {
-  struct player_t *player = (struct player_t *)malloc(sizeof(*player));
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
+  unsigned int n = t->size1;
+  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
+  for (unsigned int i = 0; i < n; i++) {
+    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      unsigned int col = t->i[j];
+      unsigned int val = t->data[j];
+      gsl_spmatrix_uint_set(normal, i, col, val);
+    }
+  }
+  return normal;
+}
+
+void initializeCommon(struct player_t *player, unsigned int player_id,
+                      struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
   player->adversary = graph->start[!player_id];
-  player->start = graph->start[player_id];
 
-  player->remaining_walls = 0; // constante à chaque début de jeux àcompleter;
+  // calcul de m : needed for the graph T
+  if (graph->type == TRIANGULAR)
+    player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
+  else
+    player->m = -1;
 
-  player->remaining_objectives = graph->num_objectives;
-  player->objectives =
-      (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
-  memcpy(player->objectives, graph->objectives,
-         graph->num_objectives * sizeof(vertex_t));
-
-  player->t = gsl_spmatrix_uint_alloc(graph->num_vertices, graph->num_vertices);
-  gsl_spmatrix_uint_memcpy(player->t, graph->t);
-
-  return player;
+  // constante à chaque début de jeux àcompleter;
+  player->remaining_walls = 0;
+  player->g = graph;
 }
+void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, int j) {
+  if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
+    fprintf(stderr, "Invalid indices or NULL matrix.\n");
+    return;
+  }
+  unsigned int row_start = mat->i[i];
+  unsigned int row_end = mat->i[i + 1];
+  for (unsigned int k = row_start; k < row_end; k++) {
+    if (mat->p[k] == j) { // Found the edge (i, j)
 
+      for (unsigned int m = k; m < mat->nz - 1; m++) {
+        mat->data[m] = mat->data[m + 1];
+        mat->p[m] = mat->p[m + 1];
+      }
+
+      mat->nz--;
+
+      for (unsigned int r = i + 1; r <= mat->size1; r++) {
+        mat->i[r]--;
+      }
+
+      remove_edge_csr(mat, j, i);
+      return;
+    }
+  }
+}
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    gsl_spmatrix_uint_set(p->t, previous_move.e[0].fr, previous_move.e[0].to,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[0].to, previous_move.e[0].fr,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[1].fr, previous_move.e[1].to,
-                          NO_EDGE);
-    gsl_spmatrix_uint_set(p->t, previous_move.e[1].to, previous_move.e[1].fr,
-                          NO_EDGE);
+    remove_edge_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to);
+    remove_edge_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to);
     break;
   case MOVE:
     if (previous_move.c != p->color)
@@ -44,17 +71,21 @@ void update(const struct move_t previous_move, struct player_t *p) {
 }
 
 int checkObjective(struct player_t *p) {
-  if (p->remaining_objectives == 0 && p->position == p->start)
+  if (p->g->num_objectives == 0 && p->position == p->g->start[p->color])
     return 1;
 
-  for (size_t i = 0; i < p->remaining_objectives; i++) {
-    if (p->objectives[i] == p->position) {
+  // checking if we are on one of the remaining objectives
+  for (size_t i = 0; i < p->g->num_objectives; i++) {
+
+    // if we are we delete it (decalage des elements vers la gauche +
+    // num_objectives--)
+    if (p->g->objectives[i] == p->position) {
       printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
-             LETTER(p->color), RESET_COLOR, p->objectives[i]);
-      for (size_t j = i; j < (p->remaining_objectives) - 1; j++) {
-        p->objectives[j] = p->objectives[j + 1];
+             LETTER(p->color), RESET_COLOR, p->g->objectives[i]);
+      for (size_t j = i; j < (p->g->num_objectives) - 1; j++) {
+        p->g->objectives[j] = p->g->objectives[j + 1];
       }
-      p->remaining_objectives--;
+      p->g->num_objectives--;
       break;
     }
   }
@@ -64,22 +95,18 @@ int checkObjective(struct player_t *p) {
 // fonction qui renvoie la list des aretes du graphes utilisant compressed
 // sparse collumn : CSC
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
-  struct edge_t *edges =
-      (struct edge_t *)malloc(t->size1 * t->size1 * sizeof(struct edge_t));
-  size_t count = 0;
-  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
-  for (unsigned int j = 0; j < t->size1; j++) { // on parcours les colonnes
-    // pour chaque colonne j on parcours les indices des "indices de ligne" des
-    // élements non nuls de csc->p[j] ---> csc->p[j+1] - 1
-    for (int i = csc->p[j]; i < csc->p[j + 1]; i++) {
-      edges[count].fr =
-          csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
-      edges[count].to = j;
+  struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) *
+                                                 sizeof(struct edge_t));
+  int count = 0;
+  for (unsigned int i = 0; i < t->size1; i++) {
+    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      edges[count].fr = i;
+      edges[count].to = t->i[j];
+      ;
       count++;
     }
   }
   edges[count].to = t->size1;
-  gsl_spmatrix_uint_free(csc);
   return edges;
 }
 void dotfile(char *name, gsl_spmatrix_uint *t) {
@@ -108,15 +135,13 @@ void dotfile(char *name, gsl_spmatrix_uint *t) {
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
-  vertex_t *neighbors = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
-  gsl_spmatrix_uint *csc = gsl_spmatrix_uint_compress(t, GSL_SPMATRIX_CSC);
+  vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
   size_t count = 0;
-  for (int i = csc->p[u]; i < csc->p[u + 1]; i++) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     neighbors[count++] =
-        csc->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
   neighbors[count] = t->size1; // Indicate end of list
-  gsl_spmatrix_uint_free(csc);
   return neighbors;
 }
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
@@ -176,49 +201,12 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 //   }
 //   return closest_objective;
 // }
-
-void visualize_graph(struct player_t *p) {
-  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(p->color), LETTER(p->color), RESET_COLOR,
-         p->remaining_objectives, p->start, p->position);
-  // Loop through all vertices
-  for (size_t i = 0; i < p->t->size1; i++) {
-    // Print the vertex number
-    if (i == p->position) {
-      // Print player vertex in green
-      printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), i, RESET_COLOR);
-    } else if (i == p->adversary) {
-      // Print adversary vertex in red
-      printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), i, RESET_COLOR);
-    } else {
-      // Print other vertices normally
-      printf("V%ld", i);
-    }
-
-    // Print the edges for this vertex
-    for (size_t j = 0; j < p->t->size2; j++) {
-      if (gsl_spmatrix_uint_get(p->t, i, j) != 0) {
-        printf(" -- ");
-        if (j == p->position) {
-          // Print player vertex in green
-          printf("%s%c%ld%s", COLOR(p->color), LETTER(p->color), j,
-                 RESET_COLOR);
-        } else if (j == p->adversary) {
-          // Print adversary vertex in red
-          printf("%s%c%ld%s", COLOR(!p->color), LETTER(!p->color), j,
-                 RESET_COLOR);
-        } else {
-          printf("V%ld", j);
-        }
-      }
-    }
-    printf("\n");
-  }
-}
+typedef struct {
+  int q, r;
+} pos;
+pos nextPos(pos p, int m);
 
 void finalizeCommon(struct player_t *p) {
-  free(p->objectives);
-  gsl_spmatrix_uint_free(p->t);
+  free_graph(p->g);
   free(p);
-  p = NULL;
 }
