@@ -68,8 +68,8 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i)
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 5);
-  for (unsigned int i=0 ; i<12*5 - 18 ; i++){
+  struct graph_t *graph = graph_create(1, 4);
+  for (unsigned int i=0 ; i<12*4 - 18 ; i++){
     printf("%u : " , i);
     print_neighbors(graph->t , graph->num_vertices , i);
   }
