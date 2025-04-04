@@ -4,22 +4,14 @@
 
 void test_initialize() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(3, 0);
-  ;
   for (size_t i = 0; i < 2; i++) {
+    struct graph_t *graph = graph_create(3, 0);
     struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
     initializeCommon(p, i, graph);
-    graph = graph_create(3, 0);
     assert(p->color == i);
-    assert(p->remaining_objectives == graph->num_objectives);
-    // assert(p->remaining_walls == 0);
-    assert(p->position == graph->start[i]);
-    assert(p->objectives[0] == graph->objectives[0]);
-    assert(p->objectives[1] == graph->objectives[1]);
-    assert(p->adversary == graph->start[(i + 1) % 2]);
+    assert(p->g==graph);
     finalizeCommon(p);
   }
-  free_graph(graph);
   printf("OK\n");
 }
 

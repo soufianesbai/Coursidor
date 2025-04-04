@@ -1,5 +1,4 @@
-#include "graph.h"
-#include "move.h"
+#include "common.h"
 #include <dlfcn.h>
 #include <getopt.h>
 #include <stdio.h>
@@ -72,16 +71,24 @@ void initialize_game(struct graph_t *graph1, struct graph_t *graph2) {
 }
 
 // Function to simulate the game
-void game(int seed) {
+void game(int seed,int max,struct graph_t **g,int verbose) {
   srand(seed);
+  int max_iterations = max;
   struct move_t move = {.c = NO_COLOR, .t = NO_TYPE};
   int winner = 0;
-  int max = 10;
   int current = rand() % 2;
-  printf("first player : %d\n", current + 1);
-  printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n", "\033[0;32m", 'A', "\033[0m",
-         "\033[0;31m", 'B', "\033[0m");
-  while (max && !winner) {
+  vertex_t players[NUM_PLAYERS] = {g[0]->start[0],g[0]->start[1]};
+
+  printf("first player : %s%c%s\n", COLOR(current),LETTER(current),RESET_COLOR);
+  printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n\n",COLOR(0),LETTER(0),RESET_COLOR,COLOR(1),LETTER(1),RESET_COLOR);
+
+  if (verbose) {
+    printf("Initial state:\n");
+    visualize_graph(g, players);
+    printf("\n------------------\n");
+  }
+
+  while (max && is_valid_move(move,g[current]->t) && !winner) {
     switch (current) {
     case 0:
       move = play1(move);
@@ -90,13 +97,23 @@ void game(int seed) {
       move = play2(move);
       break;
     }
-    // max--;
-    if (move.t == NO_TYPE) {
+    if (move.t == MOVE) players[current] = move.m;
+    max--;
+    
+    if (verbose) visualize_graph(g,players);
+
+    if (g[current]->num_objectives==0 && players[current]==g[0]->start[current]) {
       winner = 1;
-      printf("Player %s a gagné\n",
-             (move.c == BLACK) ? "\033[0;32mA\033[0m" : "\033[0;31mB\033[0m");
+      printf("Player %s%c%s a gagné\n",COLOR(current),LETTER(current),RESET_COLOR);
+      break;
     }
+
     current = (current) ? 0 : 1;
+  }
+  if(!winner){
+    printf("\nmax (%d) iterations done !\n",max_iterations);
+    printf("remaining objectives for player %s%c%s : %d\n",PLAYER1_COLOR,LETTER(0),RESET_COLOR,g[0]->num_objectives);
+    printf("remaining objectives for player %s%c%s : %d\n",PLAYER2_COLOR,LETTER(1),RESET_COLOR,g[1]->num_objectives);
   }
 }
 
@@ -111,8 +128,10 @@ int main(int argc, char *argv[]) {
   unsigned int m = 3;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
+  int max = 10;
+  int verbose = 0;
 
-  while ((opt = getopt(argc, argv, "m:t:s:M:")) != -1) {
+  while ((opt = getopt(argc, argv, "m:t:s:M:v:")) != -1) {
     switch (opt) {
     case 'm': // Graph size
       m = atoi(optarg);
@@ -124,7 +143,10 @@ int main(int argc, char *argv[]) {
       seed = atoi(optarg);
       break;
     case 'M': // Max moves
-      // num_p = atoi(optarg);
+      max = atoi(optarg);
+      break;
+    case 'v': 
+      verbose = atoi(optarg);
       break;
     default:
       fprintf(stderr,
@@ -151,8 +173,9 @@ int main(int argc, char *argv[]) {
   struct graph_t *graph2 = graph_create(type, m);
 
   initialize_game(graph1, graph2);
-
-  game(seed);
+  struct graph_t *g[2]={graph1,graph2};
+  
+  game(seed,max,g,verbose);
 
   finalize_game();
 

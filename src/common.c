@@ -18,8 +18,6 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
   player->adversary = graph->start[!player_id];
-  player->start = graph->start[player_id];
-  player->remaining_objectives = graph->num_objectives;
 
   // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
@@ -29,22 +27,7 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
 
   // constante à chaque début de jeux àcompleter;
   player->remaining_walls = 0;
-
-  player->objectives =
-      (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
-  memcpy(player->objectives, graph->objectives,
-         graph->num_objectives * sizeof(vertex_t));
-
-  // copie de la matrice d'adjacence
-  player->t = NULL;
-  player->t = csrToNormal(graph->t);
-  gsl_spmatrix_uint *c =
-      gsl_spmatrix_uint_compress(player->t, GSL_SPMATRIX_CSR);
-  gsl_spmatrix_uint_free(player->t);
-  player->t = c;
-
-  // getting rid of the graph : all the infos are in player
-  free_graph(graph);
+  player->g = graph;
 }
 void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, int j) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
@@ -75,8 +58,8 @@ void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, int j) {
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    remove_edge_csr(p->t, previous_move.e[0].fr, previous_move.e[0].to);
-    remove_edge_csr(p->t, previous_move.e[1].fr, previous_move.e[1].to);
+    remove_edge_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to);
+    remove_edge_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to);
     break;
   case MOVE:
     if (previous_move.c != p->color)
@@ -88,17 +71,20 @@ void update(const struct move_t previous_move, struct player_t *p) {
 }
 
 int checkObjective(struct player_t *p) {
-  if (p->remaining_objectives == 0 && p->position == p->start)
+  if (p->g->num_objectives == 0 && p->position == p->g->start[p->color])
     return 1;
 
-  for (size_t i = 0; i < p->remaining_objectives; i++) {
-    if (p->objectives[i] == p->position) {
+  // checking if we are on one of the remaining objectives
+  for (size_t i = 0; i < p->g->num_objectives; i++) {
+
+    //if we are we delete it (decalage des elements vers la gauche + num_objectives--)
+    if (p->g->objectives[i] == p->position) {
       printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
-             LETTER(p->color), RESET_COLOR, p->objectives[i]);
-      for (size_t j = i; j < (p->remaining_objectives) - 1; j++) {
-        p->objectives[j] = p->objectives[j + 1];
+             LETTER(p->color), RESET_COLOR, p->g->objectives[i]);
+      for (size_t j = i; j < (p->g->num_objectives) - 1; j++) {
+        p->g->objectives[j] = p->g->objectives[j + 1];
       }
-      p->remaining_objectives--;
+      p->g->num_objectives--;
       break;
     }
   }
@@ -218,56 +204,8 @@ typedef struct {
   int q, r;
 } pos;
 pos nextPos(pos p, int m);
-void visualize_graph(struct player_t *p) {
-  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(p->color), LETTER(p->color), RESET_COLOR,
-         p->remaining_objectives, p->start, p->position);
-  if (p->m == -1) {
-    printf("this graph type visualiser not implemented yet\n");
-    return;
-  }
-  /*
-  print the graphe in the shape :
-        V0 -- V1
-      V2 -- V3 -- V4
-        V5 -- V6
-  for m = 2 for example
-  */
-  int m = p->m;
-  pos pos = {0, 0};
-  int space;
-  for (unsigned int i = 0; i < p->t->size1; i++) {
-    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
-        (pos.r > (m - 1) && pos.q != -m + 1)) {
-      space = 0;
-    } else if (pos.r <= (m - 1)) {
-      if (pos.r)
-        printf("\n\n");
-      space = m - 1 - pos.r;
-    } else {
-      printf("\n\n");
-      space = pos.r - m + 1;
-    }
-    while (space--) {
-      printf("  ");
-    }
-
-    if (i == p->position) {
-      printf("  %s%c%s ", COLOR(p->color), LETTER(p->color), RESET_COLOR);
-    } else if (i == p->adversary) {
-      printf("  %s%c%s ", COLOR(!p->color), LETTER(!p->color), RESET_COLOR);
-    } else {
-      printf(" %u ", i);
-    }
-
-    pos = nextPos(pos, m);
-  }
-  printf("\n");
-}
 
 void finalizeCommon(struct player_t *p) {
-  free(p->objectives);
-  gsl_spmatrix_uint_free(p->t);
+  free_graph(p->g);
   free(p);
-  p = NULL;
 }

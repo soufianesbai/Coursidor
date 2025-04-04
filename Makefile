@@ -17,6 +17,9 @@ client: client_random1.so client_random2.so
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
+move.o: src/move.c src/move.h
+	$(CC) -c -o $@ $< $(CFLAGS)
+
 common.o: src/common.c src/common.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
@@ -26,8 +29,8 @@ client_random1.so: src/player1.c src/player.h common.o graph.o
 client_random2.so: src/player2.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-server: src/server.c client
-	$(CC) -o server src/server.c $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client_random1.so ./client_random2.so
+server: src/server.c move.o client 
+	$(CC) -o server src/server.c move.o $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client_random1.so ./client_random2.so
 
 alltests: test/test_simple.c src/graph.h src/graph.c common.o
 	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)

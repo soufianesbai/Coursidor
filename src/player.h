@@ -1,8 +1,8 @@
 #ifndef _CORS_PLAYER_H_
 #define _CORS_PLAYER_H_
 
-#include "graph.h"
 #include "move.h"
+#include "graph.h"
 
 /* Access to player informations
  * RETURNS:

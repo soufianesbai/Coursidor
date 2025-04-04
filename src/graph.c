@@ -1,6 +1,9 @@
+#include "move.h"
 #include "graph.h"
 #include <math.h>
 #include <stdio.h>
+#include "player.h"
+
 
 // fonctions auxiliaires graph Triangulaire
 typedef struct {
@@ -364,3 +367,61 @@ void free_graph(struct graph_t *graph) {
     free(graph);
   }
 }
+
+void visualize_graph(struct graph_t**g,vertex_t *players) {
+  int m;
+  if (g[0]->type == TRIANGULAR)
+    m = -1 * (g[0]->num_edges - 3 * g[0]->num_vertices - 3) / 6;
+  else
+    m = -1;
+
+  printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(0), LETTER(0), RESET_COLOR,
+         g[0]->num_objectives, g[0]->start[0], players[0]);
+  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(1), LETTER(1), RESET_COLOR,
+         g[1]->num_objectives, g[1]->start[1], players[1]);
+
+  if (m == -1) {
+    printf("this graph type visualiser not implemented yet\n");
+    return;
+  }
+  /*
+  print the graphe in the shape :
+        V0 -- V1
+      V2 -- V3 -- V4
+        V5 -- V6
+  for m = 2 for example
+  */
+  
+  pos pos = {0, 0};
+  int space;
+  for (unsigned int i = 0; i < g[0]->t->size1; i++) {
+    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
+        (pos.r > (m - 1) && pos.q != -m + 1)) {
+      space = 0;
+    } else if (pos.r <= (m - 1)) {
+      if (pos.r)
+        printf("\n\n");
+      space = m - 1 - pos.r;
+    } else {
+      printf("\n\n");
+      space = pos.r - m + 1;
+    }
+    while (space--) {
+      printf("  ");
+    }
+
+    if (i == players[0]) {
+      printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
+    } else if (i == players[1]) {
+      printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
+    } else {
+      printf(" %u ", i);
+    }
+
+    pos = nextPos(pos, m);
+  }
+  printf("\n");
+}
+
