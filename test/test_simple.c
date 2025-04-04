@@ -206,7 +206,6 @@ void test_cyclic() {
   dotfile("graph.dot", graph->t);
   gsl_spmatrix_uint_free(t);
   free_graph(graph);
-  printf("To verify the correction, check the graph.dot! ");
   printf("OK\n");
 }
 
