@@ -8,33 +8,42 @@
 typedef struct {
   int q, r;
 } pos;
+
 int isValid(pos p, int m) {
   int limit_l = -p.r;
-  int limit_r = (p.r < (m - 1)) ? (m - 1) : (2 * (m - 1) - p.r);
+  int limit_r = (p.r < (m - 1)) ? (m - 1) : (m - 1) - (p.r - (m - 1));
+
   if (p.r < 0 || p.r > (2 * m - 2) || p.q < (-m + 1) || p.q > (m - 1) ||
       (p.q < limit_l) || (p.q > limit_r)) {
     return 0;
   }
+
   return 1;
 }
+
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
+
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
+
+// TODO : Verify last element result and make sure the result is valid
 pos nextPos(pos p, int m) {
   pos next;
-  int limit;
+  int limit_q;
+
   if (!isValid(p, m)) {
     printf("Error: Invalid position (%d,%d)\n", p.r, p.q);
     next.r = -m;
     next.q = -m;
     return next;
   }
+
   if (p.r < m - 1) {
-    limit = m - 1;
-    if (p.q < limit) {
+    limit_q = m - 1;
+    if (p.q < limit_q) {
       next.q = p.q + 1;
       next.r = p.r;
     } else {
@@ -43,8 +52,8 @@ pos nextPos(pos p, int m) {
     }
     return next;
   } else {
-    limit = 2 * (m - 1) - p.r;
-    if (p.q < limit) {
+    limit_q = 2 * (m - 1) - p.r;
+    if (p.q < limit_q) {
       next.q = p.q + 1;
       next.r = p.r;
     } else {
@@ -54,6 +63,7 @@ pos nextPos(pos p, int m) {
     return next;
   }
 }
+
 pos *sommetVoisins(pos p, int m) {
   pos *n = malloc(6 * sizeof(pos));
 
@@ -90,11 +100,11 @@ pos *sommetVoisins(pos p, int m) {
 
   return valid;
 }
+
 //----------
 void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
   int k = 0;
   for (unsigned int i = 0; i < m - 1; i++) {
-    // gsl_spmatrix_uint_set(graph->t, ligne , colonne , E);
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
   }
@@ -262,6 +272,7 @@ vertex_t *objectivesT(int m) {
     return obj;
   }
 }
+
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
       (type == TRIANGULAR && m < 2)) {

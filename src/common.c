@@ -29,25 +29,25 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   player->remaining_walls = 0;
   player->g = graph;
 }
-void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, int j) {
+void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
     fprintf(stderr, "Invalid indices or NULL matrix.\n");
     return;
   }
-  unsigned int row_start = mat->i[i];
-  unsigned int row_end = mat->i[i + 1];
+  unsigned int row_start = mat->p[i];
+  unsigned int row_end = mat->p[i + 1];
   for (unsigned int k = row_start; k < row_end; k++) {
-    if (mat->p[k] == j) { // Found the edge (i, j)
+    if (mat->i[k] == j) { // Found the edge (i, j)
 
       for (unsigned int m = k; m < mat->nz - 1; m++) {
         mat->data[m] = mat->data[m + 1];
-        mat->p[m] = mat->p[m + 1];
+        mat->i[m] = mat->i[m + 1];
       }
 
       mat->nz--;
 
       for (unsigned int r = i + 1; r <= mat->size1; r++) {
-        mat->i[r]--;
+        mat->p[r]--;
       }
 
       remove_edge_csr(mat, j, i);
