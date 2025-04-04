@@ -29,7 +29,6 @@ void test_distance_et_shortestPath_Circulaire() {
 
             // Appel de la fonction shortestPath pour obtenir le chemin
             vertex_t *path = shortestPath(u, v, graph->t);
-            size_t dist = distance(u, v, graph->t);
             // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
             if (path == NULL) {
                 printf("Aucun chemin entre %d et %d\n", u, v);
@@ -83,9 +82,10 @@ void test_distance_et_shortestPath_Circulaire() {
                 assert(path[6] == 20);
             }             
             free(path);
-            free(graph);
+            
         }
     }
+    free_graph(graph);
     printf("OK\n");
 }
 
@@ -101,7 +101,6 @@ void test_distance_et_shortestPath_Tringulaire() {
 
             // Appel de la fonction shortestPath pour obtenir le chemin
             vertex_t *path = shortestPath(u, v, graph->t);
-            size_t dist = distance(u, v, graph->t);
             // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
             if (path == NULL) {
                 printf("Aucun chemin entre %d et %d\n", u, v);
@@ -182,9 +181,9 @@ void test_distance_et_shortestPath_Tringulaire() {
 
 
             free(path);
-            free(graph);
         }
     }
+    free_graph(graph);
     printf("OK\n");
 }
 
