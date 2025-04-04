@@ -5,6 +5,7 @@
 *.gcno
 *.o
 *.out
+*.vscode
 install/*
 *.so
 server
