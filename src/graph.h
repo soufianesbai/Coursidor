@@ -5,6 +5,7 @@
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
 #include <stddef.h>
+#include "move.h"
 
 /* Possible directions of the graph */
 enum dir_t {
