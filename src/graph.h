@@ -51,7 +51,7 @@ void free_graph(struct graph_t *);
 #define PLAYER1_COLOR "\033[0;32m"
 #define PLAYER2_COLOR "\033[0;31m"
 #define RESET_COLOR "\033[0m"
-#define COLOR(i) (i ? PLAYER2_COLOR : PLAYER1_COLOR)
+#define COLOR(i) (i ? PLAYER1_COLOR : PLAYER2_COLOR)
 #define LETTER(i) (i ? 'B' : 'A')
 void visualize_graph(struct graph_t **g, vertex_t *players);
 
