@@ -37,19 +37,8 @@ void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j) {
   unsigned int row_start = mat->p[i];
   unsigned int row_end = mat->p[i + 1];
   for (unsigned int k = row_start; k < row_end; k++) {
-    if (mat->i[k] == j) { // Found the edge (i, j)
-
-      for (unsigned int m = k; m < mat->nz - 1; m++) {
-        mat->data[m] = mat->data[m + 1];
-        mat->i[m] = mat->i[m + 1];
-      }
-
-      mat->nz--;
-
-      for (unsigned int r = i + 1; r <= mat->size1; r++) {
-        mat->p[r]--;
-      }
-
+    if (mat->i[k] == j && mat->data[k] != WALL_DIR) { // Found the edge (i, j)
+      mat->data[k] = WALL_DIR;
       remove_edge_csr(mat, j, i);
       return;
     }
@@ -100,9 +89,9 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   int count = 0;
   for (unsigned int i = 0; i < t->size1; i++) {
     for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      if (t->data[j] == WALL_DIR) continue;
       edges[count].fr = i;
       edges[count].to = t->i[j];
-      ;
       count++;
     }
   }
@@ -115,8 +104,8 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
   size_t count = 0;
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    neighbors[count++] =
-        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+    if (t->data[i] == WALL_DIR) continue; // on ne prend pas en compte les murs
+    neighbors[count++] = t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
