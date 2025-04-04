@@ -30,12 +30,14 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 enum move_type_t optimalChoice(const struct move_t previous_move) {
+  (void)previous_move;
   // version simple : choisit 'MOVE' toujours
   return MOVE;
 }
 
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
+  (void)previous_move;
   vertex_t *possibilities = neighbors(p->position, p->g->t);
   vertex_t choice;
   size_t count = 0;
@@ -59,7 +61,9 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   return p->position;
 }
 // fonction non utilisée dans la version simple
-struct edge_t *optimalEdge(const struct move_t previous_move) { return NULL; };
+struct edge_t *optimalEdge(const struct move_t previous_move) { 
+  (void)previous_move;
+  return NULL; };
 
 /* Computes next move
  * PARAM:
