@@ -1,11 +1,11 @@
 #ifndef _CORS_GRAPH_H_
 #define _CORS_GRAPH_H_
 
+#include "move.h"
 #include <gsl/gsl_spblas.h>
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
 #include <stddef.h>
-#include "move.h"
 
 /* Possible directions of the graph */
 enum dir_t {
