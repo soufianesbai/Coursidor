@@ -9,7 +9,7 @@ void test_initialize() {
     struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
     initializeCommon(p, i, graph);
     assert(p->color == i);
-    assert(p->g==graph);
+    assert(p->g == graph);
     finalizeCommon(p);
   }
   printf("OK\n");

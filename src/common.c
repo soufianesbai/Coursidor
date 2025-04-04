@@ -77,7 +77,8 @@ int checkObjective(struct player_t *p) {
   // checking if we are on one of the remaining objectives
   for (size_t i = 0; i < p->g->num_objectives; i++) {
 
-    //if we are we delete it (decalage des elements vers la gauche + num_objectives--)
+    // if we are we delete it (decalage des elements vers la gauche +
+    // num_objectives--)
     if (p->g->objectives[i] == p->position) {
       printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
              LETTER(p->color), RESET_COLOR, p->g->objectives[i]);

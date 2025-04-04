@@ -6,8 +6,6 @@
 #include <gsl/gsl_spmatrix_uint.h>
 #include <stddef.h>
 
-
-
 /* Possible directions of the graph */
 enum dir_t {
   NO_EDGE = 0,
@@ -54,6 +52,6 @@ void free_graph(struct graph_t *);
 #define RESET_COLOR "\033[0m"
 #define COLOR(i) (i ? PLAYER2_COLOR : PLAYER1_COLOR)
 #define LETTER(i) (i ? 'B' : 'A')
-void visualize_graph(struct graph_t**g,vertex_t *players);
+void visualize_graph(struct graph_t **g, vertex_t *players);
 
 #endif // _CORS_GRAPH_H_

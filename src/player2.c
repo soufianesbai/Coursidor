@@ -24,7 +24,7 @@ char const *get_player_name() { return "Anass"; }
  *   particular must be freed in `finalize`
  */
 
- void initialize(unsigned int player_id, struct graph_t *graph) {
+void initialize(unsigned int player_id, struct graph_t *graph) {
   p = (struct player_t *)malloc(sizeof(struct player_t));
   initializeCommon(p, player_id, graph);
 }

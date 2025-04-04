@@ -1,8 +1,8 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include "move.h"
 #include "graph.h"
+#include "move.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -14,7 +14,7 @@ struct player_t {
   vertex_t position;
   unsigned int remaining_walls;
   vertex_t adversary;
-  struct graph_t*g;
+  struct graph_t *g;
   int m;
 };
 

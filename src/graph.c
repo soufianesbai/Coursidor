@@ -1,9 +1,8 @@
-#include "move.h"
 #include "graph.h"
+#include "move.h"
+#include "player.h"
 #include <math.h>
 #include <stdio.h>
-#include "player.h"
-
 
 // fonctions auxiliaires graph Triangulaire
 typedef struct {
@@ -368,7 +367,7 @@ void free_graph(struct graph_t *graph) {
   }
 }
 
-void visualize_graph(struct graph_t**g,vertex_t *players) {
+void visualize_graph(struct graph_t **g, vertex_t *players) {
   int m;
   if (g[0]->type == TRIANGULAR)
     m = -1 * (g[0]->num_edges - 3 * g[0]->num_vertices - 3) / 6;
@@ -376,11 +375,11 @@ void visualize_graph(struct graph_t**g,vertex_t *players) {
     m = -1;
 
   printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(0), LETTER(0), RESET_COLOR,
-         g[0]->num_objectives, g[0]->start[0], players[0]);
+         COLOR(0), LETTER(0), RESET_COLOR, g[0]->num_objectives, g[0]->start[0],
+         players[0]);
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(1), LETTER(1), RESET_COLOR,
-         g[1]->num_objectives, g[1]->start[1], players[1]);
+         COLOR(1), LETTER(1), RESET_COLOR, g[1]->num_objectives, g[1]->start[1],
+         players[1]);
 
   if (m == -1) {
     printf("this graph type visualiser not implemented yet\n");
@@ -393,7 +392,7 @@ void visualize_graph(struct graph_t**g,vertex_t *players) {
         V5 -- V6
   for m = 2 for example
   */
-  
+
   pos pos = {0, 0};
   int space;
   for (unsigned int i = 0; i < g[0]->t->size1; i++) {
@@ -424,4 +423,3 @@ void visualize_graph(struct graph_t**g,vertex_t *players) {
   }
   printf("\n");
 }
-
