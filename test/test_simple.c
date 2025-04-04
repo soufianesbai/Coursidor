@@ -83,6 +83,7 @@ void test_distance_et_shortestPath_Circulaire() {
                 assert(path[6] == 20);
             }             
             free(path);
+            free(graph);
         }
     }
     printf("OK\n");
@@ -181,6 +182,7 @@ void test_distance_et_shortestPath_Tringulaire() {
 
 
             free(path);
+            free(graph);
         }
     }
     printf("OK\n");
