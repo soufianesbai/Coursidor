@@ -119,7 +119,7 @@ void test_next_pos4() {
 
 int main() {
   test_initialize();
-  // // test_distance();
+  // test_distance();
   test_graph_triangulaire();
   test_cyclic();
   return 0;

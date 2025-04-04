@@ -1,11 +1,12 @@
 #ifndef _CORS_GRAPH_H_
 #define _CORS_GRAPH_H_
 
-#include "move.h"
 #include <gsl/gsl_spblas.h>
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
-#include <stddef.h>
+#include <stddef.h> // Necessary for gsl
+
+#include "move.h"
 
 /* Possible directions of the graph */
 enum dir_t {
@@ -19,11 +20,17 @@ enum dir_t {
   FIRST_DIR = NW,
   LAST_DIR = W,
   NUM_DIRS = 6,
+  WALL_DIR = 7,
 };
 
 /* A function to determine the opposite direction of a direction `d` */
 static inline enum dir_t opposite_dir(enum dir_t d) {
   return (d == 0) ? 0 : (d >= 4) ? (d - 3) : (d + 3);
+}
+
+/* A function to determine the next dir in the counterclockwise order */
+static inline enum dir_t next_dir(enum dir_t d) {
+  return (d == 0) ? 0 : (d == 1) ? LAST_DIR : (d - 1);
 }
 
 /* The different types of graphs on which the game is played */
