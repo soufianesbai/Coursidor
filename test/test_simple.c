@@ -42,16 +42,12 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 5);
+  struct graph_t *graph = graph_create(1, 3);
   gsl_spmatrix_uint *t = csrToNormal(graph->t);
-  for (unsigned int i = 0; i < 12 * 5 - 18; i++) {
-    printf("%u : ", i);
-    print_neighbors(t, graph->num_vertices, i);
-  }
   dotfile("graph.dot", graph->t);
   gsl_spmatrix_uint_free(t);
   free_graph(graph);
-
+  printf("To verify the correction, check the graph.dot! ");
   printf("OK\n");
 }
 
