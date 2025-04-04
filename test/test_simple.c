@@ -42,9 +42,9 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 3);
+  struct graph_t *graph = graph_create(1, 4);
   gsl_spmatrix_uint *t = csrToNormal(graph->t);
-  dotfile("graph.dot", graph->t);
+  dotfile_cyclic("graph.dot", graph->t);
   gsl_spmatrix_uint_free(t);
   free_graph(graph);
   printf("To verify the correction, check the graph.dot! ");

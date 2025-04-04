@@ -111,10 +111,9 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 }
 void dotfile(char *name, gsl_spmatrix_uint *t) {
   FILE *file = fopen(name, "w");
-  fprintf(file,
-          "graph G {\n"); // Use "graph" instead of "digraph" for undirected
+  fprintf(file, "graph G {\n");
   fprintf(file, "node [shape=circle];\n");
-  fprintf(file, "edge [dir=none];\n"); // Remove arrowheads
+  fprintf(file, "edge [dir=none];\n");
   struct edge_t *arretes = edgesCompressed(t);
   for (vertex_t i = 0; i < t->size1; i++) {
     fprintf(file, "%u;\n", i);
@@ -122,16 +121,51 @@ void dotfile(char *name, gsl_spmatrix_uint *t) {
   for (size_t i = 0; i < t->size1 * t->size1; i++) {
     if (arretes[i].to == t->size1)
       break;
-    // Only print each edge once (assuming undirected/symmetric matrix)
     if (arretes[i].fr <= arretes[i].to) {
-      fprintf(file, "%u--%u;\n", arretes[i].fr,
-              arretes[i].to); // Use -- for undirected
+      fprintf(file, "%u--%u;\n", arretes[i].fr, arretes[i].to);
     }
   }
   fprintf(file, "}\n");
   fclose(file);
   free(arretes);
 }
+
+void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
+  FILE *file = fopen(name, "w");
+  if (!file) {
+    perror("Erreur lors de l'ouverture du fichier DOT");
+    return;
+  }
+
+  fprintf(file, "graph G {\n");
+  fprintf(file, "  layout=neato;\n");
+  fprintf(file, "  overlap=false;\n");
+  fprintf(file, "  size=\"5,5\";\n");
+  fprintf(file, "  ratio=fill;\n");
+
+  fprintf(file, "  node [shape=circle, fixedsize=true, width=0.5, fontsize=10, style=filled, fillcolor=gray];\n");
+  fprintf(file, "  edge [color=red, penwidth=0.5];\n");
+
+  struct edge_t *arretes = edgesCompressed(t);
+
+  // Ajout des sommets
+  for (vertex_t i = 0; i < t->size1; i++) {
+    fprintf(file, "  %u;\n", i);
+  }
+
+  // Ajout des arêtes
+  for (size_t i = 0; i < t->size1 * t->size1; i++) {
+    if (arretes[i].to == t->size1)
+      break;
+    if (arretes[i].fr <= arretes[i].to) {
+      fprintf(file, "  %u -- %u;\n", arretes[i].fr, arretes[i].to);
+    }
+  }
+  fprintf(file, "}\n");
+  fclose(file);
+  free(arretes);
+}
+
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
