@@ -37,7 +37,8 @@ void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j) {
   unsigned int row_start = mat->p[i];
   unsigned int row_end = mat->p[i + 1];
   for (unsigned int k = row_start; k < row_end; k++) {
-    if (mat->i[k] == j && mat->data[k] != WALL_DIR) { // Found the edge (i, j)
+    if ((vertex_t)(mat->i[k]) == j &&
+        mat->data[k] != WALL_DIR) { // Found the edge (i, j)
       mat->data[k] = WALL_DIR;
       remove_edge_csr(mat, j, i);
       return;
@@ -89,7 +90,8 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   int count = 0;
   for (unsigned int i = 0; i < t->size1; i++) {
     for (int j = t->p[i]; j < t->p[i + 1]; j++) {
-      if (t->data[j] == WALL_DIR) continue;
+      if (t->data[j] == WALL_DIR)
+        continue;
       edges[count].fr = i;
       edges[count].to = t->i[j];
       count++;
@@ -104,15 +106,18 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
   size_t count = 0;
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if (t->data[i] == WALL_DIR) continue; // on ne prend pas en compte les murs
-    neighbors[count++] = t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+    if (t->data[i] == WALL_DIR)
+      continue; // on ne prend pas en compte les murs
+    neighbors[count++] =
+        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
 }
 
-// // Calcule la distance minimale entre deux sommets dans un graphe représenté sous forme de matrice creuse en CSR en utilisant BFS.
- 
+// // Calcule la distance minimale entre deux sommets dans un graphe représenté
+// sous forme de matrice creuse en CSR en utilisant BFS.
+
 // size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 //     if (u == v) {
 //         vertex_t* path = malloc(sizeof(vertex_t));
@@ -162,99 +167,99 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
 //     return SIZE_MAX;
 // }
 
-
 //  retourne le plus court chemin entre deux sommets u et v.
-vertex_t* shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-    if (u == v) {
-        vertex_t* path = malloc(sizeof(vertex_t));
-        path[0] = u;
-        return path;
+vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
+  if (u == v) {
+    vertex_t *path = malloc(sizeof(vertex_t));
+    path[0] = u;
+    return path;
+  }
+
+  size_t n = t->size1;
+  size_t *dist = malloc(n * sizeof(size_t));
+  vertex_t *parent = malloc(n * sizeof(vertex_t));
+  vertex_t *queue = malloc(n * sizeof(vertex_t));
+  size_t front = 0, rear = 0;
+
+  for (size_t i = 0; i < n; i++) {
+    dist[i] = SIZE_MAX;
+    parent[i] = -1; // nbr de sommets +1
+  }
+
+  dist[u] = 0;
+  queue[rear++] = u;
+
+  while (front < rear) {
+    vertex_t current = queue[front++];
+
+    for (int i = t->p[current]; i < t->p[current + 1]; i++) {
+      vertex_t neighbor = t->i[i];
+
+      if (dist[neighbor] == SIZE_MAX) {
+        dist[neighbor] = dist[current] + 1;
+        parent[neighbor] = current;
+        queue[rear++] = neighbor;
+
+        if (neighbor == v)
+          break;
+      }
     }
+  }
 
-    size_t n = t->size1;
-    size_t *dist = malloc(n * sizeof(size_t));
-    vertex_t *parent = malloc(n * sizeof(vertex_t));
-    vertex_t *queue = malloc(n * sizeof(vertex_t));
-    size_t front = 0, rear = 0;
-
-    for (size_t i = 0; i < n; i++) {
-        dist[i] = SIZE_MAX;
-        parent[i] = -1; // nbr de sommets +1
-    }
-
-    dist[u] = 0;
-    queue[rear++] = u;
-
-    while (front < rear) {
-        vertex_t current = queue[front++];
-
-        for (int i = t->p[current]; i < t->p[current + 1]; i++) {
-            vertex_t neighbor = t->i[i];
-
-            if (dist[neighbor] == SIZE_MAX) {
-                dist[neighbor] = dist[current] + 1;
-                parent[neighbor] = current;
-                queue[rear++] = neighbor;
-
-                if (neighbor == v) break;
-            }
-        }
-    }
-
-    if (dist[v] == SIZE_MAX) {
-        // Aucun chemin trouvé
-        free(dist);
-        free(parent);
-        free(queue);
-        return NULL;
-    }
-
-    // Reconstruire le chemin depuis v vers u
-    size_t path_len = dist[v] + 1;
-    vertex_t *path = malloc(path_len * sizeof(vertex_t));
-    vertex_t temp = v;
-    for (size_t i = path_len - 1; i > 0; i--) {
-        path[i] = temp;
-        temp = parent[temp];
-    }
-    path[0]=u;
-
+  if (dist[v] == SIZE_MAX) {
+    // Aucun chemin trouvé
     free(dist);
     free(parent);
     free(queue);
-    return path;
-}
+    return NULL;
+  }
 
+  // Reconstruire le chemin depuis v vers u
+  size_t path_len = dist[v] + 1;
+  vertex_t *path = malloc(path_len * sizeof(vertex_t));
+  vertex_t temp = v;
+  for (size_t i = path_len - 1; i > 0; i--) {
+    path[i] = temp;
+    temp = parent[temp];
+  }
+  path[0] = u;
+
+  free(dist);
+  free(parent);
+  free(queue);
+  return path;
+}
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-    vertex_t* path = shortestPath(u, v, t);
-    
-    if (path == NULL) {
-        return SIZE_MAX;
-    }
+  vertex_t *path = shortestPath(u, v, t);
 
-    size_t path_len = 0;
-    while (path[path_len] != v && path_len < SIZE_MAX) {
-        path_len++;
-    }
+  if (path == NULL) {
+    return SIZE_MAX;
+  }
 
-    free(path);  
-    return path_len;  
+  size_t path_len = 0;
+  while (path[path_len] != v && path_len < SIZE_MAX) {
+    path_len++;
+  }
+
+  free(path);
+  return path_len;
 }
 
-
-// fonction pour retourner l'objective le plus proche de la position actuel du joueur
- vertex_t closestObjective(struct player_t *p) {
-   size_t min_distance=distance(p->position, p->g->objectives[0], p->g->t);
-   vertex_t closest_objective;
+// fonction pour retourner l'objective le plus proche de la position actuel du
+// joueur
+vertex_t closestObjective(struct player_t *p) {
+  size_t min_distance = distance(p->position, p->g->objectives[0], p->g->t);
+  vertex_t closest_objective;
 
   for (size_t i = 1; i < p->g->num_objectives; i++) {
-    size_t current_distance = distance(p->position, p->g->objectives[i], p->g->t);
+    size_t current_distance =
+        distance(p->position, p->g->objectives[i], p->g->t);
     if (current_distance < min_distance) {
       min_distance = current_distance;
-      closest_objective = p->g->objectives[i];    
+      closest_objective = p->g->objectives[i];
     }
   }
   return closest_objective;
@@ -299,7 +304,8 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
   fprintf(file, "  size=\"5,5\";\n");
   fprintf(file, "  ratio=fill;\n");
 
-  fprintf(file, "  node [shape=circle, fixedsize=true, width=0.5, fontsize=10, style=filled, fillcolor=gray];\n");
+  fprintf(file, "  node [shape=circle, fixedsize=true, width=0.5, fontsize=10, "
+                "style=filled, fillcolor=gray];\n");
   fprintf(file, "  edge [color=red, penwidth=0.5];\n");
 
   struct edge_t *arretes = edgesCompressed(t);

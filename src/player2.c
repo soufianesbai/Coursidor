@@ -61,9 +61,10 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   return p->position;
 }
 // fonction non utilisée dans la version simple
-struct edge_t *optimalEdge(const struct move_t previous_move) { 
+struct edge_t *optimalEdge(const struct move_t previous_move) {
   (void)previous_move;
-  return NULL; };
+  return NULL;
+};
 
 /* Computes next move
  * PARAM:

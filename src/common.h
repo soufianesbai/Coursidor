@@ -18,7 +18,8 @@ struct player_t {
   int m;
 };
 
-void initializeCommon(struct player_t *p, unsigned int player_id, struct graph_t *graph);
+void initializeCommon(struct player_t *p, unsigned int player_id,
+                      struct graph_t *graph);
 
 void update(const struct move_t previous_move, struct player_t *p);
 
@@ -28,7 +29,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 
-vertex_t* shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
+vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
