@@ -278,9 +278,10 @@ void test_next_pos4() {
 
 int main() {
   test_initialize();
-  // test_distance();
+  test_cyclic();
   test_graph_triangulaire();
-  test_distance_et_shortestPath_Circulaire();
   test_distance_et_shortestPath_Tringulaire();
+  test_distance_et_shortestPath_Circulaire();
+
   return 0;
 }
