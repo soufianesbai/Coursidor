@@ -3,7 +3,8 @@ GSL_PATH ?= /lib/x86_64-linux-gnu
 CFLAGS = -std=c99 -Wall -Wextra -fPIC -g3 -I$(GSL_PATH)/include
 LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
-	-Wl,--rpath=${GSL_PATH}/lib
+	-Wl,--rpath=${GSL_PATH}/lib \
+	-Wl,--rpath=.
 
 all: build
 
@@ -12,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client: client_random1.so client_random2.so
+client: client_random1.so client_random_with_wals.so
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -26,11 +27,11 @@ common.o: src/common.c src/common.h
 client_random1.so: src/player1.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-client_random2.so: src/player2.c src/player.h common.o graph.o
+client_random_with_wals.so: src/randomPlayerWithWalls.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-server: src/server.c move.o client 
-	$(CC) -o server src/server.c move.o $(CFLAGS) $(LDFLAGS) -L. -Wl,--rpath=. ./client_random1.so ./client_random2.so
+server: src/server.c move.o client graph.o
+	$(CC) -o server src/server.c move.o graph.o $(CFLAGS) $(LDFLAGS)
 
 alltests: test/test_simple.c src/graph.h src/graph.c common.o
 	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)

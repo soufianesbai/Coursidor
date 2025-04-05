@@ -117,11 +117,23 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
     current = (current) ? 0 : 1;
   }
   if (!winner) {
+    int r1 = 0;
+    int r2 = 0;
+    for (size_t i = 0; i < g[0]->num_objectives; i++) {
+      if (!(g[0]->objectives[i] == g[0]->t->size1)) {
+        r1++;
+      }
+    }
+    for (size_t i = 0; i < g[1]->num_objectives; i++) {
+      if (!(g[1]->objectives[i] == g[1]->t->size1)) {
+        r2++;
+      }
+    }
     printf("\nmax (%d) iterations done !\n", max_iterations);
     printf("remaining objectives for player %s%c%s : %d\n", PLAYER1_COLOR,
-           LETTER(0), RESET_COLOR, g[0]->num_objectives);
+           LETTER(0), RESET_COLOR, r1);
     printf("remaining objectives for player %s%c%s : %d\n", PLAYER2_COLOR,
-           LETTER(1), RESET_COLOR, g[1]->num_objectives);
+           LETTER(1), RESET_COLOR, r2);
   }
 }
 
@@ -133,10 +145,10 @@ void finalize_game() {
 
 int main(int argc, char *argv[]) {
   int seed = 0;
-  unsigned int m = 3;
+  unsigned int m = 5;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
-  int max = 10;
+  int max = 50;
   int verbose = 0;
 
   while ((opt = getopt(argc, argv, "m:t:s:M:v:")) != -1) {
@@ -164,15 +176,18 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // After parsing options, expect exactly two player libraries
-  if (optind + 2 != argc) {
-    fprintf(stderr, "Error: Expected two player library paths after options\n");
-    exit(1);
-  }
+  char lib1[100] = "client_random1.so";
+  char lib2[100] = "client_random_with_wals.so";
 
+  // After parsing options, expect exactly two player libraries
+  if (optind + 2 == argc) {
+    // fprintf(stderr, "Error: Expected two player library paths after options\n");
+    // exit(1);
+    strcpy(lib1,argv[optind]);
+    strcpy(lib2,argv[optind+1]);
+  }
   srand(seed);
-  const char *lib1 = argv[optind];
-  const char *lib2 = argv[optind + 1];
+
   printf("lib_path1: %s\n", lib1);
   printf("lib_path2: %s\n", lib2);
   load_libraries(lib1, lib2);
