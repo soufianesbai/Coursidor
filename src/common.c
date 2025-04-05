@@ -311,5 +311,6 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
 
 void finalizeCommon(struct player_t *p) {
   free_graph(p->g);
+  p->remaining_objectives = NULL;
   free(p);
 }
