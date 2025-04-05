@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client: client_random1.so client_random_with_wals.so
+client: client_random1.so random_walls.so
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -27,7 +27,7 @@ common.o: src/common.c src/common.h
 client_random1.so: src/player1.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-client_random_with_wals.so: src/randomPlayerWithWalls.c src/player.h common.o graph.o
+random_walls.so: src/randomPlayerWithWalls.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 server: src/server.c move.o client graph.o

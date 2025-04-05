@@ -177,7 +177,7 @@ int main(int argc, char *argv[]) {
   }
 
   char lib1[100] = "client_random1.so";
-  char lib2[100] = "client_random_with_wals.so";
+  char lib2[100] = "random_walls.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
