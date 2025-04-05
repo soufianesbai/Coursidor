@@ -39,10 +39,15 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
   (void)previous_move;
   vertex_t *possibilities = neighbors(p->position, p->g->t);
+  vertex_t *adversary_possibilities = neighbors(p->adversary, p->g->t);
   vertex_t choice;
   size_t count = 0;
+  size_t count2 = 0;
   while (possibilities[count] != p->g->t->size1) {
     count++;
+  }
+  while (adversary_possibilities[count2] != p->g->t->size1) {
+    count2++;
   }
   if (count) {
     int chosen = 0;
@@ -52,11 +57,22 @@ vertex_t optimalVertex(const struct move_t previous_move) {
         choice = possibilities[i];
         chosen = 1;
       }
+      else{
+        i = rand() % count2;
+        if (adversary_possibilities[i] != p->position) {
+          choice = adversary_possibilities[i];
+          chosen = 1;
+          printf("player %s%c%s jumped\n",
+            COLOR(p->color), LETTER(p->color), RESET_COLOR);
+        }
+      }
     }
+    free(adversary_possibilities);
     free(possibilities);
     return choice;
   }
   free(possibilities);
+  free(adversary_possibilities);
   printf("\nno new position was found !\n");
   return p->position;
 }

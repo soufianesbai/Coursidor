@@ -18,7 +18,7 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
   player->adversary = graph->start[!player_id];
-
+  player->remaining_objectives = graph->num_objectives;
   // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
@@ -26,30 +26,34 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
     player->m = -1;
 
   // constante à chaque début de jeux àcompleter;
-  player->remaining_walls = 0;
+  player->remaining_walls = graph->num_edges / ((player->m)*(player->m));
   player->g = graph;
+  printf("Player %s%c%s has %d walls\n",COLOR(player->color),
+         LETTER(player->color), RESET_COLOR, player->remaining_walls);
 }
-void remove_edge_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j) {
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,enum dir_t val) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
     fprintf(stderr, "Invalid indices or NULL matrix.\n");
-    return;
+    return NUM_DIRS;
   }
   unsigned int row_start = mat->p[i];
   unsigned int row_end = mat->p[i + 1];
   for (unsigned int k = row_start; k < row_end; k++) {
     if ((vertex_t)(mat->i[k]) == j &&
-        mat->data[k] != WALL_DIR) { // Found the edge (i, j)
-      mat->data[k] = WALL_DIR;
-      remove_edge_csr(mat, j, i);
-      return;
+        mat->data[k] != val) { // Found the edge (i, j)
+      unsigned int old_val = mat->data[k];
+      mat->data[k] = val;
+      set_csr(mat, j, i, val);
+      return old_val;
     }
   }
+  return val;
 }
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    remove_edge_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to);
-    remove_edge_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to);
+    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to,WALL_DIR);
+    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to,WALL_DIR);
     break;
   case MOVE:
     if (previous_move.c != p->color)
@@ -61,29 +65,29 @@ void update(const struct move_t previous_move, struct player_t *p) {
 }
 
 int checkObjective(struct player_t *p) {
-  if (p->g->num_objectives == 0 && p->position == p->g->start[p->color])
+  if (p->remaining_objectives == 0 && p->position == p->g->start[p->color])
     return 1;
 
   // checking if we are on one of the remaining objectives
-  for (size_t i = 0; i < p->g->num_objectives; i++) {
+  for (unsigned int i = 0; i < p->remaining_objectives; i++) {
 
     // if we are we delete it (decalage des elements vers la gauche +
     // num_objectives--)
     if (p->g->objectives[i] == p->position) {
       printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
              LETTER(p->color), RESET_COLOR, p->g->objectives[i]);
-      for (size_t j = i; j < (p->g->num_objectives) - 1; j++) {
+      for (unsigned int j = i; j < (p->remaining_objectives) - 1; j++) {
         p->g->objectives[j] = p->g->objectives[j + 1];
       }
-      p->g->num_objectives--;
+      p->remaining_objectives--;
+      p->g->objectives[p->remaining_objectives]=p->g->t->size1;
       break;
     }
   }
   return 0;
 }
 
-// fonction qui renvoie la list des aretes du graphes utilisant compressed
-// sparse collumn : CSC
+// fonction qui retourne la liste des arêtes du graphe : csr
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) *
                                                  sizeof(struct edge_t));
@@ -113,6 +117,15 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
+}
+
+int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
+    if ((vertex_t)(t->i[i]) == v) {
+      return 1;
+    }
+  }
+  return 0;
 }
 
 // // Calcule la distance minimale entre deux sommets dans un graphe représenté
@@ -169,6 +182,9 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
 
 //  retourne le plus court chemin entre deux sommets u et v.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
+  assert(u<t->size1);
+  assert(v<t->size1);	
+
   if (u == v) {
     vertex_t *path = malloc(sizeof(vertex_t));
     path[0] = u;
