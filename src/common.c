@@ -1,36 +1,18 @@
 #include "common.h"
 
-gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
-  unsigned int n = t->size1;
-  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
-  for (unsigned int i = 0; i < n; i++) {
-    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
-      unsigned int col = t->i[j];
-      unsigned int val = t->data[j];
-      gsl_spmatrix_uint_set(normal, i, col, val);
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t ) {
+  unsigned int n = t->size1 ; 
+  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n );
+  for (unsigned int i = 0; i < n; i++ ) {
+    for (int j = t->p[i]; j < t->p[i + 1]; j++ ) {
+      unsigned int col = t->i[j] ;
+      unsigned int val = t->data[j] ;
+      gsl_spmatrix_uint_set(normal, i, col, val) ;
     }
   }
-  return normal;
+  return normal ;
 }
 
-void initializeCommon(struct player_t *player, unsigned int player_id,
-                      struct graph_t *graph) {
-  player->color = (player_id == 0) ? BLACK : WHITE;
-  player->position = graph->start[player_id];
-  player->adversary = graph->start[!player_id];
-  player->remaining_objectives = graph->num_objectives;
-  // calcul de m : needed for the graph T
-  if (graph->type == TRIANGULAR)
-    player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
-  else
-    player->m = -1;
-
-  // constante à chaque début de jeux àcompleter;
-  player->remaining_walls = graph->num_edges / ((player->m) * (player->m));
-  player->g = graph;
-  printf("Player %s%c%s has %d walls\n", COLOR(player->color),
-         LETTER(player->color), RESET_COLOR, player->remaining_walls);
-}
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
@@ -50,43 +32,64 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
   }
   return val;
 }
-void update(const struct move_t previous_move, struct player_t *p) {
-  switch (previous_move.t) {
+
+void initializeCommon(struct player_t *player, unsigned int player_id,
+                      struct graph_t *graph) {
+  player->color = (player_id == 0) ? BLACK : WHITE;
+  player->position = graph->start[player_id];
+  player->adversary = graph->start[!player_id] ;
+  player->num_remaining_objectives = graph->num_objectives ;
+  player->remaining_objectives = graph->objectives ;
+  // calcul de m : needed for the graph T
+  if (graph->type == TRIANGULAR)
+    player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3 ) / 6;
+  else
+    player->m = -1 ;
+
+  // constante à chaque début de jeux àcompleter;
+  player->remaining_walls = graph->num_edges / ( (player->m) * (player->m)) ;
+  player->g = graph ;
+  printf("Player %s%c%s has %d walls\n", COLOR(player->color),
+         LETTER(player->color), RESET_COLOR, player->remaining_walls);
+}
+
+void update(const struct move_t previous_move, struct player_t *p ) {
+  switch (previous_move.t ) {
   case WALL:
     set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
     set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
     break;
   case MOVE:
-    if (previous_move.c != p->color)
-      p->adversary = previous_move.m;
-    break;
-  default:
-    break;
+    if (previous_move.c != p->color )
+      p->adversary = previous_move.m ;
+    break ;
+  default :
+    break ;
   }
 }
 
-int checkObjective(struct player_t *p) {
-  if (p->remaining_objectives == 0 && p->position == p->g->start[p->color])
-    return 1;
+// int checkObjective(struct player_t *p ) {
+//   if ( p->num_remaining_objectives == 0 && p->position == p->g->start[p->color] )
+//     return 1;
 
-  // checking if we are on one of the remaining objectives
-  for (unsigned int i = 0; i < p->remaining_objectives; i++) {
+//   // checking if we are on one of the remaining objectives
+//   for (unsigned int i = 0; i < p->num_remaining_objectives; i++ ) {
 
-    // if we are we delete it (decalage des elements vers la gauche +
-    // num_objectives--)
-    if (p->g->objectives[i] == p->position) {
-      printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
-             LETTER(p->color), RESET_COLOR, p->g->objectives[i]);
-      for (unsigned int j = i; j < (p->remaining_objectives) - 1; j++) {
-        p->g->objectives[j] = p->g->objectives[j + 1];
-      }
-      p->remaining_objectives--;
-      p->g->objectives[p->remaining_objectives] = p->g->t->size1;
-      break;
-    }
-  }
-  return 0;
-}
+//     // if we are we delete it (decalage des elements vers la gauche +
+//     // num_objectives--)
+//     if (p->remaining_objectives[i] == p->position ) {
+//       printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color ),
+//              LETTER(p->color), RESET_COLOR, p->remaining_objectives[i] );
+//       for (unsigned int j = i; j < (p->num_remaining_objectives) - 1; j++ ) {
+//         p->remaining_objectives[j] = p->remaining_objectives[j + 1] ;
+//       }
+//       p->remaining_objectives-- ;
+//       p->remaining_objectives[p->num_remaining_objectives] = p->g->t->size1 ;
+//       break;
+//     }
+//   }
+//   return 0 ;
+// }
 
 // fonction qui retourne la liste des arêtes du graphe : csr
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
@@ -110,76 +113,24 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
   size_t count = 0;
-  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if (t->data[i] == WALL_DIR)
-      continue; // on ne prend pas en compte les murs
+  for (int i = t->p[u]; i < t->p[u + 1]; i++ ) {
+    if (t->data[i] == WALL_DIR )
+      continue ; // on ne prend pas en compte les murs
     neighbors[count++] =
-        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+        t->i[i] ; // on récupère l'indice du ligne de chaque élement non nul
   }
-  neighbors[count] = t->size1; // Indicate end of list
-  return neighbors;
+  neighbors[count] = t->size1 ; // Indicate end of list
+  return neighbors ;
 }
 
-int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if ((vertex_t)(t->i[i]) == v) {
-      return 1;
+int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t ) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) { 
+    if ((vertex_t)(t->i[i]) == v ) {
+      return 1 ;
     }
   }
-  return 0;
+  return 0 ;
 }
-
-// // Calcule la distance minimale entre deux sommets dans un graphe représenté
-// sous forme de matrice creuse en CSR en utilisant BFS.
-
-// size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-//     if (u == v) {
-//         vertex_t* path = malloc(sizeof(vertex_t));
-//         path[0] = u;
-//         return path;
-//     }
-
-//     size_t n = t->size1;
-//     size_t *dist = (size_t *)malloc(n * sizeof(size_t));
-//     vertex_t *parent = malloc(n * sizeof(vertex_t));
-//     vertex_t *queue = (vertex_t *)malloc(n * sizeof(vertex_t));
-//     size_t front = 0, rear = 0;
-
-//     // Initialisation : toutes les distances à "infini"
-//     for (size_t i = 0; i < n; i++) {
-//       dist[i] = SIZE_MAX;
-//       parent[i] = -1;
-//     }
-
-//     dist[u] = 0;
-//     queue[rear++] = u; // Enqueue le sommet de départ
-
-//     while (front < rear) {
-//         vertex_t current = queue[front++]; // Dequeue
-
-//         // Récupérer les voisins de 'current' grâce à CSR
-//         for (int i = t->p[current]; i < t->p[current + 1]; i++) {
-//             vertex_t neighbor = t->i[i];
-
-//             if (dist[neighbor] == SIZE_MAX) { // Si non visité
-//                 dist[neighbor] = dist[current] + 1;
-//                 queue[rear++] = neighbor; // Enqueue
-
-//                 if (neighbor == v) { // Si on atteint v, on peut retourner
-//                     size_t result = dist[v];
-//                     free(dist);
-//                     free(queue);
-//                     return result;
-//                 }
-//             }
-//         }
-//     }
-
-//     // Si on ne trouve pas de chemin
-//     free(dist);
-//     free(queue);
-//     return SIZE_MAX;
-// }
 
 //  retourne le plus court chemin entre deux sommets u et v.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
@@ -193,18 +144,18 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   }
 
   size_t n = t->size1;
-  size_t *dist = malloc(n * sizeof(size_t));
-  vertex_t *parent = malloc(n * sizeof(vertex_t));
-  vertex_t *queue = malloc(n * sizeof(vertex_t));
-  size_t front = 0, rear = 0;
+  size_t *dist = malloc(n * sizeof(size_t)) ;
+  vertex_t *parent = malloc(n * sizeof(vertex_t)) ;
+  vertex_t *queue = malloc(n * sizeof(vertex_t)) ;
+  size_t front = 0, rear = 0 ;
 
-  for (size_t i = 0; i < n; i++) {
-    dist[i] = SIZE_MAX;
-    parent[i] = -1; // nbr de sommets +1
+  for (size_t i = 0; i < n; i++ ) {
+    dist[i] = SIZE_MAX ;
+    parent[i] = -1 ; // nbr de sommets +1
   }
 
-  dist[u] = 0;
-  queue[rear++] = u;
+  dist[u] = 0 ;
+  queue[rear++] = u ;
 
   while (front < rear) {
     vertex_t current = queue[front++];
@@ -212,18 +163,18 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
       vertex_t neighbor = t->i[i];
 
-      if (dist[neighbor] == SIZE_MAX) {
+      if (dist[neighbor] == SIZE_MAX ) {
         dist[neighbor] = dist[current] + 1;
-        parent[neighbor] = current;
-        queue[rear++] = neighbor;
+        parent[neighbor] = current ;
+        queue[rear++] = neighbor ;
 
-        if (neighbor == v)
+        if (neighbor == v )
           break;
       }
     }
   }
 
-  if (dist[v] == SIZE_MAX) {
+  if (dist[v] == SIZE_MAX ) {
     // Aucun chemin trouvé
     free(dist);
     free(parent);
@@ -232,54 +183,64 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   }
 
   // Reconstruire le chemin depuis v vers u
-  size_t path_len = dist[v] + 1;
-  vertex_t *path = malloc(path_len * sizeof(vertex_t));
+  size_t path_len = dist[v] + 1 ;
+  vertex_t *path = malloc(path_len * sizeof(vertex_t)) ;
   vertex_t temp = v;
-  for (size_t i = path_len - 1; i > 0; i--) {
-    path[i] = temp;
-    temp = parent[temp];
+  for (size_t i = path_len - 1; i > 0; i-- ) {
+    path[i] = temp ;
+    temp = parent[temp] ;
   }
-  path[0] = u;
+  path[0] = u ;
 
   free(dist);
-  free(parent);
-  free(queue);
-  return path;
+  free(parent) ;
+  free(queue) ;
+  return path ;
 }
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
-size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  vertex_t *path = shortestPath(u, v, t);
+size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t ) {
+  vertex_t *path = shortestPath(u, v, t) ;
 
   if (path == NULL) {
-    return SIZE_MAX;
+    return SIZE_MAX ;
   }
 
   size_t path_len = 0;
-  while (path[path_len] != v && path_len < SIZE_MAX) {
-    path_len++;
+  while (path[path_len] != v && path_len < SIZE_MAX ) {
+    path_len++ ;
   }
 
-  free(path);
-  return path_len;
+  free(path) ;
+  return path_len ;
 }
 
-// fonction pour retourner l'objective le plus proche de la position actuel du
-// joueur
-vertex_t closestObjective(struct player_t *p) {
-  size_t min_distance = distance(p->position, p->g->objectives[0], p->g->t);
-  vertex_t closest_objective;
+// fonction pour retourner l'objective le plus proche (parmi ceux non encore
+// checked) de la position actuel du joueur
+vertex_t closestObjective(struct player_t *p ) {
+  size_t min_distance =
+      distance(p->position, p->remaining_objectives[0], p->g->t);
+  vertex_t closest_objective ;
 
-  for (size_t i = 1; i < p->g->num_objectives; i++) {
+  for (size_t i = 1; i < p->num_remaining_objectives; i++ ) {
     size_t current_distance =
-        distance(p->position, p->g->objectives[i], p->g->t);
-    if (current_distance < min_distance) {
-      min_distance = current_distance;
-      closest_objective = p->g->objectives[i];
+        distance(p->position, p->remaining_objectives[i], p->g->t );
+    if (current_distance < min_distance ) {
+      min_distance = current_distance ;
+      closest_objective = p->remaining_objectives[i] ;
     }
   }
-  return closest_objective;
+  return closest_objective ;
+}
+
+// fonction qui vérifie pour chaque player qu'il existe au moins un chemin pour chacun de ses objectibes à partir de sa position actuel
+int hasValidPathToAllObjectives(struct player_t *p) {
+  for (size_t i = 0; i < p->num_remaining_objectives; i++) {
+    if (distance(p->position, p->remaining_objectives[i], p->g->t) == SIZE_MAX)
+      return 0;
+  }
+  return 1;
 }
 
 typedef struct {
@@ -345,7 +306,7 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
   free(arretes);
 }
 
-void finalizeCommon(struct player_t *p) {
-  free_graph(p->g);
-  free(p);
+void finalizeCommon(struct player_t *p ) {
+  free_graph(p->g) ;
+  free(p) ;
 }
