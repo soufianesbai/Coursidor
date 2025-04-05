@@ -145,13 +145,13 @@ void finalize_game() {
 
 int main(int argc, char *argv[]) {
   int seed = 0;
-  unsigned int m = 5;
+  unsigned int m = 3;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
-  int max = 50;
+  int max = 100;
   int verbose = 0;
 
-  while ((opt = getopt(argc, argv, "m:t:s:M:v:")) != -1) {
+  while ((opt = getopt(argc, argv, "m:t:s:M:v")) != -1) {
     switch (opt) {
     case 'm': // Graph size
       m = atoi(optarg);
@@ -166,7 +166,7 @@ int main(int argc, char *argv[]) {
       max = atoi(optarg);
       break;
     case 'v':
-      verbose = atoi(optarg);
+      verbose = 1;
       break;
     default:
       fprintf(stderr,

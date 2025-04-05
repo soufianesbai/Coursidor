@@ -83,7 +83,7 @@ int checkObjective(struct player_t *p) {
       for (unsigned int j = i; j < (p->num_remaining_objectives) - 1; j++) {
         p->remaining_objectives[j] = p->remaining_objectives[j + 1];
       }
-      p->remaining_objectives--;
+      p->num_remaining_objectives--;
       p->remaining_objectives[p->num_remaining_objectives] = p->g->t->size1;
       break;
     }
@@ -309,5 +309,6 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
 
 void finalizeCommon(struct player_t *p) {
   free_graph(p->g);
+  p->remaining_objectives = NULL;
   free(p);
 }
