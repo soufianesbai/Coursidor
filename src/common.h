@@ -44,7 +44,8 @@ void finalizeCommon(struct player_t *p);
 
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 
-enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,enum dir_t val);
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
+                   enum dir_t val);
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 #endif // COMMON_H

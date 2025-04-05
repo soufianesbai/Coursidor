@@ -26,12 +26,13 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
     player->m = -1;
 
   // constante à chaque début de jeux àcompleter;
-  player->remaining_walls = graph->num_edges / ((player->m)*(player->m));
+  player->remaining_walls = graph->num_edges / ((player->m) * (player->m));
   player->g = graph;
-  printf("Player %s%c%s has %d walls\n",COLOR(player->color),
+  printf("Player %s%c%s has %d walls\n", COLOR(player->color),
          LETTER(player->color), RESET_COLOR, player->remaining_walls);
 }
-enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,enum dir_t val) {
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
+                   enum dir_t val) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
     fprintf(stderr, "Invalid indices or NULL matrix.\n");
     return NUM_DIRS;
@@ -52,8 +53,8 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,enum d
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to,WALL_DIR);
-    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to,WALL_DIR);
+    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
+    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
     break;
   case MOVE:
     if (previous_move.c != p->color)
@@ -80,7 +81,7 @@ int checkObjective(struct player_t *p) {
         p->g->objectives[j] = p->g->objectives[j + 1];
       }
       p->remaining_objectives--;
-      p->g->objectives[p->remaining_objectives]=p->g->t->size1;
+      p->g->objectives[p->remaining_objectives] = p->g->t->size1;
       break;
     }
   }
@@ -182,8 +183,8 @@ int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
 //  retourne le plus court chemin entre deux sommets u et v.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  assert(u<t->size1);
-  assert(v<t->size1);	
+  assert(u < t->size1);
+  assert(v < t->size1);
 
   if (u == v) {
     vertex_t *path = malloc(sizeof(vertex_t));

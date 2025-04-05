@@ -56,14 +56,13 @@ vertex_t optimalVertex(const struct move_t previous_move) {
       if (possibilities[i] != p->adversary) {
         choice = possibilities[i];
         chosen = 1;
-      }
-      else{
+      } else {
         i = rand() % count2;
         if (adversary_possibilities[i] != p->position) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped\n",
-            COLOR(p->color), LETTER(p->color), RESET_COLOR);
+          printf("player %s%c%s jumped\n", COLOR(p->color), LETTER(p->color),
+                 RESET_COLOR);
         }
       }
     }

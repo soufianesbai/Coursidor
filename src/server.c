@@ -181,10 +181,10 @@ int main(int argc, char *argv[]) {
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
-    // fprintf(stderr, "Error: Expected two player library paths after options\n");
-    // exit(1);
-    strcpy(lib1,argv[optind]);
-    strcpy(lib2,argv[optind+1]);
+    // fprintf(stderr, "Error: Expected two player library paths after
+    // options\n"); exit(1);
+    strcpy(lib1, argv[optind]);
+    strcpy(lib2, argv[optind + 1]);
   }
   srand(seed);
 

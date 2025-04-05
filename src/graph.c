@@ -385,23 +385,22 @@ void visualize_graph(struct graph_t **g, vertex_t *players) {
   else
     m = -1;
 
-  int r1=0;
-  int r2=0;
-  for(size_t i = 0;i<g[0]->num_objectives;i++){
-    if(! (g[0]->objectives[i] == g[0]->t->size1)){
+  int r1 = 0;
+  int r2 = 0;
+  for (size_t i = 0; i < g[0]->num_objectives; i++) {
+    if (!(g[0]->objectives[i] == g[0]->t->size1)) {
       r1++;
-    }}
-  for(size_t i = 0;i<g[1]->num_objectives;i++){
-    if(! (g[1]->objectives[i] == g[1]->t->size1)){
+    }
+  }
+  for (size_t i = 0; i < g[1]->num_objectives; i++) {
+    if (!(g[1]->objectives[i] == g[1]->t->size1)) {
       r2++;
     }
   }
   printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(0), LETTER(0), RESET_COLOR, r1, g[0]->start[0],
-         players[0]);
+         COLOR(0), LETTER(0), RESET_COLOR, r1, g[0]->start[0], players[0]);
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(1), LETTER(1), RESET_COLOR, r2, g[1]->start[1],
-         players[1]);
+         COLOR(1), LETTER(1), RESET_COLOR, r2, g[1]->start[1], players[1]);
 
   if (m == -1) {
     printf("this graph type visualiser not implemented yet\n");

@@ -37,7 +37,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 enum move_type_t optimalChoice(const struct move_t previous_move) {
   // version simple : choisit 'MOVE' toujours
   (void)previous_move;
-  return (p->remaining_walls && (rand()%2))? WALL : MOVE;
+  return (p->remaining_walls && (rand() % 2)) ? WALL : MOVE;
 }
 
 vertex_t optimalVertex(const struct move_t previous_move) {
@@ -66,8 +66,8 @@ vertex_t optimalVertex(const struct move_t previous_move) {
         if (adversary_possibilities[i] != p->position) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped \n",
-                 COLOR(p->color), LETTER(p->color), RESET_COLOR);
+          printf("player %s%c%s jumped \n", COLOR(p->color), LETTER(p->color),
+                 RESET_COLOR);
         }
       }
     }
@@ -83,15 +83,14 @@ vertex_t optimalVertex(const struct move_t previous_move) {
 // function that checks if the player and his adversary can reach all objectives
 // and their starts
 int existpaths() {
-  int result=1;
+  int result = 1;
   vertex_t *path3 = shortestPath(p->adversary, p->g->start[!p->color], p->g->t);
   vertex_t *path4 = shortestPath(p->position, p->g->start[p->color], p->g->t);
   if (!(path3 && path4)) {
     result = 0;
     free(path3);
     free(path4);
-  }
-  else{
+  } else {
     free(path3);
     free(path4);
     for (unsigned int k = 0; k < p->g->num_objectives; k++) {
@@ -119,15 +118,15 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
   vertex_t start = p->adversary;
   vertex_t *neighbor_adv = neighbors(p->adversary, p->g->t);
-  size_t l=0;
+  size_t l = 0;
   enum dir_t a, b;
   while (1) {
     vertex_t *neighbor = neighbors(start, p->g->t);
-    for (size_t i = 0; i < p->g->t->size1;i++) {
+    for (size_t i = 0; i < p->g->t->size1; i++) {
       if (neighbor[i] == p->g->t->size1) {
         break;
       }
-      for (size_t j = i + 1;j < p->g->t->size1; j++) {
+      for (size_t j = i + 1; j < p->g->t->size1; j++) {
         if (neighbor[j] == p->g->t->size1) {
           break;
         }
@@ -153,10 +152,9 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
     if (l < p->g->t->size1 && neighbor_adv[l] < p->g->t->size1) {
       start = neighbor_adv[l];
       l++;
-    }
-    else{
+    } else {
       start = (start + 1) % p->g->t->size1;
-    }  
+    }
     free(neighbor);
   }
 }
@@ -195,9 +193,8 @@ struct move_t play(const struct move_t previous_move) {
     free(e);
     p->remaining_walls--;
     printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-      COLOR(p->color), LETTER(p->color), RESET_COLOR,
-      next_move.e[0].fr,next_move.e[0].to,next_move.e[1].fr,
-      next_move.e[1].to);
+           COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
+           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
   } else {
     next_move.t = NO_TYPE;
   }
@@ -212,4 +209,7 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() { finalizeCommon(p);free(allobjectives); }
+void finalize() {
+  finalizeCommon(p);
+  free(allobjectives);
+}

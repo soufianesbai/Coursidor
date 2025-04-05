@@ -15,179 +15,159 @@ void test_initialize() {
   printf("OK\n");
 }
 
-
-
 // test de la fonction distance et shortestPath pour le graphe circulaire
 void test_distance_et_shortestPath_Circulaire() {
-    printf("%s\t", __func__);
-    struct graph_t *graph = graph_create(1, 4);
-    size_t n = graph->num_vertices;
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(1, 4);
+  size_t n = graph->num_vertices;
 
-    // Tester toutes les paires de sommets
-    for (vertex_t u = 0; u < n; u++) {
-        for (vertex_t v = 0; v < n; v++) {
+  // Tester toutes les paires de sommets
+  for (vertex_t u = 0; u < n; u++) {
+    for (vertex_t v = 0; v < n; v++) {
 
-            // Appel de la fonction shortestPath pour obtenir le chemin
-            vertex_t *path = shortestPath(u, v, graph->t);
-            // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
-            if (path == NULL) {
-                printf("Aucun chemin entre %d et %d\n", u, v);
-                continue;
-            }
+      // Appel de la fonction shortestPath pour obtenir le chemin
+      vertex_t *path = shortestPath(u, v, graph->t);
+      // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
+      if (path == NULL) {
+        printf("Aucun chemin entre %d et %d\n", u, v);
+        continue;
+      }
 
-            // // Affichage des distances et chemins pour verifier
-            // printf("Distance de %d à %d: %ld\n", u, v, dist);
-            // size_t i = 0;
-            // printf("chemin: ");
-            // while (path[i] != v) {
-            //     printf("%d -> ", path[i]);
-            //     i++;
-            // }
-            // printf("%d\n", path[i]);
+      // // Affichage des distances et chemins pour verifier
+      // printf("Distance de %d à %d: %ld\n", u, v, dist);
+      // size_t i = 0;
+      // printf("chemin: ");
+      // while (path[i] != v) {
+      //     printf("%d -> ", path[i]);
+      //     i++;
+      // }
+      // printf("%d\n", path[i]);
 
-            if (u == 0 && v == 0) {
-                assert(distance(u, v, graph->t) == 0);
-                assert(path[0] == 0);
-            } 
-            else if (u == 6 && v == 6) {
-                assert(distance(u, v, graph->t) == 0);
-                assert(path[0] == 6);          
-            }            
-            else if (u == 0 && v == 4) {
-                assert(distance(u, v, graph->t) == 4);
-                assert(path[0] == 0);
-                assert(path[1] == 1 || path[1] == 18);
-                assert(path[2] == 2 || path[2] == 19);  
-                assert(path[3] == 3 || path[3] == 20);
-                assert(path[4] == 4);
-            }
-            else if (u == 0 && v == 6) {
-                assert(distance(u, v, graph->t) == 6);
-                assert(path[0] == 0);
-                assert(path[1] == 1 || path[1] == 18);
-                assert(path[2] == 2 || path[2] == 19);  
-                assert(path[3] == 3 || path[3] == 20);
-                assert(path[4] == 4 || path[4] == 21);
-                assert(path[5] == 5 || path[5] == 22);
-                assert(path[6] == 6 || path[6] == 23);
-            }      
-            else if (u == 26 && v == 20) {
-                assert(distance(u, v, graph->t) == 6);
-                assert(path[0] == 26);
-                assert(path[1] == 25 || path[1] == 27);
-                assert(path[2] == 24 || path[2] == 28);  
-                assert(path[3] == 23 || path[3] == 29);
-                assert(path[4] == 22 || path[4] == 18);
-                assert(path[5] == 21 || path[5] == 19);
-                assert(path[6] == 20);
-            }             
-            free(path);
-            
-        }
+      if (u == 0 && v == 0) {
+        assert(distance(u, v, graph->t) == 0);
+        assert(path[0] == 0);
+      } else if (u == 6 && v == 6) {
+        assert(distance(u, v, graph->t) == 0);
+        assert(path[0] == 6);
+      } else if (u == 0 && v == 4) {
+        assert(distance(u, v, graph->t) == 4);
+        assert(path[0] == 0);
+        assert(path[1] == 1 || path[1] == 18);
+        assert(path[2] == 2 || path[2] == 19);
+        assert(path[3] == 3 || path[3] == 20);
+        assert(path[4] == 4);
+      } else if (u == 0 && v == 6) {
+        assert(distance(u, v, graph->t) == 6);
+        assert(path[0] == 0);
+        assert(path[1] == 1 || path[1] == 18);
+        assert(path[2] == 2 || path[2] == 19);
+        assert(path[3] == 3 || path[3] == 20);
+        assert(path[4] == 4 || path[4] == 21);
+        assert(path[5] == 5 || path[5] == 22);
+        assert(path[6] == 6 || path[6] == 23);
+      } else if (u == 26 && v == 20) {
+        assert(distance(u, v, graph->t) == 6);
+        assert(path[0] == 26);
+        assert(path[1] == 25 || path[1] == 27);
+        assert(path[2] == 24 || path[2] == 28);
+        assert(path[3] == 23 || path[3] == 29);
+        assert(path[4] == 22 || path[4] == 18);
+        assert(path[5] == 21 || path[5] == 19);
+        assert(path[6] == 20);
+      }
+      free(path);
     }
-    free_graph(graph);
-    printf("OK\n");
+  }
+  free_graph(graph);
+  printf("OK\n");
 }
 
 // test de la fonction distance et shortestPath pour le graphe triangulaire
 void test_distance_et_shortestPath_Tringulaire() {
-    printf("%s\t", __func__);
-    struct graph_t *graph = graph_create(0, 2);
-    size_t n = graph->num_vertices;
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(0, 2);
+  size_t n = graph->num_vertices;
 
-    // Tester toutes les paires de sommets
-    for (vertex_t u = 0; u < n; u++) {
-        for (vertex_t v = 0; v < n; v++) {
+  // Tester toutes les paires de sommets
+  for (vertex_t u = 0; u < n; u++) {
+    for (vertex_t v = 0; v < n; v++) {
 
-            // Appel de la fonction shortestPath pour obtenir le chemin
-            vertex_t *path = shortestPath(u, v, graph->t);
-            // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
-            if (path == NULL) {
-                printf("Aucun chemin entre %d et %d\n", u, v);
-                continue;
-            }
+      // Appel de la fonction shortestPath pour obtenir le chemin
+      vertex_t *path = shortestPath(u, v, graph->t);
+      // Si aucun chemin n'est trouvé, vérifier que c'est bien ce qu'on attend
+      if (path == NULL) {
+        printf("Aucun chemin entre %d et %d\n", u, v);
+        continue;
+      }
 
-            // // Affichage des distances et chemins pour verifier
-            // printf("Distance de %d à %d: %ld\n", u, v, dist);
-            // size_t i = 0;
-            // printf("chemin: ");
-            // while (path[i] != v) {
-            //     printf("%d -> ", path[i]);
-            //     i++;
-            // }
-            // printf("%d\n", path[i]);
+      // // Affichage des distances et chemins pour verifier
+      // printf("Distance de %d à %d: %ld\n", u, v, dist);
+      // size_t i = 0;
+      // printf("chemin: ");
+      // while (path[i] != v) {
+      //     printf("%d -> ", path[i]);
+      //     i++;
+      // }
+      // printf("%d\n", path[i]);
 
-            if (u == 0 && v == 3) {
-                assert(distance(u, v, graph->t) == 1);
-                assert(path[0] == 0);
-                assert(path[1] == 3); 
-            } 
-            else if (u == 6 && v == 6) {
-                assert(distance(u, v, graph->t) == 0);
-                assert(path[0] == 6);          
-            }            
-            else if (u == 0 && v == 4) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 0);
-                assert(path[1] == 1 || path[1] == 3);
-                assert(path[2] == 4);    
-            }
-            else if (u == 0 && v == 6) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 0);
-                assert(path[1] == 3);
-                assert(path[2] == 6);      
-            }      
-            else if (u == 1 && v == 5) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 1);
-                assert(path[1] == 3);
-                assert(path[2] == 5);
-            }
-            else if (u == 1 && v == 2) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 1);
-                assert(path[1] == 3 || path[1] == 0);
-                assert(path[2] == 2);
-            }            
-            else if (u == 2 && v == 6) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 2);
-                assert(path[1] == 3 || path[1] == 5);
-                assert(path[2] == 6);
-            }
-            else if (u == 3 && v == 5) {
-                assert(distance(u, v, graph->t) == 1);
-                assert(path[0] == 3);
-                assert(path[1] == 5);
-            }
-            else if (u == 4 && v == 6) {
-                assert(distance(u, v, graph->t) == 1);
-                assert(path[0] == 4);
-                assert(path[1] == 6);
-            }
-            else if (u == 4 && v == 2) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 4);
-                assert(path[1] == 3);
-                assert(path[2] == 2);
-            }            
-            else if (u == 5 && v == 4) {
-                assert(distance(u, v, graph->t) == 2);
-                assert(path[0] == 5);
-                assert(path[1] == 3 || path[1] == 6);
-                assert(path[2] == 4);
-            }
+      if (u == 0 && v == 3) {
+        assert(distance(u, v, graph->t) == 1);
+        assert(path[0] == 0);
+        assert(path[1] == 3);
+      } else if (u == 6 && v == 6) {
+        assert(distance(u, v, graph->t) == 0);
+        assert(path[0] == 6);
+      } else if (u == 0 && v == 4) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 0);
+        assert(path[1] == 1 || path[1] == 3);
+        assert(path[2] == 4);
+      } else if (u == 0 && v == 6) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 0);
+        assert(path[1] == 3);
+        assert(path[2] == 6);
+      } else if (u == 1 && v == 5) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 1);
+        assert(path[1] == 3);
+        assert(path[2] == 5);
+      } else if (u == 1 && v == 2) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 1);
+        assert(path[1] == 3 || path[1] == 0);
+        assert(path[2] == 2);
+      } else if (u == 2 && v == 6) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 2);
+        assert(path[1] == 3 || path[1] == 5);
+        assert(path[2] == 6);
+      } else if (u == 3 && v == 5) {
+        assert(distance(u, v, graph->t) == 1);
+        assert(path[0] == 3);
+        assert(path[1] == 5);
+      } else if (u == 4 && v == 6) {
+        assert(distance(u, v, graph->t) == 1);
+        assert(path[0] == 4);
+        assert(path[1] == 6);
+      } else if (u == 4 && v == 2) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 4);
+        assert(path[1] == 3);
+        assert(path[2] == 2);
+      } else if (u == 5 && v == 4) {
+        assert(distance(u, v, graph->t) == 2);
+        assert(path[0] == 5);
+        assert(path[1] == 3 || path[1] == 6);
+        assert(path[2] == 4);
+      }
 
-
-            free(path);
-        }
+      free(path);
     }
-    free_graph(graph);
-    printf("OK\n");
+  }
+  free_graph(graph);
+  printf("OK\n");
 }
-
-
 
 void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
   printf("[ ");
