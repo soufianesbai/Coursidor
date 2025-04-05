@@ -68,6 +68,8 @@ void update(const struct move_t previous_move, struct player_t *p) {
   }
 }
 
+// fonction pour verifier si le joueur à gagner (sinon verifier s'il à checker
+// un objective et mettre à jour remaining_objectives)
 int checkObjective(struct player_t *p) {
   if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
     return 1;
@@ -83,7 +85,7 @@ int checkObjective(struct player_t *p) {
       for (unsigned int j = i; j < (p->num_remaining_objectives) - 1; j++) {
         p->remaining_objectives[j] = p->remaining_objectives[j + 1];
       }
-      p->remaining_objectives--;
+      p->num_remaining_objectives--;
       p->remaining_objectives[p->num_remaining_objectives] = p->g->t->size1;
       break;
     }
