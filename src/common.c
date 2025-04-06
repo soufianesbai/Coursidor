@@ -37,9 +37,12 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
-  player->adversary = graph->start[!player_id];
   player->num_remaining_objectives = graph->num_objectives;
-  player->remaining_objectives = graph->objectives;
+  player->remaining_objectives = graph->objectives; //à utiliser malloc
+  player->adversary_position = graph->start[!player_id];
+  player->adversary_num_remaining_objectives = graph->num_objectives;
+  player->adversary_remaining_objectives = (vertex_t *)malloc(player->adversary_num_remaining_objectives *sizeof(vertex_t));
+  player->adversary_remaining_objectives = graph->objectives; // à utiliser malloc
   // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
@@ -61,7 +64,8 @@ void update(const struct move_t previous_move, struct player_t *p) {
     break;
   case MOVE:
     if (previous_move.c != p->color)
-      p->adversary = previous_move.m;
+      p->adversary_position = previous_move.m;
+      adversary_checkedObjective(p);
     break;
   default:
     break;
@@ -70,7 +74,7 @@ void update(const struct move_t previous_move, struct player_t *p) {
 
 // fonction pour verifier si le joueur à gagner (sinon verifier s'il à checker
 // un objective et mettre à jour remaining_objectives)
-int checkObjective(struct player_t *p) {
+int player_checkededObjective(struct player_t *p) {
   if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
     return 1;
 
@@ -93,6 +97,29 @@ int checkObjective(struct player_t *p) {
   return 0;
 }
 
+// fonction pour verifier si l'adversaire à checker un objective et mettre à jour adversary_remaining_objectives)
+void adversary_checkedObjective(struct player_t *p) {
+  // if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
+  //   return 1;
+
+  // checking if we are on one of the remaining objectives
+  for (unsigned int i = 0; i < p->adversary_num_remaining_objectives; i++) {
+
+    // if we are we delete it (decalage des elements vers la gauche +
+    // num_objectives--)
+    if (p->adversary_remaining_objectives[i] == p->adversary_position) {
+      for (unsigned int j = i; j < (p->adversary_num_remaining_objectives) - 1; j++) {
+        p->adversary_remaining_objectives[j] = p->adversary_remaining_objectives[j + 1];
+      }
+      p->adversary_num_remaining_objectives--;
+      p->adversary_remaining_objectives[p->adversary_num_remaining_objectives] = p->g->t->size1;
+      break;
+    }
+  }
+  // return 0;
+}
+
+
 // fonction qui retourne la liste des arêtes du graphe : csr
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   struct edge_t *edges = (struct edge_t *)malloc((t->size1 * t->size1 + 1) *
@@ -113,25 +140,24 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
-  vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
+  vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t)) ;
   size_t count = 0;
-  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if (t->data[i] == WALL_DIR)
-      continue; // on ne prend pas en compte les murs
-    neighbors[count++] =
-        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+  for (int i = t->p[u]; i < t->p[u + 1] ; i++ ) {
+    if (t->data[i] == WALL_DIR )
+      continue ; // on ne prend pas en compte les murs
+    neighbors[count++] = t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
   }
-  neighbors[count] = t->size1; // Indicate end of list
-  return neighbors;
+  neighbors[count] = t->size1 ; // Indicate end of list
+  return neighbors ;
 }
 
-int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if ((vertex_t)(t->i[i]) == v) {
-      return 1;
+int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t ) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++ ) {
+    if ((vertex_t)(t->i[i]) == v ) {
+      return 1 ;
     }
   }
-  return 0;
+  return 0 ;
 }
 
 //  retourne le plus court chemin entre deux sommets u et v.
@@ -139,6 +165,9 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   assert(u < t->size1);
   assert(v < t->size1);
 
+  if (u >= t->size1 || v >= t->size1){
+    return NULL;
+  }
   if (u == v) {
     vertex_t *path = malloc(sizeof(vertex_t));
     path[0] = u;
@@ -163,6 +192,9 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     vertex_t current = queue[front++];
 
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
+      if (t->data[i] == WALL_DIR) 
+        continue;      
+
       vertex_t neighbor = t->i[i];
 
       if (dist[neighbor] == SIZE_MAX) {
@@ -220,7 +252,7 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
-vertex_t closestObjective(struct player_t *p) {
+vertex_t player_closestObjective(struct player_t *p) {
   size_t min_distance =
       distance(p->position, p->remaining_objectives[0], p->g->t);
   vertex_t closest_objective;
@@ -236,15 +268,139 @@ vertex_t closestObjective(struct player_t *p) {
   return closest_objective;
 }
 
-// fonction qui vérifie pour chaque player qu'il existe au moins un chemin pour
+// fonction pour retourner l'objective le plus proche (parmi ceux non encore
+// checked) de la position actuel du joueur
+vertex_t adversary_ClosestObjective(struct player_t *p) {
+  size_t min_distance =
+      distance(p->adversary_position, p->adversary_remaining_objectives[0], p->g->t);
+  vertex_t closest_objective;
+
+  for (size_t i = 1; i < p->adversary_num_remaining_objectives; i++) {
+    size_t current_distance =
+        distance(p->adversary_position, p->adversary_remaining_objectives[i], p->g->t);
+    if (current_distance < min_distance) {
+      min_distance = current_distance;
+      closest_objective = p->adversary_remaining_objectives[i];
+    }
+  }
+  return closest_objective;
+}
+// fonction qui vérifie pour les deux players qu'il existe au moins un chemin pour
 // chacun de ses objectibes à partir de sa position actuel
 int hasValidPathToAllObjectives(struct player_t *p) {
   for (size_t i = 0; i < p->num_remaining_objectives; i++) {
-    if (distance(p->position, p->remaining_objectives[i], p->g->t) == SIZE_MAX)
+    if (distance(p->position, p->remaining_objectives[i], p->g->t) == SIZE_MAX || distance(p->adversary_position, p->adversary_remaining_objectives[i], p->g->t) == SIZE_MAX)
       return 0;
   }
   return 1;
 }
+
+
+
+// Fonction pour vérifier si un saut est possible
+int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t) {
+    if (!areNeighbors(player_pos, opponent_pos, t)) {
+        return 0; 
+    }
+    return 1;
+}
+
+// Fonction pour trouver les voisins dans la même direction, ou à +30° et -30° jusqu'à 2 sommets, 
+// puis ajouter les voisins restants non pris en compte.
+vertex_t* accessible_vertices(struct player_t* p, enum dir_t previous_dir, gsl_spmatrix_uint *t) {
+    int count = 0;
+    vertex_t from = p->position;
+    vertex_t current = from;
+
+    vertex_t *neighbors = (vertex_t*)malloc(t->size1* sizeof(vertex_t)); //à modifier
+
+    // Tableau pour savoir quels voisins ont déjà été ajoutés
+    vertex_t *added = (vertex_t *)malloc(t->size1*sizeof(vertex_t));  
+
+    // 1. Recherche dans la même direction jusqu'à 3 sommets
+    for (int depth = 0; depth < 3; depth++) {
+        vertex_t next = p->g->t->size1;
+
+ 
+        for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+            if ((enum dir_t)t->data[k] == previous_dir) {
+                next = t->i[k];
+                break;
+            }
+        }
+
+        if (distance(from, next,p->g->t)==SIZE_MAX){
+            break;
+        }
+
+        if (!added[next]) {
+            neighbors[count++] = next;
+            added[next] = 1;  
+        }
+
+
+        current = next;
+    }
+
+    // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque direction
+    for (int i = -1; i <= 1; i += 2) {  
+        enum dir_t direction = (previous_dir + i + NUM_DIRS) % NUM_DIRS;  
+        
+        current = from;
+        for (int depth = 0; depth < 2; depth++) {
+            vertex_t next = p->g->t->size1;
+
+
+            for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+                if ((enum dir_t)t->data[k] == direction) {
+                    next = t->i[k];
+                    break;
+                }
+            }
+
+            if (distance(from, next,p->g->t)==SIZE_MAX) {
+                break;
+            }
+
+
+            if (!added[next]) {
+                neighbors[count++] = next;
+                added[next] = 1; 
+            }
+
+
+            current = next;
+        }
+    }
+
+    // 3. Ajouter tous les voisins voisins restants non pris en compte
+    current = from;
+    for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+        vertex_t neighbor = t->i[k];
+        if (!added[neighbor] && (distance(from, neighbor, p->g->t)!=SIZE_MAX)) {
+            neighbors[count++] = neighbor;
+            added[neighbor] = 1; 
+        }
+    }
+
+    // 4. Recherche des adversaires adjacents et possibilité de saut
+    vertex_t opponent = p->adversary_position;  // À définir selon ton jeu
+    current = from;
+    if (can_jump(current, opponent, t)) {
+        // Trouver les cases adjacentes à l'adversaire
+        for (size_t k = t->p[opponent]; k < t->p[opponent + 1]; k++) {
+            vertex_t adjacent = t->i[k];
+            if (adjacent != current && !added[adjacent] && (distance(from, adjacent,p->g->t)!=SIZE_MAX)) {
+                neighbors[count++] = adjacent; 
+                added[adjacent] = 1;
+            }
+        }
+    }
+
+    free(added);
+    return count; 
+}
+
 
 typedef struct {
   int q, r;

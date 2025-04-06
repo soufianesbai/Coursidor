@@ -15,7 +15,9 @@ struct player_t {
   unsigned int remaining_walls;
   unsigned int num_remaining_objectives;
   vertex_t *remaining_objectives;
-  vertex_t adversary;
+  vertex_t adversary_position;
+  unsigned int adversary_num_remaining_objectives;
+  vertex_t *adversary_remaining_objectives;
   struct graph_t *g;
   int m;
 };
@@ -26,13 +28,15 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
 void initializeCommon(struct player_t *p, unsigned int player_id,
                       struct graph_t *graph);
 void update(const struct move_t previous_move, struct player_t *p);
-int checkObjective(struct player_t *p);
+int player_checkedObjective(struct player_t *p);
+void adversary_checkedObjective(struct player_t *p);
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
-vertex_t closest_objective(struct player_t *p, gsl_spmatrix_uint *t);
+vertex_t player_closestObjective(struct player_t *p);
+vertex_t adversary_closestObjective(struct player_t *p);
 int hasValidPathToAllObjectives(struct player_t *p);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
