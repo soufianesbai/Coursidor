@@ -104,7 +104,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = MOVE;
     next_move.m = op_vertex;
     p->position = op_vertex;
-    checkObjective(p);
+    checkObjective(op_vertex,p->remaining_objectives,&(p->num_remaining_objectives));
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
     next_move.t = WALL;

@@ -68,24 +68,15 @@ void update(const struct move_t previous_move, struct player_t *p) {
   }
 }
 
-int checkObjective(struct player_t *p) {
-  if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
-    return 1;
-
+int checkObjective(vertex_t pos,vertex_t *remaining_objectives,size_t *n) {
   // checking if we are on one of the remaining objectives
-  for (unsigned int i = 0; i < p->num_remaining_objectives; i++) {
-
-    // if we are we delete it (decalage des elements vers la gauche +
-    // num_objectives--)
-    if (p->remaining_objectives[i] == p->position) {
-      printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
-             LETTER(p->color), RESET_COLOR, p->remaining_objectives[i]);
-      for (unsigned int j = i; j < (p->num_remaining_objectives) - 1; j++) {
-        p->remaining_objectives[j] = p->remaining_objectives[j + 1];
+  for (size_t i = 0; i < *n; i++) {
+    if (remaining_objectives[i] == pos) {
+      for (unsigned int j = i; j < *n-1; j++) {
+        remaining_objectives[j] = remaining_objectives[j + 1];
       }
-      p->num_remaining_objectives--;
-      p->remaining_objectives[p->num_remaining_objectives] = p->g->t->size1;
-      break;
+      (*n)--;
+      return 1;
     }
   }
   return 0;
@@ -161,6 +152,8 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     vertex_t current = queue[front++];
 
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
+      if (t->data[i]==WALL_DIR) continue;
+      
       vertex_t neighbor = t->i[i];
 
       if (dist[neighbor] == SIZE_MAX) {

@@ -36,8 +36,8 @@ strategy1.so: src/strategy1.c src/player.h common.o graph.o
 strategy2.so: src/strategy2.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-server: src/server.c move.o client graph.o
-	$(CC) -o server src/server.c move.o graph.o $(CFLAGS) $(LDFLAGS)
+server: src/server.c move.o client graph.o common.o
+	$(CC) -o server src/server.c move.o common.o graph.o $(CFLAGS) $(LDFLAGS)
 
 alltests: test/test_simple.c src/graph.h src/graph.c common.o
 	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
