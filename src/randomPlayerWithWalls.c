@@ -45,7 +45,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   (void)previous_move;
   vertex_t *possibilities = neighbors(p->position, p->g->t);
   vertex_t choice;
-  vertex_t *adversary_possibilities = neighbors(p->adversary, p->g->t);
+  vertex_t *adversary_possibilities = neighbors(p->adversary_position, p->g->t);
   size_t count = 0;
   size_t count2 = 0;
   while (possibilities[count] != p->g->t->size1) {
@@ -58,7 +58,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != p->adversary) {
+      if (possibilities[i] != p->adversary_position) {
         choice = possibilities[i];
         chosen = 1;
       } else {
@@ -66,8 +66,9 @@ vertex_t optimalVertex(const struct move_t previous_move) {
         if (adversary_possibilities[i] != p->position) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped \n", COLOR(p->color), LETTER(p->color),
-                 RESET_COLOR);
+          printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(p->color),
+                 LETTER(p->color), RESET_COLOR, p->position, p->adversary_position,
+                 choice);
         }
       }
     }
@@ -84,7 +85,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
 // and their starts
 int existpaths() {
   int result = 1;
-  vertex_t *path3 = shortestPath(p->adversary, p->g->start[!p->color], p->g->t);
+  vertex_t *path3 = shortestPath(p->adversary_position, p->g->start[!p->color], p->g->t);
   vertex_t *path4 = shortestPath(p->position, p->g->start[p->color], p->g->t);
   if (!(path3 && path4)) {
     result = 0;
@@ -101,7 +102,7 @@ int existpaths() {
         break;
       }
       free(path1);
-      vertex_t *path2 = shortestPath(p->adversary, allobjectives[k], p->g->t);
+      vertex_t *path2 = shortestPath(p->adversary_position, allobjectives[k], p->g->t);
       if (path2 == NULL) {
         result = 0;
         free(path2);
@@ -116,8 +117,8 @@ int existpaths() {
 struct edge_t *optimalEdge(const struct move_t previous_move) {
   (void)previous_move;
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
-  vertex_t start = p->adversary;
-  vertex_t *neighbor_adv = neighbors(p->adversary, p->g->t);
+  vertex_t start = p->adversary_position;
+  vertex_t *neighbor_adv = neighbors(p->adversary_position, p->g->t);
   size_t l = 0;
   enum dir_t a, b;
   while (1) {
@@ -184,7 +185,8 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = MOVE;
     next_move.m = op_vertex;
     p->position = op_vertex;
-    checkObjective(p);
+    checkObjective(op_vertex, p->remaining_objectives,
+                   &(p->num_remaining_objectives));
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
     next_move.t = WALL;

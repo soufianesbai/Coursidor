@@ -79,6 +79,13 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
   int current = rand() % 2;
   vertex_t players[NUM_PLAYERS] = {g[0]->start[0], g[0]->start[1]};
 
+  unsigned int num_obj[2] = {g[0]->num_objectives, g[1]->num_objectives};
+  vertex_t *objectives[2];
+  objectives[0] = (vertex_t *)malloc(num_obj[0] * sizeof(vertex_t));
+  objectives[1] = (vertex_t *)malloc(num_obj[1] * sizeof(vertex_t));
+  memcpy(objectives[0], g[0]->objectives, sizeof(vertex_t) * num_obj[0]);
+  memcpy(objectives[1], g[1]->objectives, sizeof(vertex_t) * num_obj[1]);
+
   printf("first player : %s%c%s\n", COLOR(current), LETTER(current),
          RESET_COLOR);
   printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n\n", COLOR(0), LETTER(0),
@@ -86,55 +93,54 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
 
   if (verbose) {
     printf("Initial state:\n");
-    visualize_graph(g, players);
+    visualize_graph(g, num_obj, players);
     printf("\n------------------\n");
   }
 
   while (max && is_valid_move(move, g[current]->t) && !winner) {
+
     switch (current) {
     case 0:
       move = play1(move);
+      max--;
       break;
     case 1:
       move = play2(move);
       break;
     }
-    if (move.t == MOVE)
+
+    if (move.t == MOVE) {
       players[current] = move.m;
-    max--;
+      if (checkObjective(players[current], objectives[current],
+                         &(num_obj[current]))) {
+        printf("Player %s%c%s has reached objective : %u\n", COLOR(current),
+               LETTER(current), RESET_COLOR, players[current]);
+      }
+    }
 
     if (verbose)
-      visualize_graph(g, players);
+      visualize_graph(g, num_obj, players);
 
-    if (g[current]->num_objectives == 0 &&
-        players[current] == g[0]->start[current]) {
+    if (num_obj[current] == 0 && players[current] == g[0]->start[current]) {
       winner = 1;
-      printf("Player %s%c%s a gagné\n", COLOR(current), LETTER(current),
+      printf("Player %s%c%s have won!\n", COLOR(current), LETTER(current),
              RESET_COLOR);
       break;
     }
 
     current = (current) ? 0 : 1;
   }
+
   if (!winner) {
-    int r1 = 0;
-    int r2 = 0;
-    for (size_t i = 0; i < g[0]->num_objectives; i++) {
-      if (!(g[0]->objectives[i] == g[0]->t->size1)) {
-        r1++;
-      }
-    }
-    for (size_t i = 0; i < g[1]->num_objectives; i++) {
-      if (!(g[1]->objectives[i] == g[1]->t->size1)) {
-        r2++;
-      }
-    }
     printf("\nmax (%d) iterations done !\n", max_iterations);
-    printf("remaining objectives for player %s%c%s : %d\n", PLAYER1_COLOR,
-           LETTER(0), RESET_COLOR, r1);
-    printf("remaining objectives for player %s%c%s : %d\n", PLAYER2_COLOR,
-           LETTER(1), RESET_COLOR, r2);
+    printf("remaining objectives for player %s%c%s : %u\n", PLAYER1_COLOR,
+           LETTER(0), RESET_COLOR, num_obj[0]);
+    printf("remaining objectives for player %s%c%s : %u\n", PLAYER2_COLOR,
+           LETTER(1), RESET_COLOR, num_obj[1]);
   }
+
+  free(objectives[0]);
+  free(objectives[1]);
 }
 
 // Function to clean up the game

@@ -37,12 +37,16 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
   player->position = graph->start[player_id];
+  
   player->num_remaining_objectives = graph->num_objectives;
-  player->remaining_objectives = graph->objectives; //à utiliser malloc
+  player->remaining_objectives = (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
+  memcpy(player->remaining_objectives,graph->objectives,sizeof(vertex_t)*graph->num_objectives); 
+  
   player->adversary_position = graph->start[!player_id];
+  
   player->adversary_num_remaining_objectives = graph->num_objectives;
   player->adversary_remaining_objectives = (vertex_t *)malloc(player->adversary_num_remaining_objectives *sizeof(vertex_t));
-  player->adversary_remaining_objectives = graph->objectives; // à utiliser malloc
+  memcpy(player->adversary_remaining_objectives,graph->objectives,sizeof(vertex_t)*graph->num_objectives);
   // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
@@ -63,62 +67,28 @@ void update(const struct move_t previous_move, struct player_t *p) {
     set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
     break;
   case MOVE:
-    if (previous_move.c != p->color)
+    if (previous_move.c != p->color){
       p->adversary_position = previous_move.m;
-      adversary_checkedObjective(p);
+      checkObjective(p->adversary_position, p->adversary_remaining_objectives,&(p->adversary_num_remaining_objectives));}
     break;
   default:
     break;
   }
 }
 
-// fonction pour verifier si le joueur à gagner (sinon verifier s'il à checker
-// un objective et mettre à jour remaining_objectives)
-int player_checkededObjective(struct player_t *p) {
-  if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
-    return 1;
-
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives, unsigned int *n) {
   // checking if we are on one of the remaining objectives
-  for (unsigned int i = 0; i < p->num_remaining_objectives; i++) {
-
-    // if we are we delete it (decalage des elements vers la gauche +
-    // num_objectives--)
-    if (p->remaining_objectives[i] == p->position) {
-      printf("\nPlayer %s%c%s has reached objective %u\n", COLOR(p->color),
-             LETTER(p->color), RESET_COLOR, p->remaining_objectives[i]);
-      for (unsigned int j = i; j < (p->num_remaining_objectives) - 1; j++) {
-        p->remaining_objectives[j] = p->remaining_objectives[j + 1];
+  for (unsigned int i = 0; i < *n; i++) {
+    if (remaining_objectives[i] == pos) {
+      for (unsigned int j = i; j < *n - 1; j++) {
+        remaining_objectives[j] = remaining_objectives[j + 1];
       }
-      p->num_remaining_objectives--;
-      p->remaining_objectives[p->num_remaining_objectives] = p->g->t->size1;
-      break;
+      (*n)--;
+      return 1;
     }
   }
   return 0;
 }
-
-// fonction pour verifier si l'adversaire à checker un objective et mettre à jour adversary_remaining_objectives)
-void adversary_checkedObjective(struct player_t *p) {
-  // if (p->num_remaining_objectives == 0 && p->position == p->g->start[p->color])
-  //   return 1;
-
-  // checking if we are on one of the remaining objectives
-  for (unsigned int i = 0; i < p->adversary_num_remaining_objectives; i++) {
-
-    // if we are we delete it (decalage des elements vers la gauche +
-    // num_objectives--)
-    if (p->adversary_remaining_objectives[i] == p->adversary_position) {
-      for (unsigned int j = i; j < (p->adversary_num_remaining_objectives) - 1; j++) {
-        p->adversary_remaining_objectives[j] = p->adversary_remaining_objectives[j + 1];
-      }
-      p->adversary_num_remaining_objectives--;
-      p->adversary_remaining_objectives[p->adversary_num_remaining_objectives] = p->g->t->size1;
-      break;
-    }
-  }
-  // return 0;
-}
-
 
 // fonction qui retourne la liste des arêtes du graphe : csr
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
@@ -192,8 +162,8 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     vertex_t current = queue[front++];
 
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
-      if (t->data[i] == WALL_DIR) 
-        continue;      
+      if (t->data[i] == WALL_DIR)
+        continue;
 
       vertex_t neighbor = t->i[i];
 
@@ -398,7 +368,7 @@ vertex_t* accessible_vertices(struct player_t* p, enum dir_t previous_dir, gsl_s
     }
 
     free(added);
-    return count; 
+    return neighbors; 
 }
 
 
