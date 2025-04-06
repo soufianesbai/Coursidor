@@ -28,7 +28,8 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
 void initializeCommon(struct player_t *p, unsigned int player_id,
                       struct graph_t *graph);
 void update(const struct move_t previous_move, struct player_t *p);
-int checkObjective(vertex_t pos, vertex_t *remaining_objectives, unsigned int *n);
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
+                   unsigned int *n);
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);

@@ -30,22 +30,25 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 enum move_type_t optimalChoice() {
-  size_t player_closestObjective_distance = distance(p->position, player_Closest_objective(p), p->g->t);
-  size_t adversary_closestObjective_distance = distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
-  if (player_closestObjective_distance >= player_closestObjective_distance){
+  size_t player_closestObjective_distance =
+      distance(p->position, player_Closest_objective(p), p->g->t);
+  size_t adversary_closestObjective_distance =
+      distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
+  if (player_closestObjective_distance >= player_closestObjective_distance) {
     return WALL;
   }
   return MOVE;
 }
 
 vertex_t optimalVertex() {
-  vertex_t * player_shortestPath = shortestPath(p->position, player_closestObjective(p), p->g->t);
+  vertex_t *player_shortestPath =
+      shortestPath(p->position, player_closestObjective(p), p->g->t);
   return player_shortestPath[1];
 };
 
-
 struct edge_t *optimalEdge() {
-  vertex_t * adversary_shortestPath = shortestPath(p->adversary_position, adversary_closestObjective(p), p->g->t);
+  vertex_t *adversary_shortestPath = shortestPath(
+      p->adversary_position, adversary_closestObjective(p), p->g->t);
 
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
   vertex_t start = p->adversary_position;
@@ -57,21 +60,21 @@ struct edge_t *optimalEdge() {
   edges[0].fr = start;
   edges[0].to = chosen_edge;
   edges[1].fr = start;
-  while(adv_neighbors[i]!=p->g->t->size1){
-    if (areNeighbors(adv_neighbors[i], chosen_edge, p->g->t)){
+  while (adv_neighbors[i] != p->g->t->size1) {
+    if (areNeighbors(adv_neighbors[i], chosen_edge, p->g->t)) {
       edges[1].to = adv_neighbors[i];
-        a = set_csr(p->g->t, start, edges[0].to, WALL_DIR);
-        b = set_csr(p->g->t, start, edges[1].to, WALL_DIR);
-        if (hasValidPathToAllObjectives(p)){
-          a = set_csr(p->g->t, start, edges[0].to, a);
-          b = set_csr(p->g->t, start, edges[1].to, b);
-          return edges;
-        }
-    a = set_csr(p->g->t, start, edges[0].to, a);
-    b = set_csr(p->g->t, start, edges[1].to, b);
-    i++;
+      a = set_csr(p->g->t, start, edges[0].to, WALL_DIR);
+      b = set_csr(p->g->t, start, edges[1].to, WALL_DIR);
+      if (hasValidPathToAllObjectives(p)) {
+        a = set_csr(p->g->t, start, edges[0].to, a);
+        b = set_csr(p->g->t, start, edges[1].to, b);
+        return edges;
+      }
+      a = set_csr(p->g->t, start, edges[0].to, a);
+      b = set_csr(p->g->t, start, edges[1].to, b);
+      i++;
+    }
   }
-}
 }
 /* Computes next move
  * PARAM:

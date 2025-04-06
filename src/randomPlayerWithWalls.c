@@ -67,8 +67,8 @@ vertex_t optimalVertex(const struct move_t previous_move) {
           choice = adversary_possibilities[i];
           chosen = 1;
           printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(p->color),
-                 LETTER(p->color), RESET_COLOR, p->position, p->adversary_position,
-                 choice);
+                 LETTER(p->color), RESET_COLOR, p->position,
+                 p->adversary_position, choice);
         }
       }
     }
@@ -85,7 +85,8 @@ vertex_t optimalVertex(const struct move_t previous_move) {
 // and their starts
 int existpaths() {
   int result = 1;
-  vertex_t *path3 = shortestPath(p->adversary_position, p->g->start[!p->color], p->g->t);
+  vertex_t *path3 =
+      shortestPath(p->adversary_position, p->g->start[!p->color], p->g->t);
   vertex_t *path4 = shortestPath(p->position, p->g->start[p->color], p->g->t);
   if (!(path3 && path4)) {
     result = 0;
@@ -102,7 +103,8 @@ int existpaths() {
         break;
       }
       free(path1);
-      vertex_t *path2 = shortestPath(p->adversary_position, allobjectives[k], p->g->t);
+      vertex_t *path2 =
+          shortestPath(p->adversary_position, allobjectives[k], p->g->t);
       if (path2 == NULL) {
         result = 0;
         free(path2);

@@ -53,7 +53,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != p->adversary_position){
+      if (possibilities[i] != p->adversary_position) {
         choice = possibilities[i];
         chosen = 1;
       } else {

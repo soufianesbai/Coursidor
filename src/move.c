@@ -12,6 +12,3 @@ int is_valid_move(struct move_t move, gsl_spmatrix_uint *t) {
   }
   return 1;
 }
-
-
-
