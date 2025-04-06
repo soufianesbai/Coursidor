@@ -75,6 +75,7 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
   srand(seed);
   int max_iterations = max;
   struct move_t move = {.c = NO_COLOR, .t = NO_TYPE};
+
   int winner = 0;
   int current = rand() % 2;
   vertex_t players[NUM_PLAYERS] = {g[0]->start[0], g[0]->start[1]};
@@ -182,8 +183,8 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "random_onlyMoves.so";
-  char lib2[100] = "random_MovesAndWalls.so";
+  char lib1[100] = "astrategy1.so";
+  char lib2[100] = "random_onlyMoves.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
@@ -202,6 +203,7 @@ int main(int argc, char *argv[]) {
   struct graph_t *graph2 = graph_create(type, m);
 
   initialize_game(graph1, graph2);
+
   struct graph_t *g[2] = {graph1, graph2};
 
   game(seed, max, g, verbose);

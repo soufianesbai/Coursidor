@@ -75,6 +75,10 @@ void update(const struct move_t previous_move, struct player_t *p) {
       p->adversary_position = previous_move.m;
       checkObjective(p->adversary_position, p->adversary_remaining_objectives,
                      &(p->adversary_num_remaining_objectives));
+    } else {
+      p->position = previous_move.m;
+      checkObjective(p->position, p->remaining_objectives,
+                     &(p->num_remaining_objectives));
     }
     break;
   default:
@@ -85,12 +89,13 @@ void update(const struct move_t previous_move, struct player_t *p) {
 int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
                    unsigned int *n) {
   // checking if we are on one of the remaining objectives
-  for (unsigned int i = 0; i < *n; i++) {
+  unsigned int k = *n;
+  for (unsigned int i = 0; i < k; i++) {
     if (remaining_objectives[i] == pos) {
-      for (unsigned int j = i; j < *n - 1; j++) {
+      for (unsigned int j = i; j < (k - 1); j++) {
         remaining_objectives[j] = remaining_objectives[j + 1];
       }
-      (*n)--;
+      *n = k - 1;
       return 1;
     }
   }
@@ -117,6 +122,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
+  assert(u < t->size1);
   vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
   size_t count = 0;
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
@@ -231,6 +237,8 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
 vertex_t player_closestObjective(struct player_t *p) {
+  if (p->num_remaining_objectives == 0)
+    return p->g->start[p->color];
   size_t min_distance =
       distance(p->position, p->remaining_objectives[0], p->g->t);
   vertex_t closest_objective = p->remaining_objectives[0];
@@ -249,6 +257,8 @@ vertex_t player_closestObjective(struct player_t *p) {
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
 vertex_t adversary_closestObjective(struct player_t *p) {
+  if (p->adversary_num_remaining_objectives == 0)
+    return p->g->start[!(p->color)];
   size_t min_distance = distance(p->adversary_position,
                                  p->adversary_remaining_objectives[0], p->g->t);
   vertex_t closest_objective = p->adversary_remaining_objectives[0];
@@ -444,6 +454,7 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
 
 void finalizeCommon(struct player_t *p) {
   free_graph(p->g);
-  p->remaining_objectives = NULL;
+  free(p->remaining_objectives);
+  free(p->adversary_remaining_objectives);
   free(p);
 }

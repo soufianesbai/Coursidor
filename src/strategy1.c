@@ -34,6 +34,12 @@ enum move_type_t optimalChoice() {
       distance(p->position, player_closestObjective(p), p->g->t);
   size_t adversary_closestObjective_distance =
       distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
+
+  if (player_closestObjective_distance == SIZE_MAX)
+    return MOVE;
+  if (adversary_closestObjective_distance == SIZE_MAX)
+    return WALL;
+
   if (player_closestObjective_distance > adversary_closestObjective_distance) {
     return WALL;
   }
@@ -43,8 +49,8 @@ enum move_type_t optimalChoice() {
 vertex_t optimalVertex() {
   vertex_t obj = player_closestObjective(p);
   vertex_t *player_shortestPath = shortestPath(p->position, obj, p->g->t);
-  vertex_t choice;
-  if (player_shortestPath[1] == p->adversary_position) {
+  vertex_t choice = player_shortestPath[1];
+  if (choice == p->adversary_position) {
     if (p->adversary_position == obj) {
       vertex_t *neighbor = neighbors(obj, p->g->t);
       choice = neighbor[0];
@@ -53,6 +59,7 @@ vertex_t optimalVertex() {
       choice = player_shortestPath[2];
     }
   }
+
   free(player_shortestPath);
   return choice;
 };
@@ -65,7 +72,7 @@ struct edge_t *optimalEdge() {
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
 
   size_t i = 0;
-  while (adversary_shortestPath[i + 1] != objective) {
+  while (adversary_shortestPath[i] != objective) {
 
     vertex_t start = adversary_shortestPath[i];
     vertex_t chosen_edge = adversary_shortestPath[i + 1];
@@ -84,14 +91,19 @@ struct edge_t *optimalEdge() {
         if (hasValidPathToAllObjectives(p)) {
           a = set_csr(p->g->t, start, edges[0].to, a);
           b = set_csr(p->g->t, start, edges[1].to, b);
+          free(adv_neighbors);
+          free(adversary_shortestPath);
           return edges;
         }
         a = set_csr(p->g->t, start, edges[0].to, a);
         b = set_csr(p->g->t, start, edges[1].to, b);
-        j++;
       }
+      j++;
     }
+    free(adv_neighbors);
   }
+  free(adversary_shortestPath);
+  free(edges);
   return NULL;
 }
 /* Computes next move
@@ -116,9 +128,6 @@ struct move_t play(const struct move_t previous_move) {
     vertex_t op_vertex = optimalVertex(previous_move);
     next_move.t = MOVE;
     next_move.m = op_vertex;
-    p->position = op_vertex;
-    checkObjective(op_vertex, p->remaining_objectives,
-                   &(p->num_remaining_objectives));
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
     assert(e != NULL);
@@ -126,6 +135,10 @@ struct move_t play(const struct move_t previous_move) {
     next_move.e[0] = e[0];
     next_move.e[1] = e[1];
     p->remaining_walls--;
+    free(e);
+    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
+           COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
+           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
   } else {
     next_move.t = NO_TYPE;
   }
