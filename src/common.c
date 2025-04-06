@@ -68,11 +68,11 @@ void update(const struct move_t previous_move, struct player_t *p) {
   }
 }
 
-int checkObjective(vertex_t pos,vertex_t *remaining_objectives,size_t *n) {
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives, size_t *n) {
   // checking if we are on one of the remaining objectives
   for (size_t i = 0; i < *n; i++) {
     if (remaining_objectives[i] == pos) {
-      for (unsigned int j = i; j < *n-1; j++) {
+      for (unsigned int j = i; j < *n - 1; j++) {
         remaining_objectives[j] = remaining_objectives[j + 1];
       }
       (*n)--;
@@ -152,8 +152,9 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     vertex_t current = queue[front++];
 
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
-      if (t->data[i]==WALL_DIR) continue;
-      
+      if (t->data[i] == WALL_DIR)
+        continue;
+
       vertex_t neighbor = t->i[i];
 
       if (dist[neighbor] == SIZE_MAX) {

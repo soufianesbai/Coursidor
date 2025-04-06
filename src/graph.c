@@ -378,7 +378,7 @@ void free_graph(struct graph_t *graph) {
   }
 }
 
-void visualize_graph(struct graph_t **g,size_t obj[2],vertex_t *players) {
+void visualize_graph(struct graph_t **g, size_t obj[2], vertex_t *players) {
   int m;
   if (g[0]->type == TRIANGULAR)
     m = -1 * (g[0]->num_edges - 3 * g[0]->num_vertices - 3) / 6;

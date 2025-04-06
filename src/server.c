@@ -1,10 +1,10 @@
+#include "common.h"
 #include <dlfcn.h>
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "common.h"
 
 // Functions des deux joueurs
 void (*initialize1)(unsigned int player_id, struct graph_t *graph);
@@ -79,13 +79,12 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
   int current = rand() % 2;
   vertex_t players[NUM_PLAYERS] = {g[0]->start[0], g[0]->start[1]};
 
-  size_t num_obj[2] = {g[0]->num_objectives,g[1]->num_objectives};
+  size_t num_obj[2] = {g[0]->num_objectives, g[1]->num_objectives};
   vertex_t *objectives[2];
-  objectives[0]=(vertex_t *)malloc(num_obj[0]*sizeof(vertex_t));
-  objectives[1]=(vertex_t *)malloc(num_obj[1]*sizeof(vertex_t));
-  memcpy(objectives[0],g[0]->objectives,sizeof(vertex_t)*num_obj[0]);
-  memcpy(objectives[1],g[1]->objectives,sizeof(vertex_t)*num_obj[1]);
-
+  objectives[0] = (vertex_t *)malloc(num_obj[0] * sizeof(vertex_t));
+  objectives[1] = (vertex_t *)malloc(num_obj[1] * sizeof(vertex_t));
+  memcpy(objectives[0], g[0]->objectives, sizeof(vertex_t) * num_obj[0]);
+  memcpy(objectives[1], g[1]->objectives, sizeof(vertex_t) * num_obj[1]);
 
   printf("first player : %s%c%s\n", COLOR(current), LETTER(current),
          RESET_COLOR);
@@ -94,12 +93,12 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
 
   if (verbose) {
     printf("Initial state:\n");
-    visualize_graph(g,num_obj, players);
+    visualize_graph(g, num_obj, players);
     printf("\n------------------\n");
   }
 
   while (max && is_valid_move(move, g[current]->t) && !winner) {
-    
+
     switch (current) {
     case 0:
       move = play1(move);
@@ -110,18 +109,19 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
       break;
     }
 
-    if (move.t == MOVE){
+    if (move.t == MOVE) {
       players[current] = move.m;
-      if (checkObjective(players[current],objectives[current],&(num_obj[current]))){
-        printf("Player %s%c%s has reached objective : %u\n",COLOR(current),LETTER(current),RESET_COLOR,players[current]);
+      if (checkObjective(players[current], objectives[current],
+                         &(num_obj[current]))) {
+        printf("Player %s%c%s has reached objective : %u\n", COLOR(current),
+               LETTER(current), RESET_COLOR, players[current]);
       }
     }
 
     if (verbose)
-      visualize_graph(g,num_obj, players);
+      visualize_graph(g, num_obj, players);
 
-    if (num_obj[current] == 0 &&
-        players[current] == g[0]->start[current]) {
+    if (num_obj[current] == 0 && players[current] == g[0]->start[current]) {
       winner = 1;
       printf("Player %s%c%s have won!\n", COLOR(current), LETTER(current),
              RESET_COLOR);
@@ -141,7 +141,6 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
 
   free(objectives[0]);
   free(objectives[1]);
-
 }
 
 // Function to clean up the game

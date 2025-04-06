@@ -66,8 +66,9 @@ vertex_t optimalVertex(const struct move_t previous_move) {
         if (adversary_possibilities[i] != p->position) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(p->color), LETTER(p->color),
-                 RESET_COLOR,p->position,p->adversary,choice);
+          printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(p->color),
+                 LETTER(p->color), RESET_COLOR, p->position, p->adversary,
+                 choice);
         }
       }
     }
@@ -184,7 +185,8 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = MOVE;
     next_move.m = op_vertex;
     p->position = op_vertex;
-    checkObjective(op_vertex,p->remaining_objectives,&(p->num_remaining_objectives));
+    checkObjective(op_vertex, p->remaining_objectives,
+                   &(p->num_remaining_objectives));
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
     next_move.t = WALL;
