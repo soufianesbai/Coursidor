@@ -155,7 +155,7 @@ int main(int argc, char *argv[]) {
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
   int max = 100;
-  int verbose = 0;
+  int verbose = 1;
 
   while ((opt = getopt(argc, argv, "m:t:s:M:v")) != -1) {
     switch (opt) {

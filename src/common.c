@@ -233,7 +233,7 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 vertex_t player_closestObjective(struct player_t *p) {
   size_t min_distance =
       distance(p->position, p->remaining_objectives[0], p->g->t);
-  vertex_t closest_objective;
+  vertex_t closest_objective=p->remaining_objectives[0];
 
   for (size_t i = 1; i < p->num_remaining_objectives; i++) {
     size_t current_distance =
@@ -248,10 +248,10 @@ vertex_t player_closestObjective(struct player_t *p) {
 
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
-vertex_t adversary_ClosestObjective(struct player_t *p) {
+vertex_t adversary_closestObjective(struct player_t *p) {
   size_t min_distance = distance(p->adversary_position,
                                  p->adversary_remaining_objectives[0], p->g->t);
-  vertex_t closest_objective;
+  vertex_t closest_objective = p->adversary_remaining_objectives[0];
 
   for (size_t i = 1; i < p->adversary_num_remaining_objectives; i++) {
     size_t current_distance = distance(
