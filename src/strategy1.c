@@ -42,16 +42,14 @@ enum move_type_t optimalChoice() {
 
 vertex_t optimalVertex() {
   vertex_t obj = player_closestObjective(p);
-  vertex_t *player_shortestPath =
-      shortestPath(p->position, obj, p->g->t);
+  vertex_t *player_shortestPath = shortestPath(p->position, obj, p->g->t);
   vertex_t choice;
-  if(player_shortestPath[1]==p->adversary_position){
-    if(p->adversary_position == obj){
-      vertex_t* neighbor = neighbors(obj, p->g->t);
+  if (player_shortestPath[1] == p->adversary_position) {
+    if (p->adversary_position == obj) {
+      vertex_t *neighbor = neighbors(obj, p->g->t);
       choice = neighbor[0];
       free(neighbor);
-    }
-    else{
+    } else {
       choice = player_shortestPath[2];
     }
   }
@@ -61,23 +59,23 @@ vertex_t optimalVertex() {
 
 struct edge_t *optimalEdge() {
   vertex_t objective = adversary_closestObjective(p);
-  vertex_t *adversary_shortestPath = shortestPath(
-      p->adversary_position, objective, p->g->t);
+  vertex_t *adversary_shortestPath =
+      shortestPath(p->adversary_position, objective, p->g->t);
 
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
-  
+
   size_t i = 0;
-  while(adversary_shortestPath[i+1]!=objective){
-    
+  while (adversary_shortestPath[i + 1] != objective) {
+
     vertex_t start = adversary_shortestPath[i];
-    vertex_t chosen_edge = adversary_shortestPath[i+1];
+    vertex_t chosen_edge = adversary_shortestPath[i + 1];
     vertex_t *adv_neighbors = neighbors(start, p->g->t);
     enum dir_t a, b;
 
     edges[0].fr = start;
     edges[0].to = chosen_edge;
     edges[1].fr = start;
-    size_t j =0;
+    size_t j = 0;
     while (adv_neighbors[j] != p->g->t->size1) {
       if (areNeighbors(adv_neighbors[j], chosen_edge, p->g->t)) {
         edges[1].to = adv_neighbors[j];
