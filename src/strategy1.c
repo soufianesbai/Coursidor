@@ -101,6 +101,7 @@ struct edge_t *optimalEdge() {
       j++;
     }
     free(adv_neighbors);
+    i++;
   }
   free(adversary_shortestPath);
   free(edges);
