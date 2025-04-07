@@ -34,40 +34,42 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
 }
 
 void print_csr_arrays(const gsl_spmatrix_uint *t) {
-    if (!t) {
-        printf("Matrice invalide.\n");
-        return;
-    }
+  if (!t) {
+    printf("Matrice invalide.\n");
+    return;
+  }
 
-    printf("\nCSR representation:\n");
+  printf("\nCSR representation:\n");
 
-    // Tableau i : indices de colonnes des éléments non nuls
-    // printf("i (%zu éléments):\n [", t->nz);
-    printf("[");
-    for (size_t k = 0; k < t->nz; ++k) {
-        printf("%d", t->i[k]);
-        if (k < t->nz - 1) printf(", ");
-    }
-    printf("]\n");
+  // Tableau i : indices de colonnes des éléments non nuls
+  // printf("i (%zu éléments):\n [", t->nz);
+  printf("[");
+  for (size_t k = 0; k < t->nz; ++k) {
+    printf("%d", t->i[k]);
+    if (k < t->nz - 1)
+      printf(", ");
+  }
+  printf("]\n");
 
-    // Tableau data : les valeurs
-    // printf("data (%zu éléments):\n [", t->nz);
-    printf("[");
-    for (size_t k = 0; k < t->nz; ++k) {
-        printf("%u", t->data[k]);
-        if (k < t->nz - 1) printf(", ");
-    }
-    printf("]\n");
+  // Tableau data : les valeurs
+  // printf("data (%zu éléments):\n [", t->nz);
+  printf("[");
+  for (size_t k = 0; k < t->nz; ++k) {
+    printf("%u", t->data[k]);
+    if (k < t->nz - 1)
+      printf(", ");
+  }
+  printf("]\n");
 
-    // Tableau p : début de chaque ligne
-    // printf("p (%zu éléments):\n [", t->size1 + 1);
-    printf("[");
-    for (size_t k = 0; k < t->size1 + 1; ++k) {
-        printf("%d", t->p[k]);
-        if (k < t->size1) printf(", ");
-    }
-    printf("]\n\n");
-
+  // Tableau p : début de chaque ligne
+  // printf("p (%zu éléments):\n [", t->size1 + 1);
+  printf("[");
+  for (size_t k = 0; k < t->size1 + 1; ++k) {
+    printf("%d", t->p[k]);
+    if (k < t->size1)
+      printf(", ");
+  }
+  printf("]\n\n");
 }
 
 void initializeCommon(struct player_t *player, unsigned int player_id,
@@ -313,9 +315,11 @@ vertex_t adversary_closestObjective(struct player_t *p) {
 // fonction qui vérifie pour les deux players qu'il existe au moins un chemin
 // pour chacun de ses objectibes à partir de sa position actuel
 int hasValidPathToAllObjectives(struct player_t *p) {
-  if(distance(p->position,p->g->start[p->color],p->g->t) == SIZE_MAX || 
-  distance(p->adversary_position,p->g->start[!p->color],p->g->t) == SIZE_MAX) return 0;
-  
+  if (distance(p->position, p->g->start[p->color], p->g->t) == SIZE_MAX ||
+      distance(p->adversary_position, p->g->start[!p->color], p->g->t) ==
+          SIZE_MAX)
+    return 0;
+
   for (size_t i = 0; i < p->num_remaining_objectives; i++) {
     if (distance(p->position, p->remaining_objectives[i], p->g->t) ==
             SIZE_MAX ||
@@ -323,7 +327,7 @@ int hasValidPathToAllObjectives(struct player_t *p) {
                  p->g->t) == SIZE_MAX)
       return 0;
   }
-  
+
   return 1;
 }
 
@@ -343,8 +347,7 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   vertex_t from = p->position;
   vertex_t current = from;
 
-  vertex_t *accessible =
-      (vertex_t *)malloc(t->size1 * sizeof(vertex_t)); 
+  vertex_t *accessible = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
 
   // Tableau pour savoir quels voisins ont déjà été ajoutés
   vertex_t added[p->g->t->size1];

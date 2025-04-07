@@ -102,7 +102,6 @@ void test_next_pos4() {
   printf("OK\n");
 }
 
-
 // test de la fonction distance et shortestPath pour le graphe circulaire
 void test_distance_et_shortestPath_Circulaire() {
   printf("%s\t", __func__);
@@ -257,21 +256,20 @@ void test_distance_et_shortestPath_Tringulaire() {
   printf("OK\n");
 }
 
-void test_accessible_vertices(){
+void test_accessible_vertices() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 2);
   struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
   initializeCommon(p, 0, graph);
   print_csr_arrays(p->g->t);
-  p->position=6;
-  vertex_t * vertices = accessible_vertices(p, 3, p->g->t);
+  p->position = 6;
+  vertex_t *vertices = accessible_vertices(p, 3, p->g->t);
   size_t i = 0;
-  while(vertices[i] != p->g->t->size1){
+  while (vertices[i] != p->g->t->size1) {
     printf("%d ", vertices[i]);
     i++;
   }
 }
-
 
 int main() {
   test_initialize();

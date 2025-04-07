@@ -30,7 +30,9 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 enum move_type_t optimalChoice() {
-  if (! p->remaining_walls || p->adversary_num_remaining_objectives > p->num_remaining_objectives) return MOVE;
+  if (!p->remaining_walls ||
+      p->adversary_num_remaining_objectives > p->num_remaining_objectives)
+    return MOVE;
 
   size_t player_closestObjective_distance =
       distance(p->position, player_closestObjective(p), p->g->t);

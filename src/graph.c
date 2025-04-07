@@ -310,12 +310,12 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
       pos *n = sommetVoisins(current);
       int j = 0;
       // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
-      while (j<6) {
-        if (isValid(n[j],m)){
-        vertex_t neighbor = posToIndex(n[j], m);
-        // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
-        gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
-      }
+      while (j < 6) {
+        if (isValid(n[j], m)) {
+          vertex_t neighbor = posToIndex(n[j], m);
+          // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
+          gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
+        }
         j++;
       }
       // printf("\n");
