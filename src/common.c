@@ -33,6 +33,43 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
   return val;
 }
 
+void print_csr_arrays(const gsl_spmatrix_uint *t) {
+    if (!t) {
+        printf("Matrice invalide.\n");
+        return;
+    }
+
+    printf("\nCSR representation:\n");
+
+    // Tableau i : indices de colonnes des éléments non nuls
+    // printf("i (%zu éléments):\n [", t->nz);
+    printf("[");
+    for (size_t k = 0; k < t->nz; ++k) {
+        printf("%d", t->i[k]);
+        if (k < t->nz - 1) printf(", ");
+    }
+    printf("]\n");
+
+    // Tableau data : les valeurs
+    // printf("data (%zu éléments):\n [", t->nz);
+    printf("[");
+    for (size_t k = 0; k < t->nz; ++k) {
+        printf("%u", t->data[k]);
+        if (k < t->nz - 1) printf(", ");
+    }
+    printf("]\n");
+
+    // Tableau p : début de chaque ligne
+    // printf("p (%zu éléments):\n [", t->size1 + 1);
+    printf("[");
+    for (size_t k = 0; k < t->size1 + 1; ++k) {
+        printf("%d", t->p[k]);
+        if (k < t->size1) printf(", ");
+    }
+    printf("]\n\n");
+
+}
+
 void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
@@ -146,8 +183,8 @@ int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
 //  retourne le plus court chemin entre deux sommets u et v.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  assert(u < t->size1);
-  assert(v < t->size1);
+  // assert(u < t->size1);
+  // assert(v < t->size1);
 
   if (u >= t->size1 || v >= t->size1) {
     return NULL;
@@ -302,17 +339,20 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   vertex_t from = p->position;
   vertex_t current = from;
 
-  vertex_t *neighbors =
-      (vertex_t *)malloc(t->size1 * sizeof(vertex_t)); // à modifier
+  vertex_t *accessible =
+      (vertex_t *)malloc(t->size1 * sizeof(vertex_t)); 
 
   // Tableau pour savoir quels voisins ont déjà été ajoutés
-  vertex_t *added = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
+  vertex_t added[p->g->t->size1];
+  for (size_t i = 0; i < p->g->t->size1; i++) {
+    added[i] = 0;
+  }
 
   // 1. Recherche dans la même direction jusqu'à 3 sommets
   for (int depth = 0; depth < 3; depth++) {
     vertex_t next = p->g->t->size1;
 
-    for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+    for (int k = t->p[current]; k < t->p[current + 1]; k++) {
       if ((enum dir_t)t->data[k] == previous_dir) {
         next = t->i[k];
         break;
@@ -324,7 +364,7 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
     }
 
     if (!added[next]) {
-      neighbors[count++] = next;
+      accessible[count++] = next;
       added[next] = 1;
     }
 
@@ -340,7 +380,7 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
     for (int depth = 0; depth < 2; depth++) {
       vertex_t next = p->g->t->size1;
 
-      for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+      for (int k = t->p[current]; k < t->p[current + 1]; k++) {
         if ((enum dir_t)t->data[k] == direction) {
           next = t->i[k];
           break;
@@ -352,7 +392,7 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
       }
 
       if (!added[next]) {
-        neighbors[count++] = next;
+        accessible[count++] = next;
         added[next] = 1;
       }
 
@@ -362,10 +402,10 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
 
   // 3. Ajouter tous les voisins voisins restants non pris en compte
   current = from;
-  for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+  for (int k = t->p[current]; k < t->p[current + 1]; k++) {
     vertex_t neighbor = t->i[k];
     if (!added[neighbor] && (distance(from, neighbor, p->g->t) != SIZE_MAX)) {
-      neighbors[count++] = neighbor;
+      accessible[count++] = neighbor;
       added[neighbor] = 1;
     }
   }
@@ -375,18 +415,17 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   current = from;
   if (can_jump(current, opponent, t)) {
     // Trouver les cases adjacentes à l'adversaire
-    for (size_t k = t->p[opponent]; k < t->p[opponent + 1]; k++) {
+    for (int k = t->p[opponent]; k < t->p[opponent + 1]; k++) {
       vertex_t adjacent = t->i[k];
       if (adjacent != current && !added[adjacent] &&
           (distance(from, adjacent, p->g->t) != SIZE_MAX)) {
-        neighbors[count++] = adjacent;
+        accessible[count++] = adjacent;
         added[adjacent] = 1;
       }
     }
   }
-
-  free(added);
-  return neighbors;
+  accessible[count] = p->g->t->size1;
+  return accessible;
 }
 
 typedef struct {

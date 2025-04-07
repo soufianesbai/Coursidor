@@ -25,6 +25,7 @@ struct player_t {
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val);
+void print_csr_arrays(const gsl_spmatrix_uint *t);
 void initializeCommon(struct player_t *p, unsigned int player_id,
                       struct graph_t *graph);
 void update(const struct move_t previous_move, struct player_t *p);
@@ -38,6 +39,10 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t player_closestObjective(struct player_t *p);
 vertex_t adversary_closestObjective(struct player_t *p);
 int hasValidPathToAllObjectives(struct player_t *p);
+int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
+
+vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
+                              gsl_spmatrix_uint *t);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 void finalizeCommon(struct player_t *p);

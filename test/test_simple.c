@@ -5,7 +5,7 @@
 void test_initialize() {
   printf("%s\t", __func__);
   for (size_t i = 0; i < 2; i++) {
-    struct graph_t *graph = graph_create(3, 0);
+    struct graph_t *graph = graph_create(0, 3);
     struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
     initializeCommon(p, i, graph);
     assert(p->color == i);
@@ -14,6 +14,94 @@ void test_initialize() {
   }
   printf("OK\n");
 }
+
+void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
+  printf("[ ");
+  for (unsigned int k = 0; k < size; k++) {
+    if (gsl_spmatrix_uint_get(t, i, k) != 0) {
+      printf("%u ", k);
+    }
+  }
+  printf("]\n");
+  printf("OK\n");
+}
+
+void test_cyclic() {
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(1, 4);
+  gsl_spmatrix_uint *t = csrToNormal(graph->t);
+  dotfile_cyclic("graph.dot", graph->t);
+  gsl_spmatrix_uint_free(t);
+  free_graph(graph);
+  printf("OK\n");
+}
+
+void test_graph_triangulaire() {
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(0, 3);
+  assert(graph->num_vertices == 19);
+  assert(graph->num_objectives == 4);
+  assert(graph->objectives[0] == 4);
+  assert(graph->objectives[1] == 5);
+  assert(graph->objectives[2] == 13);
+  assert(graph->objectives[3] == 14);
+  dotfile("TRIANGULAIRE_M3.dot", graph->t);
+  free_graph(graph);
+
+  struct graph_t *graph1 = graph_create(0, 2);
+  assert(graph1->num_vertices == 7);
+  assert(graph1->num_edges == 12);
+  assert(graph1->num_objectives == 2);
+  assert(graph1->objectives[0] == 0);
+  assert(graph1->objectives[1] == 6);
+  dotfile("TRIANGULAIRE_M2.dot", graph1->t);
+  free_graph(graph1);
+
+  struct graph_t *graph2 = graph_create(0, 4);
+  assert(graph2->num_vertices == 37);
+  assert(graph2->num_objectives == 4);
+  assert(graph2->objectives[0] == 10);
+  assert(graph2->objectives[1] == 13);
+  assert(graph2->objectives[2] == 23);
+  assert(graph2->objectives[3] == 26);
+  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
+  free_graph(graph2);
+
+  struct graph_t *graph3 = graph_create(0, 5);
+  assert(graph3->num_objectives == 4);
+  assert(graph3->objectives[0] == 12);
+  assert(graph3->objectives[1] == 16);
+  assert(graph3->objectives[2] == 44);
+  assert(graph3->objectives[3] == 48);
+  assert(graph3->num_vertices == 61);
+  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
+  free_graph(graph3);
+
+  printf("OK\n");
+}
+
+// mafyash li idirhom f graph.h hhhh
+typedef struct {
+  int q, r;
+} pos;
+pos nextPos(pos p, int m);
+vertex_t posToIndex(pos p, int m);
+//----------------
+
+void test_next_pos4() {
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(0, 4);
+  pos p = {0, 0};
+  for (vertex_t i = 0; i < graph->num_vertices; i++) {
+    printf("\ni:%u pos: (%d , %d) posToIndex : %u", i, p.q, p.r,
+           posToIndex(p, 4));
+    p = nextPos(p, 4);
+  }
+  printf("\n");
+  free_graph(graph);
+  printf("OK\n");
+}
+
 
 // test de la fonction distance et shortestPath pour le graphe circulaire
 void test_distance_et_shortestPath_Circulaire() {
@@ -169,92 +257,21 @@ void test_distance_et_shortestPath_Tringulaire() {
   printf("OK\n");
 }
 
-void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
-  printf("[ ");
-  for (unsigned int k = 0; k < size; k++) {
-    if (gsl_spmatrix_uint_get(t, i, k) != 0) {
-      printf("%u ", k);
-    }
+void test_accessible_vertices(){
+  printf("%s\t", __func__);
+  struct graph_t *graph = graph_create(0, 2);
+  struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  initializeCommon(p, 0, graph);
+  print_csr_arrays(p->g->t);
+  p->position=6;
+  vertex_t * vertices = accessible_vertices(p, 3, p->g->t);
+  size_t i = 0;
+  while(vertices[i] != p->g->t->size1){
+    printf("%d ", vertices[i]);
+    i++;
   }
-  printf("]\n");
-  printf("OK\n");
 }
 
-void test_cyclic() {
-  printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 4);
-  gsl_spmatrix_uint *t = csrToNormal(graph->t);
-  dotfile_cyclic("graph.dot", graph->t);
-  gsl_spmatrix_uint_free(t);
-  free_graph(graph);
-  printf("OK\n");
-}
-
-void test_graph_triangulaire() {
-  printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(0, 3);
-  assert(graph->num_vertices == 19);
-  assert(graph->num_objectives == 4);
-  assert(graph->objectives[0] == 4);
-  assert(graph->objectives[1] == 5);
-  assert(graph->objectives[2] == 13);
-  assert(graph->objectives[3] == 14);
-  dotfile("TRIANGULAIRE_M3.dot", graph->t);
-  free_graph(graph);
-
-  struct graph_t *graph1 = graph_create(0, 2);
-  assert(graph1->num_vertices == 7);
-  assert(graph1->num_edges == 12);
-  assert(graph1->num_objectives == 2);
-  assert(graph1->objectives[0] == 0);
-  assert(graph1->objectives[1] == 6);
-  dotfile("TRIANGULAIRE_M2.dot", graph1->t);
-  free_graph(graph1);
-
-  struct graph_t *graph2 = graph_create(0, 4);
-  assert(graph2->num_vertices == 37);
-  assert(graph2->num_objectives == 4);
-  assert(graph2->objectives[0] == 10);
-  assert(graph2->objectives[1] == 13);
-  assert(graph2->objectives[2] == 23);
-  assert(graph2->objectives[3] == 26);
-  dotfile("TRIANGULAIRE_M4.dot", graph2->t);
-  free_graph(graph2);
-
-  struct graph_t *graph3 = graph_create(0, 5);
-  assert(graph3->num_objectives == 4);
-  assert(graph3->objectives[0] == 12);
-  assert(graph3->objectives[1] == 16);
-  assert(graph3->objectives[2] == 44);
-  assert(graph3->objectives[3] == 48);
-  assert(graph3->num_vertices == 61);
-  dotfile("TRIANGULAIRE_M5.dot", graph3->t);
-  free_graph(graph3);
-
-  printf("OK\n");
-}
-
-// mafyash li idirhom f graph.h hhhh
-typedef struct {
-  int q, r;
-} pos;
-pos nextPos(pos p, int m);
-vertex_t posToIndex(pos p, int m);
-//----------------
-
-void test_next_pos4() {
-  printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(0, 4);
-  pos p = {0, 0};
-  for (vertex_t i = 0; i < graph->num_vertices; i++) {
-    printf("\ni:%u pos: (%d , %d) posToIndex : %u", i, p.q, p.r,
-           posToIndex(p, 4));
-    p = nextPos(p, 4);
-  }
-  printf("\n");
-  free_graph(graph);
-  printf("OK\n");
-}
 
 int main() {
   test_initialize();
@@ -262,6 +279,6 @@ int main() {
   test_graph_triangulaire();
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
-
+  test_accessible_vertices();
   return 0;
 }
