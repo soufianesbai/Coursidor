@@ -64,7 +64,7 @@ pos nextPos(pos p, int m) {
   }
 }
 
-pos *sommetVoisins(pos p, int m) {
+pos *sommetVoisins(pos p) {
   pos *n = malloc(6 * sizeof(pos));
 
   n[0].r = p.r - 1; // NW
@@ -84,21 +84,8 @@ pos *sommetVoisins(pos p, int m) {
 
   n[5].r = p.r; // W
   n[5].q = p.q - 1;
-  int c = 0;
-  pos *valid = malloc(6 * sizeof(pos));
-  for (int i = 0; i < 6; i++) {
-    if (isValid(n[i], m)) {
-      valid[c].r = n[i].r;
-      valid[c].q = n[i].q;
-      c++;
-    }
-  }
-  free(n);
-  valid = realloc(valid, (c + 1) * sizeof(pos));
-  valid[c].r = -m;
-  valid[c].q = -m;
 
-  return valid;
+  return n;
 }
 
 //----------
@@ -320,13 +307,15 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     pos current = {0, 0};
     graph->objectives = objectivesT(m);
     for (vertex_t i = 0; i < graph->num_vertices; i++) {
-      pos *n = sommetVoisins(current, m);
+      pos *n = sommetVoisins(current);
       int j = 0;
       // printf("i:%u pos: (%d , %d) -------------\n", i,current.q, current.r);
-      while (isValid(n[j], m)) {
+      while (j<6) {
+        if (isValid(n[j],m)){
         vertex_t neighbor = posToIndex(n[j], m);
         // printf(" (%d , %d) ---> %u |", n[j].q, n[j].r, neighbor);
         gsl_spmatrix_uint_set(graph->t, i, neighbor, j + 1);
+      }
         j++;
       }
       // printf("\n");

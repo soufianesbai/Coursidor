@@ -152,7 +152,7 @@ void finalize_game() {
 
 int main(int argc, char *argv[]) {
   int seed = 0;
-  unsigned int m = 3;
+  unsigned int m = 5;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
   int max = 100;

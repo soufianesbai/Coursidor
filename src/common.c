@@ -313,6 +313,9 @@ vertex_t adversary_closestObjective(struct player_t *p) {
 // fonction qui vérifie pour les deux players qu'il existe au moins un chemin
 // pour chacun de ses objectibes à partir de sa position actuel
 int hasValidPathToAllObjectives(struct player_t *p) {
+  if(distance(p->position,p->g->start[p->color],p->g->t) == SIZE_MAX || 
+  distance(p->adversary_position,p->g->start[!p->color],p->g->t) == SIZE_MAX) return 0;
+  
   for (size_t i = 0; i < p->num_remaining_objectives; i++) {
     if (distance(p->position, p->remaining_objectives[i], p->g->t) ==
             SIZE_MAX ||
@@ -320,6 +323,7 @@ int hasValidPathToAllObjectives(struct player_t *p) {
                  p->g->t) == SIZE_MAX)
       return 0;
   }
+  
   return 1;
 }
 
