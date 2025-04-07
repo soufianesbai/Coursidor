@@ -151,8 +151,8 @@ void finalize_game() {
 }
 
 int main(int argc, char *argv[]) {
-  int seed = 0;
-  unsigned int m = 5;
+  int seed = 7;
+  unsigned int m = 6;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
   int max = 100;
@@ -184,7 +184,7 @@ int main(int argc, char *argv[]) {
   }
 
   char lib1[100] = "astrategy1.so";
-  char lib2[100] = "random_onlyMoves.so";
+  char lib2[100] = "random_MovesAndWalls.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
