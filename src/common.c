@@ -346,6 +346,7 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   int count = 0;
   vertex_t from = p->position;
   vertex_t current = from;
+  vertex_t opponent = p->adversary_position;
 
   vertex_t *accessible = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
 
@@ -360,7 +361,8 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
     vertex_t next = p->g->t->size1;
 
     for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-      if ((enum dir_t)t->data[k] == previous_dir) {
+      if ((enum dir_t)t->data[k] == previous_dir &&
+          (vertex_t)t->i[k] != opponent) {
         next = t->i[k];
         break;
       }
@@ -388,7 +390,8 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
       vertex_t next = p->g->t->size1;
 
       for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-        if ((enum dir_t)t->data[k] == direction) {
+        if ((enum dir_t)t->data[k] == direction &&
+            (vertex_t)t->i[k] != opponent) {
           next = t->i[k];
           break;
         }
@@ -408,23 +411,21 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   }
 
   // 3. Ajouter tous les voisins voisins restants non pris en compte
-  current = from;
-  for (int k = t->p[current]; k < t->p[current + 1]; k++) {
+  for (int k = t->p[from]; k < t->p[from + 1]; k++) {
     vertex_t neighbor = t->i[k];
-    if (!added[neighbor] && (distance(from, neighbor, p->g->t) != SIZE_MAX)) {
+    if (!added[neighbor] && (distance(from, neighbor, p->g->t) != SIZE_MAX) &&
+        neighbor != opponent) {
       accessible[count++] = neighbor;
       added[neighbor] = 1;
     }
   }
 
   // 4. Recherche des adversaires adjacents et possibilité de saut
-  vertex_t opponent = p->adversary_position; // À définir selon ton jeu
-  current = from;
-  if (can_jump(current, opponent, t)) {
+  if (can_jump(from, opponent, t)) {
     // Trouver les cases adjacentes à l'adversaire
     for (int k = t->p[opponent]; k < t->p[opponent + 1]; k++) {
       vertex_t adjacent = t->i[k];
-      if (adjacent != current && !added[adjacent] &&
+      if (adjacent != from && !added[adjacent] &&
           (distance(from, adjacent, p->g->t) != SIZE_MAX)) {
         accessible[count++] = adjacent;
         added[adjacent] = 1;
@@ -434,6 +435,22 @@ vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
   accessible[count] = p->g->t->size1;
   return accessible;
 }
+
+//fonction pour vérifier si le sommets est accessible ou pas
+int is_accessible(vertex_t u, struct player_t *p, enum dir_t previous_dir, gsl_spmatrix_uint *t){
+  vertex_t * acc_vertices= accessible_vertices(p, previous_dir, t);
+  int i =0;
+  while (acc_vertices[i]!=p->g->t->size1){
+    if(acc_vertices[i]==u){
+      free(acc_vertices);
+      return 1;
+    }
+    i++;
+  }
+  free(acc_vertices);
+  return 0;
+}
+
 
 typedef struct {
   int q, r;

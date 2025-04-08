@@ -43,6 +43,7 @@ int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
 
 vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
                               gsl_spmatrix_uint *t);
+int is_accessible(vertex_t u, struct player_t *p, enum dir_t previous_dir, gsl_spmatrix_uint *t);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 void finalizeCommon(struct player_t *p);

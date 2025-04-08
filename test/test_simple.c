@@ -262,13 +262,24 @@ void test_accessible_vertices() {
   struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
   initializeCommon(p, 0, graph);
   print_csr_arrays(p->g->t);
-  p->position = 6;
-  vertex_t *vertices = accessible_vertices(p, 3, p->g->t);
-  size_t i = 0;
-  while (vertices[i] != p->g->t->size1) {
-    printf("%d ", vertices[i]);
-    i++;
+  printf("adversary position: %d", p->adversary_position);
+  printf("\n(player_pos, previous_dir): accessible_vertices\n");
+  for (unsigned int i = 0; i < 7; i++) {
+    if (i == p->adversary_position)
+      continue;
+    for (int j = 1; j < 7; j++) {
+      p->position = i;
+      printf("\n(%d, %d): ", i, j);
+      vertex_t *vertices = accessible_vertices(p, j, p->g->t);
+      size_t k = 0;
+      while (vertices[k] != p->g->t->size1) {
+        printf("%d ", vertices[k]);
+        k++;
+      }
+      free(vertices);
+    }
   }
+  finalizeCommon(p);
 }
 
 int main() {
