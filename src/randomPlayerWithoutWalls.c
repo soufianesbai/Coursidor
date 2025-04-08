@@ -11,7 +11,7 @@ struct player_t *p;
  * RETURNS:
  * - the player name as an [a-zA-Z0-9 -_]* string
  */
-char const *get_player_name() { return "Random (only moving)"; }
+char const *get_player_name() { return "justWalls"; }
 
 /* Player initialization. Is called once before the start of the game.
  * PARAM:

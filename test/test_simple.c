@@ -76,7 +76,6 @@ void test_graph_triangulaire() {
   assert(graph3->num_vertices == 61);
   dotfile("TRIANGULAIRE_M5.dot", graph3->t);
   free_graph(graph3);
-
   printf("OK\n");
 }
 
@@ -289,5 +288,8 @@ int main() {
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
   test_accessible_vertices();
+  struct graph_t *graph = graph_create(0, 6);
+  dotfile("TRIANGULAIRE_M6.dot", graph->t);
+  free_graph(graph);
   return 0;
 }

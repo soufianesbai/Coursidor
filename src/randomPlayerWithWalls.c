@@ -11,7 +11,7 @@ struct player_t *p;
  * RETURNS:
  * - the player name as an [a-zA-Z0-9 -_]* string
  */
-char const *get_player_name() { return "Random (moving & placing walls)"; }
+char const *get_player_name() { return "MovesNWalls"; }
 
 /* Player initialization. Is called once before the start of the game.
  * PARAM:
@@ -23,14 +23,8 @@ char const *get_player_name() { return "Random (moving & placing walls)"; }
  *   and this matrix is the responsibility of the player, and in
  *   particular must be freed in `finalize`
  */
-vertex_t *allobjectives;
 void initialize(unsigned int player_id, struct graph_t *graph) {
   p = (struct player_t *)malloc(sizeof(struct player_t));
-  allobjectives = (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
-  for (unsigned int i = 0; i < graph->num_objectives; i++) {
-    allobjectives[i] = graph->objectives[i];
-  }
-
   initializeCommon(p, player_id, graph);
 }
 
@@ -81,41 +75,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   printf("\nno new position was found !\n");
   return p->position;
 }
-// function that checks if the player and his adversary can reach all objectives
-// and their starts
-int existpaths() {
-  int result = 1;
-  vertex_t *path3 =
-      shortestPath(p->adversary_position, p->g->start[!p->color], p->g->t);
-  vertex_t *path4 = shortestPath(p->position, p->g->start[p->color], p->g->t);
-  if (!(path3 && path4)) {
-    result = 0;
-    free(path3);
-    free(path4);
-  } else {
-    free(path3);
-    free(path4);
-    for (unsigned int k = 0; k < p->g->num_objectives; k++) {
-      vertex_t *path1 = shortestPath(p->position, allobjectives[k], p->g->t);
-      if (path1 == NULL) {
-        result = 0;
-        free(path1);
-        break;
-      }
-      free(path1);
-      vertex_t *path2 =
-          shortestPath(p->adversary_position, allobjectives[k], p->g->t);
-      if (path2 == NULL) {
-        result = 0;
-        free(path2);
-        break;
-      }
-      free(path2);
-    }
-  }
-  return result;
-}
-// fonction non utilisée dans la version simple
+
 struct edge_t *optimalEdge(const struct move_t previous_move) {
   (void)previous_move;
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
@@ -136,7 +96,7 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
         if (areNeighbors(neighbor[i], neighbor[j], p->g->t)) {
           a = set_csr(p->g->t, start, neighbor[j], WALL_DIR);
           b = set_csr(p->g->t, start, neighbor[i], WALL_DIR);
-          if (existpaths()) {
+          if (hasValidPathToAllObjectives(p)) {
             edges[0].fr = start;
             edges[0].to = neighbor[i];
             edges[1].fr = start;
@@ -212,5 +172,4 @@ struct move_t play(const struct move_t previous_move) {
 */
 void finalize() {
   finalizeCommon(p);
-  free(allobjectives);
 }

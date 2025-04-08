@@ -321,10 +321,11 @@ int hasValidPathToAllObjectives(struct player_t *p) {
     return 0;
 
   for (size_t i = 0; i < p->num_remaining_objectives; i++) {
-    if (distance(p->position, p->remaining_objectives[i], p->g->t) ==
-            SIZE_MAX ||
-        distance(p->adversary_position, p->adversary_remaining_objectives[i],
-                 p->g->t) == SIZE_MAX)
+    if (distance(p->position, p->remaining_objectives[i], p->g->t) == SIZE_MAX)
+      return 0;
+  }
+  for (size_t i = 0; i < p->adversary_num_remaining_objectives; i++) {
+    if (distance(p->adversary_position, p->adversary_remaining_objectives[i], p->g->t) == SIZE_MAX)
       return 0;
   }
 
