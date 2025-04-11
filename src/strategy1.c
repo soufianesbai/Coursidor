@@ -85,17 +85,17 @@ struct edge_t *optimalEdge() {
     while (adv_neighbors[j] != p->g->t->size1) {
       if (areNeighbors(adv_neighbors[j], chosen_edge, p->g->t)) {
         edges[1].to = adv_neighbors[j];
-        a = gsl_spmatrix_uint_set(p->g->t, start, edges[0].to, WALL_DIR);
-        b = gsl_spmatrix_uint_set(p->g->t, start, edges[1].to, WALL_DIR);
+        a = set_csr(p->g->t, start, edges[0].to, WALL_DIR);
+        b = set_csr(p->g->t, start, edges[1].to, WALL_DIR);
         if (hasValidPathToAllObjectives(p)) {
-          a = gsl_spmatrix_uint_set(p->g->t, start, edges[0].to, a);
-          b = gsl_spmatrix_uint_set(p->g->t, start, edges[1].to, b);
+          a = set_csr(p->g->t, start, edges[0].to, a);
+          b = set_csr(p->g->t, start, edges[1].to, b);
           free(adv_neighbors);
           free(adversary_shortestPath);
           return edges;
         }
-        a = gsl_spmatrix_uint_set(p->g->t, start, edges[0].to, a);
-        b = gsl_spmatrix_uint_set(p->g->t, start, edges[1].to, b);
+        a = set_csr(p->g->t, start, edges[0].to, a);
+        b = set_csr(p->g->t, start, edges[1].to, b);
       }
       j++;
     }
