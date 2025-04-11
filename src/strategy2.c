@@ -43,64 +43,84 @@ enum move_type_t optimalChoice() {
 }
 
 // vertex_t optimalVertex(const struct move_t previous_move) {
-  // version simple : renvoie un sommet accessible & vide
-  // (void)previous_move;
-  // vertex_t *possibilities = neighbors(p->position, p->g->t);
-  // vertex_t *adversary_possibilities = neighbors(p->adversary_position, p->g->t);
-  // vertex_t choice;
-  // size_t count = 0;
-  // size_t count2 = 0;
-  // while (possibilities[count] != p->g->t->size1) {
-  //   count++;
-  // }
-  // while (adversary_possibilities[count2] != p->g->t->size1) {
-  //   count2++;
-  // }
-  // if (count) {
-  //   int chosen = 0;
-  //   while (!chosen) {
-  //     int i = rand() % count;
-  //     if (possibilities[i] != p->adversary_position) {
-  //       choice = possibilities[i];
-  //       chosen = 1;
-  //     } else {
-  //       i = rand() % count2;
-  //       if (adversary_possibilities[i] != p->position) {
-  //         choice = adversary_possibilities[i];
-  //         chosen = 1;
-  //         printf("player %s%c%s jumped\n", COLOR(p->color), LETTER(p->color),
-  //                RESET_COLOR);
-  //       }
-  //     }
-  //   }
-  //   free(adversary_possibilities);
-  //   free(possibilities);
-  //   return choice;
-  // }
-  // free(possibilities);
-  // free(adversary_possibilities);
-  // printf("\nno new position was found !\n");
-  // return p->position;
+// version simple : renvoie un sommet accessible & vide
+// (void)previous_move;
+// vertex_t *possibilities = neighbors(p->position, p->g->t);
+// vertex_t *adversary_possibilities = neighbors(p->adversary_position,
+// p->g->t); vertex_t choice; size_t count = 0; size_t count2 = 0; while
+// (possibilities[count] != p->g->t->size1) {
+//   count++;
+// }
+// while (adversary_possibilities[count2] != p->g->t->size1) {
+//   count2++;
+// }
+// if (count) {
+//   int chosen = 0;
+//   while (!chosen) {
+//     int i = rand() % count;
+//     if (possibilities[i] != p->adversary_position) {
+//       choice = possibilities[i];
+//       chosen = 1;
+//     } else {
+//       i = rand() % count2;
+//       if (adversary_possibilities[i] != p->position) {
+//         choice = adversary_possibilities[i];
+//         chosen = 1;
+//         printf("player %s%c%s jumped\n", COLOR(p->color), LETTER(p->color),
+//                RESET_COLOR);
+//       }
+//     }
+//   }
+//   free(adversary_possibilities);
+//   free(possibilities);
+//   return choice;
+// }
+// free(possibilities);
+// free(adversary_possibilities);
+// printf("\nno new position was found !\n");
+// return p->position;
 // }
 
-struct edge_t *optimalWall(){
-  /* J'ai besoin de savoir la position de l'adversaire par rapport a l'objectif, 
+struct edge_t *optimalWall() {
+  /* J'ai besoin de savoir la position de l'adversaire par rapport a l'objectif,
   et est ce que l'objective se trouve aux extrimités du graphe ou pas.*/
-  vertex_t ACO = adversary_closestObjective(p); // ACO: adversary closest objective
-  if (distance(p->adversary_position , ACO , p->g->t) == 1){
-    struct edge_t* wall = (edge_t)malloc(sizeof((*wall)*2));
-    if (p->g->type == TRIANGULAR){
-    if (gsl_matrix_get(p->g->t , p->adversary_position , ACO) == E){
+  vertex_t ACO =
+      adversary_closestObjective(p); // ACO: adversary closest objective
+  if (distance(p->adversary_position, ACO, p->g->t) == 1 && p->remaining_walls != 0) {
+    struct edge_t *wall = (edge_t)malloc(sizeof((*wall) * 2));
+    if (p->g->type == TRIANGULAR) {
       wall[0].fr = ACO;
       wall[0].to = p->adversary_position;
-      if (has_neighbor(ACO , p->g->t , NE)){ // means ACO is not at the right middle or high corner
-        wall[1].fr = ACO;
-        wall[1].fr = get_neighbor(ACO , p->g->t , NE);
-        return wall;
+      wall[1].fr = ACO;
+      if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == E) {
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the right low or high corner
+          if (has_neighbor(ACO, p->g->t, NW)) { // ACO is at the lowest corner
+            wall[1].to = get_neighbor(ACO, p->g->t, NW);
+            return wall;
+          } else { // ACO at the highest corner
+            wall[1].to = get_neighbor(ACO, p->g->t, SW);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, NW);
+          return wall;
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == W) {
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the left low or high corner
+          if (has_neighbor(ACO, p->g->t, NW)) { // ACO is at the lowest corner
+            wall[1].to = get_neighbor(ACO, p->g->t, NE);
+            return wall;
+          } else { // ACO at the highest corner
+            wall[1].to = get_neighbor(ACO, p->g->t, SE);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, NE);
+          return wall;
+        }
       }
     }
   }
-}
 }
 
 // fonction non utilisée dans la version simple
