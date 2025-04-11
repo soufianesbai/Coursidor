@@ -7,7 +7,7 @@ gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
     for (int j = t->p[i]; j < t->p[i + 1]; j++) {
       unsigned int col = t->i[j];
       unsigned int val = t->data[j];
-      set_csr(normal, i, col, val);
+      gsl_spmatrix_uint_set(normal, i, col, val);
     }
   }
   return normal;
