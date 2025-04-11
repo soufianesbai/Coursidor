@@ -40,7 +40,6 @@ vertex_t player_closestObjective(struct player_t *p);
 vertex_t adversary_closestObjective(struct player_t *p);
 int hasValidPathToAllObjectives(struct player_t *p);
 int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
-
 vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
                               gsl_spmatrix_uint *t);
 void dotfile(char *name, gsl_spmatrix_uint *t);

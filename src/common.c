@@ -26,7 +26,7 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
         mat->data[k] != val) { // Found the edge (i, j)
       unsigned int old_val = mat->data[k];
       mat->data[k] = val;
-      set_csr(mat, j, i, val);
+      gsl_spmatrix_uint_set(mat, j, i, val);
       return old_val;
     }
   }
@@ -106,8 +106,8 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
-    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
+  gsl_spmatrix_uint_set(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
+  gsl_spmatrix_uint_set(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
     break;
   case MOVE:
     if (previous_move.c != p->color) {

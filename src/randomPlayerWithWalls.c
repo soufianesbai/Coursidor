@@ -94,21 +94,21 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
           break;
         }
         if (areNeighbors(neighbor[i], neighbor[j], p->g->t)) {
-          a = set_csr(p->g->t, start, neighbor[j], WALL_DIR);
-          b = set_csr(p->g->t, start, neighbor[i], WALL_DIR);
+          a = gsl_spmatrix_uint_set(p->g->t, start, neighbor[j], WALL_DIR);
+          b = gsl_spmatrix_uint_set(p->g->t, start, neighbor[i], WALL_DIR);
           if (hasValidPathToAllObjectives(p)) {
             edges[0].fr = start;
             edges[0].to = neighbor[i];
             edges[1].fr = start;
             edges[1].to = neighbor[j];
-            set_csr(p->g->t, start, neighbor[j], a);
-            set_csr(p->g->t, start, neighbor[i], b);
+            gsl_spmatrix_uint_set(p->g->t, start, neighbor[j], a);
+            gsl_spmatrix_uint_set(p->g->t, start, neighbor[i], b);
             free(neighbor);
             free(neighbor_adv);
             return edges;
           }
-          set_csr(p->g->t, start, neighbor[j], a);
-          set_csr(p->g->t, start, neighbor[i], b);
+          gsl_spmatrix_uint_set(p->g->t, start, neighbor[j], a);
+          gsl_spmatrix_uint_set(p->g->t, start, neighbor[i], b);
         }
       }
     }
