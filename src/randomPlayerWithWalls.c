@@ -170,6 +170,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() {
-  finalizeCommon(p);
-}
+void finalize() { finalizeCommon(p); }

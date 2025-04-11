@@ -1,17 +1,17 @@
 #include "common.h"
 
-// gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
-//   unsigned int n = t->size1;
-//   gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
-//   for (unsigned int i = 0; i < n; i++) {
-//     for (int j = t->p[i]; j < t->p[i + 1]; j++) {
-//       unsigned int col = t->i[j];
-//       unsigned int val = t->data[j];
-//       gsl_spmatrix_uint_set(normal, i, col, val);
-//     }
-//   }
-//   return normal;
-// }
+gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
+  unsigned int n = t->size1;
+  gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
+  for (unsigned int i = 0; i < n; i++) {
+    for (int j = t->p[i]; j < t->p[i + 1]; j++) {
+      unsigned int col = t->i[j];
+      unsigned int val = t->data[j];
+      set_csr(normal, i, col, val);
+    }
+  }
+  return normal;
+}
 
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val) {
@@ -106,8 +106,8 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
-  set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
-  set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
+    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
+    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
     break;
   case MOVE:
     if (previous_move.c != p->color) {
@@ -325,7 +325,8 @@ int hasValidPathToAllObjectives(struct player_t *p) {
       return 0;
   }
   for (size_t i = 0; i < p->adversary_num_remaining_objectives; i++) {
-    if (distance(p->adversary_position, p->adversary_remaining_objectives[i], p->g->t) == SIZE_MAX)
+    if (distance(p->adversary_position, p->adversary_remaining_objectives[i],
+                 p->g->t) == SIZE_MAX)
       return 0;
   }
 
