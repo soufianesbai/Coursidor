@@ -33,6 +33,8 @@ int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 int num_neighbors(vertex_t u, gsl_spmatrix_uint *t);
+int has_neighbor(vertex_t u, gsl_spmatrix_uint *t , enum move_type_t type);
+vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type);
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);

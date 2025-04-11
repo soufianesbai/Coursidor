@@ -1,7 +1,5 @@
 #include "common.h"
 
-
-
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   unsigned int n = t->size1;
   gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
@@ -176,13 +174,31 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   return neighbors;
 }
 
-int num_neighbors(vertex_t u, gsl_spmatrix_uint *t){
-  vertex_t* neighbs = neighbors(u , t);
-  int i=0;
-  while (neighbs[i] != t->size1){
+int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
+  vertex_t *neighbs = neighbors(u, t);
+  int i = 0;
+  while (neighbs[i] != t->size1) {
     i++;
   }
   return i;
+}
+
+int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+  for (size_t i = 0; i < t->size2; i++) {
+    if (gsl_matrix_get(u, i, t) == type) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+  for (size_t i = 0; i < t->size2; i++) {
+    if (gsl_matrix_get(u, i, t) == type) {
+      return i;
+    }
+  }
+  return t->size2;
 }
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
@@ -336,7 +352,8 @@ int hasValidPathToAllObjectives(struct player_t *p) {
       return 0;
   }
   for (size_t i = 0; i < p->adversary_num_remaining_objectives; i++) {
-    if (distance(p->adversary_position, p->adversary_remaining_objectives[i], p->g->t) == SIZE_MAX)
+    if (distance(p->adversary_position, p->adversary_remaining_objectives[i],
+                 p->g->t) == SIZE_MAX)
       return 0;
   }
 
