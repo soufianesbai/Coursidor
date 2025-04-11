@@ -1,5 +1,7 @@
 #include "common.h"
 
+
+
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   unsigned int n = t->size1;
   gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
@@ -172,6 +174,15 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
+}
+
+int num_neighbors(vertex_t u, gsl_spmatrix_uint *t){
+  vertex_t* neighbs = neighbors(u , t);
+  int i=0;
+  while (neighbs[i] != t->size1){
+    i++;
+  }
+  return i;
 }
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
