@@ -86,7 +86,7 @@ struct edge_t *optimalWall() {
   et est ce que l'objective se trouve aux extrimités du graphe ou pas.*/
   vertex_t ACO =
       adversary_closestObjective(p); // ACO: adversary closest objective
-  if (distance(p->adversary_position, ACO, p->g->t) == 1 && p->remaining_walls != 0) {
+  if (p->remaining_walls != 0) {
     struct edge_t *wall = (edge_t)malloc(sizeof((*wall) * 2));
     if (p->g->type == TRIANGULAR) {
       wall[0].fr = ACO;
@@ -119,8 +119,67 @@ struct edge_t *optimalWall() {
           return wall;
         }
       }
+      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SE){
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the low left or right corner
+          if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
+            wall[1].to = get_neighbor(ACO, p->g->t, W);
+            return wall;
+          } else { // ACO at the left corner
+            wall[1].to = get_neighbor(p->adversary_position , p->g->t , E);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, W);
+          return wall;
+        }
+      }
+
+      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SW){
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the low left or right corner
+          if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
+            wall[1].to = get_neighbor(p->adversary_position , p->g->t, W);
+            return wall;
+          } else { // ACO at the left corner
+            wall[1].to = get_neighbor(ACO, p->g->t, E);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, W);
+          return wall;
+        }
+      }
+      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NE){
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the high left or right corner
+          if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
+            wall[1].to = get_neighbor(ACO , p->g->t, W);
+            return wall;
+          } else { // ACO at the left corner
+            wall[1].to = get_neighbor(p->adversary_position , p->g->t, E);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, W);
+          return wall;
+        }
+      }
+      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NW){
+        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the high left or right corner
+          if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
+            wall[1].to = get_neighbor(p->adversary_position , p->g->t, W);
+            return wall;
+          } else { // ACO at the left corner
+            wall[1].to = get_neighbor(ACO , p->g->t, E);
+            return wall;
+          }
+        } else {
+          wall[1].to = get_neighbor(ACO, p->g->t, E);
+          return wall;
+        }
+      }
     }
   }
+  else
+    return;
 }
 
 // fonction non utilisée dans la version simple
