@@ -48,22 +48,42 @@ enum move_type_t optimalChoice() {
 vertex_t optimalVertex() {
 
   vertex_t obj = player_closestObjective(p);
-  vertex_t * shortest_path = shortestPath(p->position, obj, p->g->t);
+  vertex_t *shortest_path = shortestPath(
+      p->position, obj,
+      p->g->t); // les sommets sont deja verifie "accessible" (pas de wall) mais
+                // il reste à verifier que le mouvement vers le sommet choisi
+                // est "valide" (selon les regles du jeu)
 
-  if(is_accessible(obj, p, p->previous_dir, p->g->t)){ //is_accessible(obj,p) apres ajout de p->previous_dir
+  if (is_valid_move(obj, p->position, p->adversary_position, p->previous_dir,
+                    p->g->t)) {
+    free(shortest_path);
     return obj;
   }
-  
-  vertex_t choice = player_shortestPath[1];
 
-  unsigned int i =0;
-  while(shortest_path[i]!=obj){
-    if(is_accessible(shortest_path[i], p, p->previous_dir, p->g->t)){
-        choice = shortest_path[i];
+  vertex_t choice = p->g->t->size1;
+
+  unsigned int i = 1;
+  while (shortest_path[i] != obj) {
+    if (is_valid_move(shortest_path[i], p->position, p->adversary_position,
+                      p->previous_dir, p->g->t)) {
+      choice = shortest_path[i];
     }
+    i++;
   }
-  
-  free(player_shortestPath);
+
+  if (choice == p->g->t->size1) {
+    vertex_t *valid = valid_moves(p->position, p->adversary_position,
+                                  p->previous_dir, p->g->t);
+    while (valid[i] != p->g->t->size1) {
+      if (is_accessible(valid[i], p->position, p->g->t)) {
+        choice = valid[i];
+      }
+      i++;
+    }
+    free(valid);
+  }
+
+  free(shortest_path);
   return choice;
 };
 
@@ -91,7 +111,11 @@ struct edge_t *optimalEdge() {
         edges[1].to = adv_neighbors[j];
         a = set_csr(p->g->t, start, edges[0].to, WALL_DIR);
         b = set_csr(p->g->t, start, edges[1].to, WALL_DIR);
-        if (hasValidPathToAllObjectives(p)) {
+        if (hasValidPathToAllObjectives(
+                p->color, p->position, p->remaining_objectives,
+                p->num_remaining_objectives, p->adversary_position,
+                p->adversary_remaining_objectives,
+                p->adversary_num_remaining_objectives, p->g)) {
           a = set_csr(p->g->t, start, edges[0].to, a);
           b = set_csr(p->g->t, start, edges[1].to, b);
           free(adv_neighbors);
@@ -134,15 +158,21 @@ struct move_t play(const struct move_t previous_move) {
     next_move.m = op_vertex;
   } else if (op_choice == WALL) {
     struct edge_t *e = optimalEdge(previous_move);
-    assert(e != NULL);
-    next_move.t = WALL;
-    next_move.e[0] = e[0];
-    next_move.e[1] = e[1];
-    p->remaining_walls--;
-    free(e);
-    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-           COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
-           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
+    if (e == NULL) {
+      vertex_t op_vertex = optimalVertex(previous_move);
+      next_move.t = MOVE;
+      next_move.m = op_vertex;
+    } else {
+      next_move.t = WALL;
+      next_move.e[0] = e[0];
+      next_move.e[1] = e[1];
+      p->remaining_walls--;
+      free(e);
+      printf(
+          "\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
+          COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
+          next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
+    }
   } else {
     next_move.t = NO_TYPE;
   }

@@ -255,7 +255,7 @@ void test_distance_et_shortestPath_Tringulaire() {
   printf("OK\n");
 }
 
-void test_accessible_vertices() {
+void test_valid_moves() {
   printf("%s\t", __func__);
   struct graph_t *graph = graph_create(0, 2);
   struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
@@ -268,8 +268,8 @@ void test_accessible_vertices() {
       continue;
     for (int j = 1; j < 7; j++) {
       p->position = i;
-      printf("\n(%d, %d): ", i, j);
-      vertex_t *vertices = accessible_vertices(p, j, p->g->t);
+      printf("\n(%d, %s): ", i, direction_to_string(j));
+      vertex_t *vertices = valid_moves(i, p->adversary_position, j, p->g->t);
       size_t k = 0;
       while (vertices[k] != p->g->t->size1) {
         printf("%d ", vertices[k]);
@@ -287,9 +287,6 @@ int main() {
   test_graph_triangulaire();
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
-  test_accessible_vertices();
-  struct graph_t *graph = graph_create(0, 6);
-  dotfile("TRIANGULAIRE_M6.dot", graph->t);
-  free_graph(graph);
+  test_valid_moves();
   return 0;
 }

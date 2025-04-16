@@ -39,7 +39,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
   (void)previous_move;
   vertex_t *possibilities = neighbors(p->position, p->g->t);
-  vertex_t *adversary_possibilities = neighbors(p->adversary, p->g->t);
+  vertex_t *adversary_possibilities = neighbors(p->adversary_position, p->g->t);
   vertex_t choice;
   size_t count = 0;
   size_t count2 = 0;
@@ -53,7 +53,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != p->adversary) {
+      if (possibilities[i] != p->adversary_position) {
         choice = possibilities[i];
         chosen = 1;
       } else {

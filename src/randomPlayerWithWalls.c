@@ -96,7 +96,11 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
         if (areNeighbors(neighbor[i], neighbor[j], p->g->t)) {
           a = set_csr(p->g->t, start, neighbor[j], WALL_DIR);
           b = set_csr(p->g->t, start, neighbor[i], WALL_DIR);
-          if (hasValidPathToAllObjectives(p)) {
+          if (hasValidPathToAllObjectives(
+                  p->color, p->position, p->remaining_objectives,
+                  p->num_remaining_objectives, p->adversary_position,
+                  p->adversary_remaining_objectives,
+                  p->adversary_num_remaining_objectives, p->g)) {
             edges[0].fr = start;
             edges[0].to = neighbor[i];
             edges[1].fr = start;
@@ -170,6 +174,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() {
-  finalizeCommon(p);
-}
+void finalize() { finalizeCommon(p); }
