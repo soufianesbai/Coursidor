@@ -1,4 +1,4 @@
-CC?=gcc
+CC ?= gcc
 GSL_PATH ?= /lib/x86_64-linux-gnu
 CFLAGS = -std=c99 -Wall -Wextra -fPIC -g3 -I$(GSL_PATH)/include
 LDFLAGS = -lm -lgsl -lgslcblas -ldl \

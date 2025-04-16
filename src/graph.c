@@ -29,7 +29,6 @@ vertex_t posToIndex(pos p, int m) {
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
 
-// TODO : Verify last element result and make sure the result is valid
 pos nextPos(pos p, int m) {
   pos next;
   int limit_q;
