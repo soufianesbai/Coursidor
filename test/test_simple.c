@@ -31,6 +31,7 @@ void test_cyclic() {
   struct graph_t *graph = graph_create(1, 4);
   gsl_spmatrix_uint *t = csrToNormal(graph->t);
   dotfile_cyclic("graph.dot", graph->t);
+  //print_cyclic_graph(t);
   gsl_spmatrix_uint_free(t);
   free_graph(graph);
   printf("OK\n");

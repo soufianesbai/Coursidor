@@ -26,6 +26,7 @@ gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val);
 void print_csr_arrays(const gsl_spmatrix_uint *t);
+//void print_cyclic_graph(const gsl_spmatrix_uint *t);
 void initializeCommon(struct player_t *p, unsigned int player_id,
                       struct graph_t *graph);
 const char *direction_to_string(enum dir_t dir);

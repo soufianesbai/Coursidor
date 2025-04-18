@@ -81,6 +81,40 @@ void print_csr_arrays(const gsl_spmatrix_uint *t) {
   printf("]\n\n");
 }
 
+void print_cyclic_graph(const gsl_spmatrix_uint *t) {
+  if (!t) {
+      printf("Matrice invalide.\n");
+      return;
+  }
+
+  printf("\nGraphe cyclique :\n");
+
+  // Parcours de chaque sommet
+  for (size_t row = 0; row < t->size1; ++row) {
+      printf("Sommet %zu -> [", row);
+
+      // Récupération des indices de début et fin pour la ligne courante
+      size_t start = t->p[row];
+      size_t end = t->p[row + 1];
+
+      // Affichage des voisins
+      for (size_t k = start; k < end; ++k) {
+          printf("%d", t->i[k]);
+          if (k < end - 1)
+              printf(", ");
+      }
+
+      printf("]\n");
+  }
+
+  // Affichage du cycle complet (optionnel)
+  printf("\nCycle complet : 0");
+  for (size_t k = 1; k < t->size1; ++k) {
+      printf(" -> %zu", k);
+  }
+  printf(" -> 0\n\n");
+}
+
 void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;

@@ -122,10 +122,129 @@ struct edge_t *optimalWall() {
           return wall;
         }
       }
+    } else { // Cyclic
+      if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == E) {
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the right low, medium or high corner
+          if (has_neighbor(ACO, p->g->t,
+                           NE)) { // ACO is at the lowest or medium corner
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+            return wall;
+          } else { // ACO at the highest corner
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+            return wall;
+          }
+        } else { // ACO is not at the top
+          if (has_neighbor(ACO, p->g->t, NW)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+            return wall;
+          }
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == W) {
+        if (num_neighbors((ACO, p->g->t) == 3)) {
+          if (has_neighbor(ACO, p->g->t, NE)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+            return wall;
+          }
+        } else {
+          if (has_neighbor(ACO, p->g->t, NE)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+            return wall;
+          }
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NW) {
+        if (num_neighbors((ACO, p->g->t) == 3)) {
+          if (has_neighbor(ACO, p->g->t, E)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
+            return wall;
+          }
+        } else {
+          wall[1].fr = p->adversary_position;
+          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+          return wall;
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NE) {
+        if (num_neighbors((ACO, p->g->t) == 3)) {
+          if (has_neighbor(ACO, p->g->t, W)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+            return wall;
+          }
+        } else {
+          wall[1].fr = p->adversary_position;
+          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+          return wall;
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SE) {
+        if (num_neighbors((ACO, p->g->t) == 3)) {
+          if (has_neighbor(ACO, p->g->t, E)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+            return wall;
+          }
+        } else {
+          if (has_neighbor(p->adversary_position, p->g->t, E)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+            return wall;
+          }
+          wall[1].fr = p->adversary_position;
+          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+          return wall;
+        }
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SW) {
+        if (num_neighbors((ACO, p->g->t) == 3)) {
+          if (has_neighbor(ACO, p->g->t, W)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+            return wall;
+          } else {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+            return wall;
+          }
+        } else {
+          if (has_neighbor(p->adversary_position, p->g->t, W)) {
+            wall[1].fr = p->adversary_position;
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
+            return wall;
+          }
+          wall[1].fr = p->adversary_position;
+          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+          return wall;
+        }
+      }
     }
-    // else{ // Cyclic
-
-    // }
   } else
     return;
 }
@@ -163,14 +282,14 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = NO_TYPE;
   }
 
-   update(next_move, p);
-   return next_move;
+  update(next_move, p);
+  return next_move;
 }
 
-  /* Clean up the resources the player has been using. Is called once at
-    the end of the game.
-  * POSTCOND:
-  * - every allocation done during the calls to `initialize` and `play`
-  *   functions must have been freed
-  */
-  void finalize() { finalizeCommon(p); }
+/* Clean up the resources the player has been using. Is called once at
+  the end of the game.
+* POSTCOND:
+* - every allocation done during the calls to `initialize` and `play`
+*   functions must have been freed
+*/
+void finalize() { finalizeCommon(p); }
