@@ -565,8 +565,7 @@ int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
   if (move.t == MOVE) {
     // cas ou previopus_move = 0 au début !!!!!
     return move.m <= g->t->size1 &&
-           is_valid_move(move.m, p, a, previous_dir, g->t) &&
-           is_accessible(move.m, p, g->t);
+           is_valid_move(move.m, p, a, previous_dir, g->t);
   }
   if (move.t == WALL) {
     return move.e[0].fr <= g->t->size1 && move.e[0].to <= g->t->size1 &&
