@@ -1,11 +1,16 @@
 #include <assert.h>
 #include <dlfcn.h>
+#include <gsl/gsl_spblas.h>
+#include <gsl/gsl_spmatrix.h>
+#include <gsl/gsl_spmatrix_uint.h>
 #include <limits.h>
+#include <stddef.h> // Necessary for gsl
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "common.h"
+#include "graph.h"
 #include "player.h"
 
 // Define MAX (player) and MIN (opponent)
@@ -52,6 +57,11 @@ struct journey_t {
 // ======================================================================
 
 struct player_t *p;
+struct state_t sentinel = {.max = UINT_MAX};
+
+int is_sentinel(struct state_t state) {
+  return (state.max == sentinel.max);
+}
 
 // ======================================================================
 // Journey Management
@@ -81,6 +91,14 @@ struct journey_t *makeJourney(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   }
   journey->distance = path_len;
   return journey;
+}
+
+// Memory cleanup for journey structures
+void freeJourney(struct journey_t *j) {
+  if (j) {
+    free(j->path);
+    free(j);
+  }
 }
 
 // Finds the closest objective for a player in the given state
@@ -116,14 +134,6 @@ struct journey_t *closestJourney(int id, struct state_t *s) {
     }
   }
   return closest;
-}
-
-// Memory cleanup for journey structures
-void freeJourney(struct journey_t *j) {
-  if (j) {
-    free(j->path);
-    free(j);
-  }
 }
 
 // ======================================================================
@@ -202,13 +212,25 @@ int evaluate_state(struct state_t *s) {
 // Cloning and Simulation of a Move on a Game State
 // ======================================================================
 
-// Creates a new state by applying a move to an existing state
-struct state_t *newState(struct move_t move, const struct state_t *old) {
-  // Allocate and initialize new state
-  struct state_t *new = malloc(sizeof(struct state_t));
-  if (!new)
+gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
+  if (A == NULL)
     return NULL;
 
+  gsl_spmatrix_uint *B =
+      gsl_spmatrix_uint_alloc_nzmax(A->size1, A->size2, A->nzmax, A->sptype);
+  if (B == NULL)
+    return NULL;
+
+  B->nz = A->nz;
+  memcpy(B->p, A->p, (A->size2 + 1) * sizeof(size_t));
+  memcpy(B->i, A->i, A->nz * sizeof(size_t));
+  memcpy(B->data, A->data, A->nz * sizeof(unsigned int));
+
+  return B;
+}
+
+// Creates a new state by applying a move to an existing state
+void newState(struct state_t *new, struct move_t move, const struct state_t *old) {
   // Copy origins from old state
   new->p_origin = old->p_origin;
   new->a_origin = old->a_origin;
@@ -221,10 +243,17 @@ struct state_t *newState(struct move_t move, const struct state_t *old) {
   new->p_objectives = malloc(sizeof(vertex_t) * old->p_numObjectives);
   memcpy(new->p_objectives, old->p_objectives,
          sizeof(vertex_t) * old->p_numObjectives);
+  if (!new->p_objectives) {
+    free(new);
+    return;
+  }
   new->a_objectives = malloc(sizeof(vertex_t) * old->a_numObjectives);
   memcpy(new->a_objectives, old->a_objectives,
          sizeof(vertex_t) * old->a_numObjectives);
-
+  if (!new->a_objectives) {
+    free(new);
+    return;
+  }
   // Copy counters
   new->p_numObjectives = old->p_numObjectives;
   new->a_numObjectives = old->a_numObjectives;
@@ -260,7 +289,6 @@ struct state_t *newState(struct move_t move, const struct state_t *old) {
 
   // Record the move that led to this state
   new->move = move;
-  return new;
 }
 
 // Free memory allocated for a state
@@ -368,7 +396,7 @@ struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
 
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
-struct state_t **Move_ChildrenStates(int id, struct state_t *s) {
+struct state_t *Move_ChildrenStates(int id, struct state_t *s) {
   // Find shortest path to nearest objective
   struct journey_t *j = closestJourney(id, s);
   if (!j || j->distance < 1) {
@@ -379,11 +407,14 @@ struct state_t **Move_ChildrenStates(int id, struct state_t *s) {
 
   // Get optimal direction toward the next node in shortest path
   enum dir_t direction = gsl_spmatrix_uint_get(s->t, j->s, j->path[1]);
-  vertex_t *neighbors_arr = valid_moves(s->max, s->min, p->previous_dir, s->t);
+  // vertex_t *neighbors_arr = valid_moves(s->max, s->min, p->previous_dir,
+  // s->t);
+
+  vertex_t *neighbors_arr = neighbors(id ? s->max : s->min, s->t);
 
   // Allocate array for child states
-  size_t allocSize = 4;
-  struct state_t **result = malloc(sizeof(struct state_t *) * allocSize);
+  size_t allocSize = 5;
+  struct state_t *result = malloc(sizeof(struct state_t) * allocSize);
   size_t index = 0;
   size_t i = 0;
 
@@ -391,11 +422,11 @@ struct state_t **Move_ChildrenStates(int id, struct state_t *s) {
   while (neighbors_arr[i] != s->t->size1) {
     enum dir_t d = gsl_spmatrix_uint_get(s->t, j->s, neighbors_arr[i]);
 
-    // Accept optimal direction and adjacent directions (more flexible)
+    // Accept optimal direction and adjacent directions
     if (d == direction || d == prev_dir(direction) ||
         d == next_dir(direction)) {
       struct move_t move = {.t = MOVE, .c = id, .m = neighbors_arr[i]};
-      result[index++] = newState(move, s);
+      newState(&result[index++], move, s);
 
       // Expand array if needed
       if (index == allocSize) {
@@ -410,17 +441,15 @@ struct state_t **Move_ChildrenStates(int id, struct state_t *s) {
   free(neighbors_arr);
   freeJourney(j);
 
-  // Terminate array with NULL and return
-  result = realloc(result, sizeof(struct state_t *) * (index + 1));
-  result[index] = NULL;
+  result[index] = sentinel;
   return result;
 }
 
 // Generate both wall and move actions
-struct state_t **all_ChildrenStates(int id, struct state_t *s) {
+struct state_t *all_ChildrenStates(int id, struct state_t *s) {
   // Allocate array for child states
   size_t allocSize = 6;
-  struct state_t **result = malloc(sizeof(struct state_t *) * allocSize);
+  struct state_t *result = malloc(sizeof(struct state_t) * allocSize);
   size_t index = 0;
 
   // Generate wall moves if player has walls remaining
@@ -444,7 +473,7 @@ struct state_t **all_ChildrenStates(int id, struct state_t *s) {
 
           // Add wall move if valid
           if (validWall(s, m.e)) {
-            result[index++] = newState(m, s);
+            newState(&result[index++], m, s);
 
             // Expand array if needed
             if (index == allocSize - 1) {
@@ -462,24 +491,22 @@ struct state_t **all_ChildrenStates(int id, struct state_t *s) {
   }
 
   // Add move actions to the result
-  struct state_t **moveChildren = Move_ChildrenStates(id, s);
+  struct state_t *moveChildren = Move_ChildrenStates(id, s);
   if (moveChildren) {
     size_t j = 0;
-    while (moveChildren[j] != NULL) {
+    while (!is_sentinel(moveChildren[j])) {
       result[index++] = moveChildren[j];
       j++;
     }
     free(moveChildren);
   }
 
-  // Resize array and NULL-terminate
-  result = realloc(result, sizeof(struct state_t *) * (index + 1));
-  result[index] = NULL;
+  result[index] = sentinel;
   return result;
 }
 
 // Strategic child state generation based on game situation
-struct state_t **childrenStates(int id, struct state_t *s) {
+struct state_t *childrenStates(int id, struct state_t *s) {
   // Choose strategy based on objective counts:
   // - If ahead, focus on movement to complete objectives quickly
   // - If behind, consider all moves including walls to slow opponent
@@ -505,7 +532,7 @@ int MinMax(struct state_t *s, int depth, int id, int alpha, int beta) {
   }
 
   // Generate possible moves from current state
-  struct state_t **children = childrenStates(id, s);
+  struct state_t *children = childrenStates(id, s);
   if (!children) {
     return evaluate_state(s); // No moves available
   }
@@ -513,13 +540,10 @@ int MinMax(struct state_t *s, int depth, int id, int alpha, int beta) {
   if (id == MAX) {
     // MAX player tries to maximize score
     int best_val = INT_MIN;
-    for (int i = 0; children[i] != NULL; i++) {
-      int val = MinMax(children[i], depth - 1, MIN, alpha, beta);
+    for (int i = 0; !is_sentinel(children[i]); i++) {
+      int val = MinMax(&children[i], depth - 1, MIN, alpha, beta);
       best_val = (val > best_val) ? val : best_val;
       alpha = (best_val > alpha) ? best_val : alpha;
-
-      // Free child state memory
-      freeState(children[i]);
 
       // Alpha-beta pruning
       if (beta <= alpha)
@@ -530,12 +554,10 @@ int MinMax(struct state_t *s, int depth, int id, int alpha, int beta) {
   } else { // id == MIN
     // MIN player tries to minimize score
     int best_val = INT_MAX;
-    for (int i = 0; children[i] != NULL; i++) {
-      int val = MinMax(children[i], depth - 1, MAX, alpha, beta);
+    for (int i = 0; !is_sentinel(children[i]); i++) {
+      int val = MinMax(&children[i], depth - 1, MAX, alpha, beta);
       best_val = (val < best_val) ? val : best_val;
       beta = (best_val < beta) ? best_val : beta;
-
-      freeState(children[i]);
 
       // Alpha-beta pruning
       if (beta <= alpha)
@@ -573,28 +595,27 @@ struct move_t find_best_move(struct player_t *player, int depth) {
          sizeof(vertex_t) * player->adversary_num_remaining_objectives);
   current_state.a_origin = player->g->start[!player->color];
   current_state.a_numObjectives = player->adversary_num_remaining_objectives;
-  current_state.a_numWalls =
 
-      // Copy board state
-      current_state.t = gsl_spmatrix_uint_clone(player->g->t);
+  // Copy board state
+  current_state.t = gsl_spmatrix_uint_clone(player->g->t);
 
   // Generate possible moves
-  struct state_t **children = childrenStates(MAX, &current_state);
+  struct state_t *children = childrenStates(MAX, &current_state);
   struct move_t best_move = {.t = NO_TYPE};
   int best_val = INT_MIN;
 
   // Evaluate each potential move
-  for (int i = 0; children[i] != NULL; i++) {
-    int val = MinMax(children[i], depth, MIN, INT_MIN, INT_MAX);
+  for (int i = 0; !is_sentinel(children[i]); i++) {
+    int val = MinMax(&children[i], depth, MIN, INT_MIN, INT_MAX);
     if (val > best_val) {
       best_val = val;
 
       // Determine which type of move led to this state
-      if (children[i]->max != current_state.max) {
+      if (children[i].max != current_state.max) {
         // It's a movement
         best_move.t = MOVE;
         best_move.c = player->color;
-        best_move.m = children[i]->max;
+        best_move.m = children[i].max;
       } else {
         // It's a wall placement - identify wall location
         best_move.t = WALL;
@@ -604,15 +625,15 @@ struct move_t find_best_move(struct player_t *player, int depth) {
         for (unsigned int row = 0; row < current_state.t->size1; row++) {
           for (int idx = current_state.t->p[row];
                idx < current_state.t->p[row + 1]; idx++) {
-            unsigned int col = current_state.t->i[idx];
-            unsigned int current_val = current_state.t->data[idx];
+            int col = current_state.t->i[idx];
+            int current_val = current_state.t->data[idx];
 
             // Check corresponding element in child state
-            for (int cidx = children[i]->t->p[row];
-                 cidx < children[i]->t->p[row + 1]; cidx++) {
-              if (children[i]->t->i[cidx] == col) {
+            for (int cidx = children[i].t->p[row];
+                 cidx < children[i].t->p[row + 1]; cidx++) {
+              if (children[i].t->i[cidx] == col) {
                 // Found wall edge if value changed to WALL_DIR
-                if (children[i]->t->data[cidx] == WALL_DIR &&
+                if (children[i].t->data[cidx] == WALL_DIR &&
                     current_val != WALL_DIR) {
                   if (best_move.e[0].fr == 0 && best_move.e[0].to == 0) {
                     best_move.e[0].fr = row;
@@ -629,7 +650,6 @@ struct move_t find_best_move(struct player_t *player, int depth) {
         }
       }
     }
-    freeState(children[i]);
   }
   free(children);
 
@@ -664,7 +684,7 @@ struct move_t play(const struct move_t previous_move) {
   update(previous_move, p);
 
   // Use Minimax with a fixed search depth of 5
-  struct move_t next_move = find_best_move(p, 10);
+  struct move_t next_move = find_best_move(p, 3);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
