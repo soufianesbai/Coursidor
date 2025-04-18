@@ -87,7 +87,7 @@ struct edge_t *optimalWall() {
   vertex_t ACO =
       adversary_closestObjective(p); // ACO: adversary closest objective
   if (p->remaining_walls != 0) {
-    struct edge_t *wall = (edge_t)malloc(sizeof((*wall) * 2));
+    struct edge_t *wall = malloc(sizeof((struct edge_t) * 2));
     if (p->g->type == TRIANGULAR) {
       wall[0].fr = ACO;
       wall[0].to = p->adversary_position;
@@ -196,36 +196,38 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  * - the next move for the player.
  */
 
-struct move_t play(const struct move_t previous_move) {
-  assert(p != NULL);
-  assert(p->g->t != NULL);
-  assert(p->position < p->g->t->size1);
 
-  update(previous_move, p);
-  struct move_t next_move;
-  next_move.c = p->color;
-  enum move_type_t op_choice = optimalChoice(previous_move);
+ 
+// struct move_t play(const struct move_t previous_move) {
+//   assert(p != NULL);
+//   assert(p->g->t != NULL);
+//   assert(p->position < p->g->t->size1);
 
-  if (op_choice == MOVE) {
-    vertex_t op_vertex = optimalVertex(previous_move);
-    next_move.t = MOVE;
-    next_move.m = op_vertex;
-    p->position = op_vertex;
-    checkObjective(op_vertex, p->remaining_objectives,
-                   &(p->num_remaining_objectives));
-  } else if (op_choice == WALL) {
-    struct edge_t *e = optimalEdge(previous_move);
-    next_move.t = WALL;
-    next_move.e[0] = e[0];
-    next_move.e[1] = e[1];
-    p->remaining_walls--;
-  } else {
-    next_move.t = NO_TYPE;
-  }
+//   update(previous_move, p);
+//   struct move_t next_move;
+//   next_move.c = p->color;
+//   enum move_type_t op_choice = optimalChoice(previous_move);
 
-  update(next_move, p);
-  return next_move;
-}
+//   if (op_choice == MOVE) {
+//     vertex_t op_vertex = optimalVertex(previous_move);
+//     next_move.t = MOVE;
+//     next_move.m = op_vertex;
+//     p->position = op_vertex;
+//     checkObjective(op_vertex, p->remaining_objectives,
+//                    &(p->num_remaining_objectives));
+//   } else if (op_choice == WALL) {
+//     struct edge_t *e = optimalEdge(previous_move);
+//     next_move.t = WALL;
+//     next_move.e[0] = e[0];
+//     next_move.e[1] = e[1];
+//     p->remaining_walls--;
+//   } else {
+//     next_move.t = NO_TYPE;
+//   }
+
+//   update(next_move, p);
+//   return next_move;
+// }
 
 /* Clean up the resources the player has been using. Is called once at
   the end of the game.

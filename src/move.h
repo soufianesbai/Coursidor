@@ -30,6 +30,5 @@ struct move_t {
   vertex_t m;            // The id of a vertex
   struct edge_t e[2];    // The two edges for the wall
 };
-int is_valid_move(struct move_t move, gsl_spmatrix_uint *t);
 
 #endif // _CORS_MOVE_H_

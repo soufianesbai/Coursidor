@@ -11,6 +11,7 @@
 struct player_t {
   enum player_color_t color;
   vertex_t position;
+  enum dir_t previous_dir;
   unsigned int remaining_walls;
   unsigned int num_remaining_objectives;
   vertex_t *remaining_objectives;
@@ -27,6 +28,8 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
 void print_csr_arrays(const gsl_spmatrix_uint *t);
 void initializeCommon(struct player_t *p, unsigned int player_id,
                       struct graph_t *graph);
+const char *direction_to_string(enum dir_t dir);
+enum dir_t get_direction(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 void update(const struct move_t previous_move, struct player_t *p);
 int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
                    unsigned int *n);
@@ -40,11 +43,18 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t player_closestObjective(struct player_t *p);
 vertex_t adversary_closestObjective(struct player_t *p);
-int hasValidPathToAllObjectives(struct player_t *p);
+int hasValidPathToAllObjectives(enum player_color_t c, vertex_t p, vertex_t *o,
+                                unsigned int n_o, vertex_t a, vertex_t *a_o,
+                                unsigned int n_a_o, struct graph_t *g);
 int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
-
-vertex_t *accessible_vertices(struct player_t *p, enum dir_t previous_dir,
-                              gsl_spmatrix_uint *t);
+vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
+                      enum dir_t previous_dir, gsl_spmatrix_uint *t);
+int is_valid_move(vertex_t u, vertex_t player_pos, vertex_t adver_pos,
+                  enum dir_t previous_dir, gsl_spmatrix_uint *t);
+int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
+                    vertex_t *o, unsigned int n_o, vertex_t a, vertex_t *a_o,
+                    unsigned int n_a_o, struct graph_t *g);
+int is_accessible(vertex_t u, vertex_t player_pos, gsl_spmatrix_uint *t);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 void finalizeCommon(struct player_t *p);

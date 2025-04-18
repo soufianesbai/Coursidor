@@ -98,8 +98,10 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
     printf("\n------------------\n");
   }
 
-  while (max && is_valid_move(move, g[current]->t) && !winner) {
-
+  // while (max && is_valid_action(move,,players[current],
+  // objectives[current],num_obj[current],players[current==0?1:0],objectives[current==0?1:0],num_obj[current==0?1:0],g[current])
+  // && !winner) {
+  while (max) {
     switch (current) {
     case 0:
       move = play1(move);
@@ -183,8 +185,8 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "astrategy1.so";
-  char lib2[100] = "random_MovesAndWalls.so";
+  char lib1[100] = "strategy1_2.so";
+  char lib2[100] = "strategy1.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
