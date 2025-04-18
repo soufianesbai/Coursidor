@@ -93,7 +93,8 @@ struct edge_t *optimalWall() {
       wall[0].to = p->adversary_position;
       wall[1].fr = ACO;
       if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == E) {
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the right low or high corner
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the right low or high corner
           if (has_neighbor(ACO, p->g->t, NW)) { // ACO is at the lowest corner
             wall[1].to = get_neighbor(ACO, p->g->t, NW);
             return wall;
@@ -106,7 +107,8 @@ struct edge_t *optimalWall() {
           return wall;
         }
       } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == W) {
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the left low or high corner
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the left low or high corner
           if (has_neighbor(ACO, p->g->t, NW)) { // ACO is at the lowest corner
             wall[1].to = get_neighbor(ACO, p->g->t, NE);
             return wall;
@@ -118,14 +120,14 @@ struct edge_t *optimalWall() {
           wall[1].to = get_neighbor(ACO, p->g->t, NE);
           return wall;
         }
-      }
-      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SE){
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the low left or right corner
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SE) {
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the low left or right corner
           if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
             wall[1].to = get_neighbor(ACO, p->g->t, W);
             return wall;
           } else { // ACO at the left corner
-            wall[1].to = get_neighbor(p->adversary_position , p->g->t , E);
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
             return wall;
           }
         } else {
@@ -134,10 +136,11 @@ struct edge_t *optimalWall() {
         }
       }
 
-      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SW){
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the low left or right corner
+      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == SW) {
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the low left or right corner
           if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
-            wall[1].to = get_neighbor(p->adversary_position , p->g->t, W);
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
             return wall;
           } else { // ACO at the left corner
             wall[1].to = get_neighbor(ACO, p->g->t, E);
@@ -147,28 +150,28 @@ struct edge_t *optimalWall() {
           wall[1].to = get_neighbor(ACO, p->g->t, W);
           return wall;
         }
-      }
-      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NE){
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the high left or right corner
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NE) {
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the high left or right corner
           if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
-            wall[1].to = get_neighbor(ACO , p->g->t, W);
+            wall[1].to = get_neighbor(ACO, p->g->t, W);
             return wall;
           } else { // ACO at the left corner
-            wall[1].to = get_neighbor(p->adversary_position , p->g->t, E);
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
             return wall;
           }
         } else {
           wall[1].to = get_neighbor(ACO, p->g->t, W);
           return wall;
         }
-      }
-      else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NW){
-        if (num_neighbors(ACO, p->g->t) == 3) { // means that ACO is at the high left or right corner
+      } else if (gsl_matrix_get(p->g->t, p->adversary_position, ACO) == NW) {
+        if (num_neighbors(ACO, p->g->t) ==
+            3) { // means that ACO is at the high left or right corner
           if (has_neighbor(ACO, p->g->t, W)) { // ACO is at the right corner
-            wall[1].to = get_neighbor(p->adversary_position , p->g->t, W);
+            wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
             return wall;
           } else { // ACO at the left corner
-            wall[1].to = get_neighbor(ACO , p->g->t, E);
+            wall[1].to = get_neighbor(ACO, p->g->t, E);
             return wall;
           }
         } else {
@@ -177,8 +180,7 @@ struct edge_t *optimalWall() {
         }
       }
     }
-  }
-  else
+  } else
     return;
 }
 
@@ -196,43 +198,41 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  * - the next move for the player.
  */
 
+struct move_t play(const struct move_t previous_move) {
+  assert(p != NULL);
+  assert(p->g->t != NULL);
+  assert(p->position < p->g->t->size1);
 
- 
-// struct move_t play(const struct move_t previous_move) {
-//   assert(p != NULL);
-//   assert(p->g->t != NULL);
-//   assert(p->position < p->g->t->size1);
+  update(previous_move, p);
+  struct move_t next_move;
+  next_move.c = p->color;
+  enum move_type_t op_choice = optimalChoice(previous_move);
 
-//   update(previous_move, p);
-//   struct move_t next_move;
-//   next_move.c = p->color;
-//   enum move_type_t op_choice = optimalChoice(previous_move);
+  if (op_choice == MOVE) {
+    vertex_t op_vertex = optimalVertex(previous_move);
+    next_move.t = MOVE;
+    next_move.m = op_vertex;
+    p->position = op_vertex;
+    checkObjective(op_vertex, p->remaining_objectives,
+                   &(p->num_remaining_objectives));
+  } else if (op_choice == WALL) {
+    struct edge_t *e = optimalEdge(previous_move);
+    next_move.t = WALL;
+    next_move.e[0] = e[0];
+    next_move.e[1] = e[1];
+    p->remaining_walls--;
+  } else {
+    next_move.t = NO_TYPE;
+  }
 
-//   if (op_choice == MOVE) {
-//     vertex_t op_vertex = optimalVertex(previous_move);
-//     next_move.t = MOVE;
-//     next_move.m = op_vertex;
-//     p->position = op_vertex;
-//     checkObjective(op_vertex, p->remaining_objectives,
-//                    &(p->num_remaining_objectives));
-//   } else if (op_choice == WALL) {
-//     struct edge_t *e = optimalEdge(previous_move);
-//     next_move.t = WALL;
-//     next_move.e[0] = e[0];
-//     next_move.e[1] = e[1];
-//     p->remaining_walls--;
-//   } else {
-//     next_move.t = NO_TYPE;
-//   }
+   update(next_move, p);
+   return next_move;
+}
 
-//   update(next_move, p);
-//   return next_move;
-// }
-
-/* Clean up the resources the player has been using. Is called once at
-  the end of the game.
-* POSTCOND:
-* - every allocation done during the calls to `initialize` and `play`
-*   functions must have been freed
-*/
-void finalize() { finalizeCommon(p); }
+  /* Clean up the resources the player has been using. Is called once at
+    the end of the game.
+  * POSTCOND:
+  * - every allocation done during the calls to `initialize` and `play`
+  *   functions must have been freed
+  */
+  void finalize() { finalizeCommon(p); }
