@@ -452,6 +452,7 @@ vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
 
   // 3. Ajouter tous les voisins voisins restants non pris en compte
   for (int k = t->p[from]; k < t->p[from + 1]; k++) {
+    if (t->data[k]==WALL_DIR) continue;
     vertex_t neighbor = t->i[k];
     if (!added[neighbor] && (distance(from, neighbor, t) != SIZE_MAX) &&
         neighbor != opponent) {
