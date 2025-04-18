@@ -33,7 +33,7 @@ struct state_t {
   unsigned int a_numObjectives; // Number of remaining objectives for MIN
   unsigned int a_numWalls;      // Number of walls available for MIN player
 
-  // Current board 
+  // Current board
   gsl_spmatrix_uint *t;
 
   // The move that led to this state
@@ -142,7 +142,7 @@ int count_neighbors(const gsl_spmatrix_uint *t, vertex_t v) {
   return count;
 }
 
-// Evaluates a game state 
+// Evaluates a game state
 int evaluate_state(struct state_t *s) {
   // Calculate shortest paths for both players
   struct journey_t *pj = closestJourney(MAX, s);
@@ -159,7 +159,8 @@ int evaluate_state(struct state_t *s) {
 
   int max_distance = (int)pj->distance;
   int min_distance = (int)aj->distance;
-  int distance_diff = min_distance - max_distance; // Positive means we are ahead
+  int distance_diff =
+      min_distance - max_distance; // Positive means we are ahead
 
   // Objective difference: fewer remaining objectives is better
   int objective_diff = (int)s->a_numObjectives - (int)s->p_numObjectives;
@@ -183,7 +184,7 @@ int evaluate_state(struct state_t *s) {
   const int WEIGHT_DISTANCE = 50;    // Path length to next objective
   const int WEIGHT_MOBILITY = 30;    // Freedom of movement
   const int WEIGHT_WALLS = 60;       // Available walls for tactical blocking
-  const int WEIGHT_ADVANCEMENT = 20;  // Bonus for being close to objectives
+  const int WEIGHT_ADVANCEMENT = 20; // Bonus for being close to objectives
 
   // Calculate weighted score
   int score = WEIGHT_OBJECTIVES * objective_diff +
@@ -574,8 +575,8 @@ struct move_t find_best_move(struct player_t *player, int depth) {
   current_state.a_numObjectives = player->adversary_num_remaining_objectives;
   current_state.a_numWalls =
 
-  // Copy board state
-  current_state.t = gsl_spmatrix_uint_clone(player->g->t);
+      // Copy board state
+      current_state.t = gsl_spmatrix_uint_clone(player->g->t);
 
   // Generate possible moves
   struct state_t **children = childrenStates(MAX, &current_state);
