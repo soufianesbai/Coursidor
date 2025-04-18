@@ -5,6 +5,7 @@
 #include <gsl/gsl_spmatrix_uint.h>
 #include <stddef.h>
 #include <stdint.h>
+
 /* The number of players in the game */
 #define NUM_PLAYERS 2
 
