@@ -214,7 +214,7 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if ((vertex_t)(t->i[i]) == v) {
+    if ((vertex_t)(t->i[i]) == v && (enum dir_t)(t->data[i]!=WALL_DIR)) {
       return 1;
     }
   }

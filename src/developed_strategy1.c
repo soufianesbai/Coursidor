@@ -31,7 +31,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 
 enum move_type_t optimalChoice() {
   if (!p->remaining_walls ||
-      p->adversary_num_remaining_objectives > p->num_remaining_objectives)
+      p->adversary_num_remaining_objectives >= p->num_remaining_objectives)
     return MOVE;
 
   size_t player_closestObjective_distance =
@@ -54,35 +54,17 @@ vertex_t optimalVertex() {
                 // il reste à verifier que le mouvement vers le sommet choisi
                 // est "valide" (selon les regles du jeu)
 
-  if (is_valid_move(obj, p->position, p->adversary_position, p->previous_dir,
-                    p->g->t)) {
-    free(shortest_path);
-    return obj;
-  }
+  vertex_t choice;
 
-  vertex_t choice = p->g->t->size1;
-
-  unsigned int i = 1;
+  unsigned int i = 0;
   while (shortest_path[i] != obj) {
-    if (is_valid_move(shortest_path[i], p->position, p->adversary_position,
+    if (is_valid_move(shortest_path[i+1], p->position, p->adversary_position,
                       p->previous_dir, p->g->t)) {
-      choice = shortest_path[i];
+      choice = shortest_path[i+1];
+      // printf("chose %u\n",choice); // just to test smthng
     }
     i++;
   }
-
-  if (choice == p->g->t->size1) {
-    vertex_t *valid = valid_moves(p->position, p->adversary_position,
-                                  p->previous_dir, p->g->t);
-    while (valid[i] != p->g->t->size1) {
-      if (is_accessible(valid[i], p->position, p->g->t)) {
-        choice = valid[i];
-      }
-      i++;
-    }
-    free(valid);
-  }
-
   free(shortest_path);
   return choice;
 };
