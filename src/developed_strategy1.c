@@ -58,9 +58,9 @@ vertex_t optimalVertex() {
 
   unsigned int i = 0;
   while (shortest_path[i] != obj) {
-    if (is_valid_move(shortest_path[i+1], p->position, p->adversary_position,
+    if (is_valid_move(shortest_path[i + 1], p->position, p->adversary_position,
                       p->previous_dir, p->g->t)) {
-      choice = shortest_path[i+1];
+      choice = shortest_path[i + 1];
       // printf("chose %u\n",choice); // just to test smthng
     }
     i++;

@@ -214,7 +214,7 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
-    if ((vertex_t)(t->i[i]) == v && (enum dir_t)(t->data[i]!=WALL_DIR)) {
+    if ((vertex_t)(t->i[i]) == v && (enum dir_t)(t->data[i] != WALL_DIR)) {
       return 1;
     }
   }
@@ -452,7 +452,8 @@ vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
 
   // 3. Ajouter tous les voisins voisins restants non pris en compte
   for (int k = t->p[from]; k < t->p[from + 1]; k++) {
-    if (t->data[k]==WALL_DIR) continue;
+    if (t->data[k] == WALL_DIR)
+      continue;
     vertex_t neighbor = t->i[k];
     if (!added[neighbor] && (distance(from, neighbor, t) != SIZE_MAX) &&
         neighbor != opponent) {
