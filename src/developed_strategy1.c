@@ -54,7 +54,7 @@ vertex_t optimalVertex() {
                 // il reste à verifier que le mouvement vers le sommet choisi
                 // est "valide" (selon les regles du jeu)
 
-  vertex_t choice;
+  vertex_t choice= p->g->t->size1;
 
   unsigned int i = 0;
   while (shortest_path[i] != obj) {
@@ -65,6 +65,31 @@ vertex_t optimalVertex() {
     }
     i++;
   }
+
+  if (choice == p->g->t->size1){
+    vertex_t *n = neighbors(p->adversary_position,p->g->t);
+    size_t l = 0;
+    while (n[l++]!=p->g->t->size1){
+      if(n[l]!=p->position){
+        choice = n[l];
+        break;
+      }
+    }
+    free(n);
+    if (choice == p->g->t->size1){
+      n = neighbors(p->position, p->g->t);
+      size_t k = 0;
+      while (n[k++] != p->g->t->size1) {
+        if (n[k] != p->adversary_position) {
+          choice = n[k];
+          break;
+        }
+      }
+    }
+    assert(choice < p->g->t->size1);
+  }
+  
+
   free(shortest_path);
   return choice;
 };

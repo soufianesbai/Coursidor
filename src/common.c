@@ -140,6 +140,7 @@ const char *direction_to_string(enum dir_t dir) {
 enum dir_t get_direction(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return (gsl_spmatrix_uint_get(t, u, v));
 }
+
 void update(const struct move_t previous_move, struct player_t *p) {
   switch (previous_move.t) {
   case WALL:
@@ -210,6 +211,33 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
+}
+
+int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
+  vertex_t *neighbs = neighbors(u, t);
+  int i = 0;
+  while (neighbs[i] != t->size1) {
+    i++;
+  }
+  return i;
+}
+
+int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+  for (size_t i = 0; i < t->size2; i++) {
+    if (gsl_spmatrix_uint_get(t , u , i) == type) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+  for (size_t i = 0; i < t->size2; i++) {
+    if (gsl_spmatrix_uint_get(t , u , i) == type) {
+      return i;
+    }
+  }
+  return t->size2;
 }
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
