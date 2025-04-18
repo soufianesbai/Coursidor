@@ -186,7 +186,7 @@ int main(int argc, char *argv[]) {
   }
 
   char lib1[100] = "strategy1_2.so";
-  char lib2[100] = "strategy1.so";
+  char lib2[100] = "MinMax.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
