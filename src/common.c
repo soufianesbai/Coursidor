@@ -81,39 +81,40 @@ void print_csr_arrays(const gsl_spmatrix_uint *t) {
   printf("]\n\n");
 }
 
-void print_cyclic_graph(const gsl_spmatrix_uint *t) {
-  if (!t) {
-      printf("Matrice invalide.\n");
-      return;
-  }
+// void print_cyclic_graph(const gsl_spmatrix_uint *t) {
+//   if (!t) {
+//       printf("Matrice invalide.\n");
+//       return;
+//   }
 
-  printf("\nGraphe cyclique :\n");
+//   printf("\nGraphe cyclique :\n");
 
-  // Parcours de chaque sommet
-  for (size_t row = 0; row < t->size1; ++row) {
-      printf("Sommet %zu -> [", row);
+//   // Parcours de chaque sommet
+//   for (size_t row = 0; row < t->size1; ++row) {
+//       printf("Sommet %zu -> [", row);
 
-      // Récupération des indices de début et fin pour la ligne courante
-      size_t start = t->p[row];
-      size_t end = t->p[row + 1];
+//       // Récupération des indices de début et fin pour la ligne courante
+//       size_t start = t->p[row];
+//       size_t end = t->p[row + 1];
 
-      // Affichage des voisins
-      for (size_t k = start; k < end; ++k) {
-          printf("%d", t->i[k]);
-          if (k < end - 1)
-              printf(", ");
-      }
+//       // Affichage des voisins
+//       for (size_t k = start; k < end; ++k) {
+//           printf("%d", t->i[k]);
+//           if (k < end - 1)
+//               printf(", ");
+//       }
 
-      printf("]\n");
-  }
+//       printf("]\n");
+//   }
 
-  // Affichage du cycle complet (optionnel)
-  printf("\nCycle complet : 0");
-  for (size_t k = 1; k < t->size1; ++k) {
-      printf(" -> %zu", k);
-  }
-  printf(" -> 0\n\n");
-}
+//   // Affichage du cycle complet (optionnel)
+//   printf("\nCycle complet : 0");
+//   for (size_t k = 1; k < t->size1; ++k) {
+//       printf(" -> %zu", k);
+//   }
+//   printf(" -> 0\n\n");
+// }
+
 
 void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
@@ -256,7 +257,7 @@ int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   return i;
 }
 
-int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (size_t i = 0; i < t->size2; i++) {
     if (gsl_spmatrix_uint_get(t , u , i) == type) {
       return 1;
@@ -265,7 +266,7 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
   return 0;
 }
 
-vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum move_type_t type) {
+vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (size_t i = 0; i < t->size2; i++) {
     if (gsl_spmatrix_uint_get(t , u , i) == type) {
       return i;
@@ -565,7 +566,8 @@ int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
   if (move.t == MOVE) {
     // cas ou previopus_move = 0 au début !!!!!
     return move.m <= g->t->size1 &&
-           is_valid_move(move.m, p, a, previous_dir, g->t);
+           is_valid_move(move.m, p, a, previous_dir, g->t) &&
+           is_accessible(move.m, p, g->t);
   }
   if (move.t == WALL) {
     return move.e[0].fr <= g->t->size1 && move.e[0].to <= g->t->size1 &&
