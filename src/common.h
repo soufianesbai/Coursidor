@@ -24,13 +24,15 @@ struct player_t {
 
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 
-enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j, enum dir_t val);
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
+                   enum dir_t val);
 
 void print_csr_arrays(const gsl_spmatrix_uint *t);
 
-//void print_cyclic_graph(const gsl_spmatrix_uint *t);
+// void print_cyclic_graph(const gsl_spmatrix_uint *t);
 
-void initializeCommon(struct player_t *p, unsigned int player_id, struct graph_t *graph);
+void initializeCommon(struct player_t *p, unsigned int player_id,
+                      struct graph_t *graph);
 
 const char *direction_to_string(enum dir_t dir);
 
@@ -38,22 +40,22 @@ enum dir_t get_direction(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 void update(const struct move_t previous_move, struct player_t *p);
 
-int checkObjective(vertex_t pos, vertex_t *remaining_objectives, unsigned int *n);
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
+                   unsigned int *n);
 
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
-
 
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t);
 
 int num_neighbors(vertex_t u, gsl_spmatrix_uint *t);
 
-int has_neighbor(vertex_t u, gsl_spmatrix_uint *t , enum dir_t type);
+int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type);
 
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type);
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
-int isValidWall(struct edge_t e1 , struct edge_t e2 , gsl_spmatrix_uint *t);
+int isValidWall(struct edge_t e1, struct edge_t e2, gsl_spmatrix_uint *t);
 
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
@@ -67,15 +69,15 @@ int hasValidPathToAllObjectives(enum player_color_t c, vertex_t p, vertex_t *o,
                                 unsigned int n_o, vertex_t a, vertex_t *a_o,
                                 unsigned int n_a_o, struct graph_t *g);
 
-                                int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
+int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
 
 vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
                       enum dir_t previous_dir, gsl_spmatrix_uint *t);
 
-                      int is_valid_move(vertex_t u, vertex_t player_pos, vertex_t adver_pos,
+int is_valid_move(vertex_t u, vertex_t player_pos, vertex_t adver_pos,
                   enum dir_t previous_dir, gsl_spmatrix_uint *t);
 
-                  int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
+int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
                     vertex_t *o, unsigned int n_o, vertex_t a, vertex_t *a_o,
                     unsigned int n_a_o, struct graph_t *g);
 

@@ -18,7 +18,8 @@ enum move_type_t optimalChoice() {
   size_t adversary_closestObjective_distance =
       distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
 
-  if (adversary_closestObjective_distance == 1 && num_neighbors(adversary_closestObjective(p) , p->g->t) == 3) {
+  if (adversary_closestObjective_distance == 1 &&
+      num_neighbors(adversary_closestObjective(p), p->g->t) == 3) {
     return WALL;
   }
   return MOVE;
@@ -177,8 +178,8 @@ struct edge_t *optimalWall() {
           return wall;
         }
       } else {
-          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
-          return wall;
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
+        return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                NE) {
@@ -191,8 +192,8 @@ struct edge_t *optimalWall() {
           return wall;
         }
       } else {
-          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
-          return wall;
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
+        return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                SE) {

@@ -115,7 +115,6 @@ void print_csr_arrays(const gsl_spmatrix_uint *t) {
 //   printf(" -> 0\n\n");
 // }
 
-
 void initializeCommon(struct player_t *player, unsigned int player_id,
                       struct graph_t *graph) {
   player->color = (player_id == 0) ? BLACK : WHITE;
@@ -259,7 +258,7 @@ int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
 
 int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (size_t i = 0; i < t->size2; i++) {
-    if (gsl_spmatrix_uint_get(t , u , i) == type) {
+    if (gsl_spmatrix_uint_get(t, u, i) == type) {
       return 1;
     }
   }
@@ -268,7 +267,7 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
 
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (size_t i = 0; i < t->size2; i++) {
-    if (gsl_spmatrix_uint_get(t , u , i) == type) {
+    if (gsl_spmatrix_uint_get(t, u, i) == type) {
       return i;
     }
   }
@@ -284,8 +283,8 @@ int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return 0;
 }
 
-int isValidWall(struct edge_t e1 , struct edge_t e2 , gsl_spmatrix_uint *t){
-  if (areNeighbors(e1.fr , e2.fr , t) && (e1.to == e2.to)){
+int isValidWall(struct edge_t e1, struct edge_t e2, gsl_spmatrix_uint *t) {
+  if (areNeighbors(e1.fr, e2.fr, t) && (e1.to == e2.to)) {
     return 1;
   }
   return 0;

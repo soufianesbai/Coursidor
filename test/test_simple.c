@@ -28,7 +28,7 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  
+
   // Test case 1
   struct graph_t *graph1 = graph_create(1, 4);
   assert(graph1->num_vertices == 30);
@@ -58,7 +58,7 @@ void test_cyclic() {
   // assert(graph3->objectives[1] == 2);
   dotfile_cyclic("cyclic_m6.dot", graph3->t);
   free_graph(graph3);
-  
+
   printf("OK\n");
 }
 
