@@ -33,6 +33,11 @@ static inline enum dir_t next_dir(enum dir_t d) {
   return (d == 0) ? 0 : (d == 1) ? LAST_DIR : (d - 1);
 }
 
+/* A function to determine the previous dir in the clockwise order */
+static inline enum dir_t prev_dir(enum dir_t d) {
+  return (d == 0) ? 0 : (d == LAST_DIR) ? FIRST_DIR : (d + 1);
+}
+
 /* The different types of graphs on which the game is played */
 enum graph_type_t { TRIANGULAR = 0, CYCLIC = 1, HOLEY = 2 };
 
