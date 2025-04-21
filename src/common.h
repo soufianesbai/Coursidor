@@ -23,6 +23,7 @@ struct player_t {
 };
 
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
+
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j, enum dir_t val);
 
 void print_csr_arrays(const gsl_spmatrix_uint *t);
@@ -51,6 +52,8 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t , enum dir_t type);
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type);
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
+
+int isValidWall(struct edge_t e1 , struct edge_t e2 , gsl_spmatrix_uint *t);
 
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 

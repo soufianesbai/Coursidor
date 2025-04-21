@@ -28,11 +28,32 @@ void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
 
 void test_cyclic() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(1, 4);
-  gsl_spmatrix_uint *t = csrToNormal(graph->t);
-  dotfile_cyclic("graph.dot", graph->t);
-  gsl_spmatrix_uint_free(t);
-  free_graph(graph);
+  struct graph_t *graph1 = graph_create(1, 4);
+  assert(graph1->num_vertices == 30);
+  assert(graph1->num_objectives == 4);
+  assert(graph1->num_edges == 60);
+  gsl_spmatrix_uint *t1 = csrToNormal(graph1->t);
+  dotfile_cyclic("cyclic_m4.dot", graph1->t);
+  gsl_spmatrix_uint_free(t1);
+  free_graph(graph1);
+
+  struct graph_t *graph2 = graph_create(1, 5);
+  assert(graph2->num_vertices == 42);
+  assert(graph2->num_edges == 84);
+  assert(graph2->num_objectives == 4);
+  gsl_spmatrix_uint *t2 = csrToNormal(graph2->t);
+  dotfile_cyclic("cyclic_m5.dot", graph2->t);
+  gsl_spmatrix_uint_free(t2);
+  free_graph(graph2);
+
+  struct graph_t *graph3 = graph_create(1, 3);
+  assert(graph3->num_vertices == 54);
+  assert(graph3->num_objectives == 4);
+  assert(graph3->num_edges == 108);
+  gsl_spmatrix_uint *t3 = csrToNormal(graph3->t);
+  dotfile_cyclic("cyclic_m6.dot", graph3->t);
+  gsl_spmatrix_uint_free(t3);
+  free_graph(graph3);
   printf("OK\n");
 }
 

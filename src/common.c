@@ -284,6 +284,13 @@ int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return 0;
 }
 
+int isValidWall(struct edge_t e1 , struct edge_t e2 , gsl_spmatrix_uint *t){
+  if (areNeighbors(e1.fr , e2.fr , t) && (e1.to == e2.to)){
+    return 1;
+  }
+  return 0;
+}
+
 //  retourne le plus court chemin entre deux sommets u et v.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   // assert(u < t->size1);

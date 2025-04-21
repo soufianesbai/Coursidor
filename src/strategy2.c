@@ -18,7 +18,7 @@ enum move_type_t optimalChoice() {
   size_t adversary_closestObjective_distance =
       distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
 
-  if (adversary_closestObjective_distance == 1) {
+  if (adversary_closestObjective_distance == 1 && num_neighbors(adversary_closestObjective(p) , p->g->t) == 3) {
     return WALL;
   }
   return MOVE;
@@ -126,27 +126,24 @@ struct edge_t *optimalWall() {
       }
     }
   } else { // Cyclic
+    wall[1].to = p->adversary_position;
     if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) == E) {
       if (num_neighbors(ACO, p->g->t) ==
           3) { // means that ACO is at the right low, medium or high corner
         if (has_neighbor(ACO, p->g->t,
                          NE)) { // ACO is at the lowest or medium corner
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
           return wall;
         } else { // ACO at the highest corner
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SE);
           return wall;
         }
       } else { // ACO is not at the top
         if (has_neighbor(ACO, p->g->t, NW)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SE);
           return wall;
         }
       }
@@ -154,22 +151,18 @@ struct edge_t *optimalWall() {
                W) {
       if (num_neighbors(ACO, p->g->t) == 3) {
         if (has_neighbor(ACO, p->g->t, NE)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SW);
           return wall;
         }
       } else {
         if (has_neighbor(ACO, p->g->t, NE)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SE);
           return wall;
         }
       }
@@ -177,78 +170,64 @@ struct edge_t *optimalWall() {
                NW) {
       if (num_neighbors(ACO, p->g->t) == 3) {
         if (has_neighbor(ACO, p->g->t, E)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, W);
           return wall;
         }
       } else {
-        wall[1].fr = p->adversary_position;
-        wall[1].to = get_neighbor(p->adversary_position, p->g->t, NE);
-        return wall;
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
+          return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                NE) {
       if (num_neighbors(ACO, p->g->t) == 3) {
         if (has_neighbor(ACO, p->g->t, W)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, E);
           return wall;
         }
       } else {
-        wall[1].fr = p->adversary_position;
-        wall[1].to = get_neighbor(p->adversary_position, p->g->t, NW);
-        return wall;
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
+          return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                SE) {
       if (num_neighbors(ACO, p->g->t) == 3) {
         if (has_neighbor(ACO, p->g->t, E)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, E);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SW);
           return wall;
         }
       } else {
         if (has_neighbor(p->adversary_position, p->g->t, E)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, E);
           return wall;
         }
-        wall[1].fr = p->adversary_position;
-        wall[1].to = get_neighbor(p->adversary_position, p->g->t, SW);
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SW);
         return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                SW) {
       if (num_neighbors(ACO, p->g->t) == 3) {
         if (has_neighbor(ACO, p->g->t, W)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, E);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, E);
           return wall;
         } else {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SE);
           return wall;
         }
       } else {
         if (has_neighbor(p->adversary_position, p->g->t, W)) {
-          wall[1].fr = p->adversary_position;
-          wall[1].to = get_neighbor(p->adversary_position, p->g->t, W);
+          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, W);
           return wall;
         }
-        wall[1].fr = p->adversary_position;
-        wall[1].to = get_neighbor(p->adversary_position, p->g->t, SE);
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, SE);
         return wall;
       }
     }
