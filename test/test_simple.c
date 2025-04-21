@@ -46,7 +46,7 @@ void test_cyclic() {
   gsl_spmatrix_uint_free(t2);
   free_graph(graph2);
 
-  struct graph_t *graph3 = graph_create(1, 3);
+  struct graph_t *graph3 = graph_create(1, 6);
   assert(graph3->num_vertices == 54);
   assert(graph3->num_objectives == 4);
   assert(graph3->num_edges == 108);
