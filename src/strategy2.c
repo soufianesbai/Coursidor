@@ -18,7 +18,7 @@ enum move_type_t optimalChoice() {
   size_t adversary_closestObjective_distance =
       distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
 
-  if (adversary_closestObjective_distance == 1 && num_neighbors(adversary_closestObjective(p) , p->g->t) == 3) {
+  if (adversary_closestObjective_distance == 1 && (num_neighbors(adversary_closestObjective(p) , p->g->t) == 3|| num_neighbors(adversary_closestObjective(p) , p->g->t) == 4)) {
     return WALL;
   }
   return MOVE;
@@ -232,6 +232,7 @@ struct edge_t *optimalWall() {
       }
     }
   }
+  return NULL;
 }
 
 // fonction non utilisée dans la version simple

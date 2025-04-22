@@ -39,8 +39,8 @@ strategy1_2.so: src/developed_strategy1.c src/player.h common.o graph.o
 # MinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o
 # 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-# strategy2.so: src/strategy2.c src/player.h common.o graph.o
-# 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
+strategy2.so: src/strategy2.c src/player.h common.o graph.o
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 server: src/server.c move.o client graph.o common.o
 	$(CC) -o server src/server.c move.o common.o graph.o $(CFLAGS) $(LDFLAGS)
