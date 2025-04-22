@@ -177,8 +177,8 @@ struct edge_t *optimalWall() {
           return wall;
         }
       } else {
-          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
-          return wall;
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NE);
+        return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                NE) {
@@ -191,8 +191,8 @@ struct edge_t *optimalWall() {
           return wall;
         }
       } else {
-          wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
-          return wall;
+        wall[1].fr = get_neighbor(p->adversary_position, p->g->t, NW);
+        return wall;
       }
     } else if (gsl_spmatrix_uint_get(p->g->t, p->adversary_position, ACO) ==
                SE) {

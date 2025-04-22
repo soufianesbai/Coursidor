@@ -59,9 +59,7 @@ struct journey_t {
 struct player_t *p;
 struct state_t sentinel = {.max = UINT_MAX};
 
-int is_sentinel(struct state_t state) {
-  return (state.max == sentinel.max);
-}
+int is_sentinel(struct state_t state) { return (state.max == sentinel.max); }
 
 // ======================================================================
 // Journey Management
@@ -230,7 +228,8 @@ gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
 }
 
 // Creates a new state by applying a move to an existing state
-void newState(struct state_t *new, struct move_t move, const struct state_t *old) {
+void newState(struct state_t *new, struct move_t move,
+              const struct state_t *old) {
   // Copy origins from old state
   new->p_origin = old->p_origin;
   new->a_origin = old->a_origin;
