@@ -45,7 +45,7 @@ enum move_type_t optimalChoice() {
   return MOVE;
 }
 
-vertex_t optimalVertex() {
+vertex_t *optimalVertex() {
 
   vertex_t obj = player_closestObjective(p);
   vertex_t *shortest_path = shortestPath(
@@ -55,18 +55,21 @@ vertex_t optimalVertex() {
                 // est "valide" (selon les regles du jeu)
 
   vertex_t choice = p->g->t->size1;
+  vertex_t pre_choice = p->position;
 
   unsigned int i = 0;
   while (shortest_path[i] != obj) {
     if (is_valid_move(shortest_path[i + 1], p->position, p->adversary_position,
                       p->previous_dir, p->g->t)) {
       choice = shortest_path[i + 1];
+      pre_choice = shortest_path[i];
       // printf("chose %u\n",choice); // just to test smthng
     }
     i++;
   }
 
   if (choice == p->g->t->size1) {
+    pre_choice = p->adversary_position;
     vertex_t *n = neighbors(p->adversary_position, p->g->t);
     size_t l = 0;
     while (n[l++] != p->g->t->size1) {
@@ -77,6 +80,7 @@ vertex_t optimalVertex() {
     }
     free(n);
     if (choice == p->g->t->size1) {
+      pre_choice = p->position;
       n = neighbors(p->position, p->g->t);
       size_t k = 0;
       while (n[k++] != p->g->t->size1) {
@@ -90,7 +94,11 @@ vertex_t optimalVertex() {
   }
 
   free(shortest_path);
-  return choice;
+
+  vertex_t *t = (vertex_t *)malloc(2 * sizeof(vertex_t));
+  t[0] = pre_choice;
+  t[1] = choice;
+  return t;
 };
 
 struct edge_t *optimalEdge() {
@@ -156,18 +164,22 @@ struct move_t play(const struct move_t previous_move) {
   update(previous_move, p);
   struct move_t next_move;
   next_move.c = p->color;
-  enum move_type_t op_choice = optimalChoice(previous_move);
+  enum move_type_t op_choice = optimalChoice();
 
   if (op_choice == MOVE) {
-    vertex_t op_vertex = optimalVertex(previous_move);
+    vertex_t *move = optimalVertex();
     next_move.t = MOVE;
-    next_move.m = op_vertex;
+    next_move.m = move[1];
+    p->previous_dir = get_direction(move[0], move[1], p->g->t);
+    free(move);
   } else if (op_choice == WALL) {
-    struct edge_t *e = optimalEdge(previous_move);
+    struct edge_t *e = optimalEdge();
     if (e == NULL) {
-      vertex_t op_vertex = optimalVertex(previous_move);
+      vertex_t *move = optimalVertex();
       next_move.t = MOVE;
-      next_move.m = op_vertex;
+      next_move.m = move[1];
+      p->previous_dir = get_direction(move[0], move[1], p->g->t);
+      free(move);
     } else {
       next_move.t = WALL;
       next_move.e[0] = e[0];

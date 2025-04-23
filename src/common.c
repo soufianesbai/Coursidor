@@ -187,7 +187,6 @@ void update(const struct move_t previous_move, struct player_t *p) {
       checkObjective(p->adversary_position, p->adversary_remaining_objectives,
                      &(p->adversary_num_remaining_objectives));
     } else {
-      p->previous_dir = get_direction(p->position, previous_move.m, p->g->t);
       p->position = previous_move.m;
       checkObjective(p->position, p->remaining_objectives,
                      &(p->num_remaining_objectives));
@@ -284,7 +283,7 @@ int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 }
 
 int isValidWall(struct edge_t e1, struct edge_t e2, gsl_spmatrix_uint *t) {
-  if (areNeighbors(e1.fr, e2.fr, t) && (e1.to == e2.to)) {
+  if (areNeighbors(e1.to, e2.to, t) && (e1.fr == e2.fr)) {
     return 1;
   }
   return 0;
@@ -449,9 +448,13 @@ int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t) {
 }
 
 // Fonction pour trouver les voisins dans la même direction, ou à +30° et -30°
-// jusqu'à 2 sommets, puis ajouter les voisins restants non pris en compte.
+// jusqu'à 2 sommets, puis ajouter les voisins restants non pris en compte(en
+// verifie aussi les murs(donc si accessible ou pas))
 vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
                       enum dir_t previous_dir, gsl_spmatrix_uint *t) {
+  if (previous_dir == 0) {
+    return neighbors(player_pos, t);
+  }
   int count = 0;
   vertex_t from = player_pos;
   vertex_t current = from;
@@ -572,8 +575,7 @@ int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
   if (move.t == MOVE) {
     // cas ou previopus_move = 0 au début !!!!!
     return move.m <= g->t->size1 &&
-           is_valid_move(move.m, p, a, previous_dir, g->t) &&
-           is_accessible(move.m, p, g->t);
+           is_valid_move(move.m, p, a, previous_dir, g->t);
   }
   if (move.t == WALL) {
     return move.e[0].fr <= g->t->size1 && move.e[0].to <= g->t->size1 &&
