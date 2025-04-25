@@ -133,6 +133,7 @@ void initializeCommon(struct player_t *player, unsigned int player_id,
       player->adversary_num_remaining_objectives * sizeof(vertex_t));
   memcpy(player->adversary_remaining_objectives, graph->objectives,
          sizeof(vertex_t) * graph->num_objectives);
+  player->adversary_previous_dir = 0;
   // calcul de m : needed for the graph T
   if (graph->type == TRIANGULAR)
     player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
@@ -183,7 +184,14 @@ void update(const struct move_t previous_move, struct player_t *p) {
     break;
   case MOVE:
     if (previous_move.c != p->color) {
+      vertex_t *path =
+          shortestPath(p->adversary_position, previous_move.m, p->g->t);
+      size_t path_len =
+          distance(p->adversary_position, previous_move.m, p->g->t);
+      p->adversary_previous_dir =
+          get_direction(path[path_len - 1], path[path_len], p->g->t);
       p->adversary_position = previous_move.m;
+      free(path);
       checkObjective(p->adversary_position, p->adversary_remaining_objectives,
                      &(p->adversary_num_remaining_objectives));
     } else {
@@ -418,6 +426,158 @@ vertex_t adversary_closestObjective(struct player_t *p) {
   }
   return closest_objective;
 }
+
+vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,
+                                 vertex_t opponent_pos, enum dir_t start_dir,
+                                 gsl_spmatrix_uint *t) {
+
+  if (fr >= t->size1 || to >= t->size1) {
+    return NULL;
+  }
+  if (fr == to) {
+    vertex_t *path = malloc(sizeof(vertex_t));
+    path[0] = fr;
+    return path;
+  }
+
+  size_t n = t->size1;
+  size_t *dist = malloc(n * sizeof(size_t));
+  vertex_t *parent = malloc(n * sizeof(vertex_t));
+  int *visited = calloc(n, sizeof(int));
+  enum dir_t *dir_from =
+      malloc(n * sizeof(enum dir_t)); // pour garder la direction d'arrivée
+  vertex_t *queue = malloc(n * sizeof(vertex_t));
+  size_t front = 0, rear = 0;
+
+  for (size_t i = 0; i < n; i++) {
+    dist[i] = SIZE_MAX;
+    parent[i] = -1;
+    dir_from[i] = 0;
+  }
+
+  dist[fr] = 0;
+  dir_from[fr] = start_dir;
+  queue[rear++] = fr;
+
+  while (front < rear) {
+    vertex_t current = queue[front++];
+    visited[current] = 1;
+
+    vertex_t *accessibles =
+        valid_moves(current, opponent_pos, dir_from[current], t);
+    for (int i = 0; accessibles[i] != t->size1; i++) {
+      vertex_t next = accessibles[i];
+
+      if (!visited[next] && dist[next] > dist[current] + 1) {
+        dist[next] = dist[current] + 1;
+        parent[next] = current;
+
+        // nouvelle direction
+        vertex_t *path = shortestPath(current, next, t);
+        size_t path_len = distance(current, next, t);
+        dir_from[next] = get_direction(path[path_len - 1], path[path_len], t);
+        free(path);
+
+        queue[rear++] = next;
+
+        if (next == to)
+          break;
+      }
+    }
+    free(accessibles);
+  }
+
+  if (dist[to] == SIZE_MAX) {
+    free(dist);
+    free(parent);
+    free(queue);
+    free(visited);
+    free(dir_from);
+    return NULL;
+  }
+
+  // Reconstruire le chemin
+  size_t len = dist[to] + 1;
+  vertex_t *path = malloc(len * sizeof(vertex_t));
+  vertex_t temp = to;
+  for (size_t i = len - 1; i > 0; i--) {
+    path[i] = temp;
+    temp = parent[temp];
+  }
+  path[0] = fr;
+
+  free(dist);
+  free(parent);
+  free(queue);
+  free(visited);
+  free(dir_from);
+
+  return path;
+}
+
+// retourne la longeur du plus court chemin entre u et v "La Distance".
+
+size_t distance_GameRules(vertex_t fr, vertex_t to, vertex_t opponent_pos,
+                          enum dir_t start_dir, gsl_spmatrix_uint *t) {
+  vertex_t *path = shortestPath_GameRules(fr, to, opponent_pos, start_dir, t);
+
+  if (path == NULL) {
+    return SIZE_MAX;
+  }
+
+  size_t path_len = 0;
+  while (path[path_len] != to && path_len < SIZE_MAX) {
+    path_len++;
+  }
+
+  free(path);
+  return path_len;
+}
+
+// fonction pour retourner l'objective le plus proche (parmi ceux non encore
+// checked) de la position actuel du joueur
+vertex_t playerClosestObjective_GameRules(struct player_t *p) {
+  if (p->num_remaining_objectives == 0)
+    return p->g->start[p->color];
+  size_t min_distance =
+      distance_GameRules(p->position, p->remaining_objectives[0],
+                         p->adversary_position, p->previous_dir, p->g->t);
+  vertex_t closest_objective = p->remaining_objectives[0];
+
+  for (size_t i = 1; i < p->num_remaining_objectives; i++) {
+    size_t current_distance =
+        distance_GameRules(p->position, p->remaining_objectives[0],
+                           p->adversary_position, p->previous_dir, p->g->t);
+    if (current_distance < min_distance) {
+      min_distance = current_distance;
+      closest_objective = p->remaining_objectives[i];
+    }
+  }
+  return closest_objective;
+}
+
+// fonction pour retourner l'objective le plus proche (parmi ceux non encore
+// checked) de la position actuel du joueur
+vertex_t adversaryClosestObjective_GameRules(struct player_t *p) {
+  if (p->adversary_num_remaining_objectives == 0)
+    return p->g->start[!(p->color)];
+  size_t min_distance = distance_GameRules(
+      p->adversary_position, p->adversary_remaining_objectives[0], p->position,
+      p->adversary_previous_dir, p->g->t);
+  vertex_t closest_objective = p->adversary_remaining_objectives[0];
+
+  for (size_t i = 1; i < p->adversary_num_remaining_objectives; i++) {
+    size_t current_distance = distance_GameRules(
+        p->adversary_position, p->adversary_remaining_objectives[0],
+        p->position, p->adversary_previous_dir, p->g->t);
+    if (current_distance < min_distance) {
+      min_distance = current_distance;
+      closest_objective = p->adversary_remaining_objectives[i];
+    }
+  }
+  return closest_objective;
+}
+
 // fonction qui vérifie pour les deux players qu'il existe au moins un chemin
 // pour chacun de ses objectibes à partir de sa position actuel
 int hasValidPathToAllObjectives(enum player_color_t c, vertex_t p, vertex_t *o,

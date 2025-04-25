@@ -18,6 +18,7 @@ struct player_t {
   vertex_t adversary_position;
   unsigned int adversary_num_remaining_objectives;
   vertex_t *adversary_remaining_objectives;
+  enum dir_t adversary_previous_dir;
   struct graph_t *g;
   int m;
 };
@@ -64,6 +65,14 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t player_closestObjective(struct player_t *p);
 
 vertex_t adversary_closestObjective(struct player_t *p);
+vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,
+                                 vertex_t opponent_pos, enum dir_t start_dir,
+                                 gsl_spmatrix_uint *t);
+size_t distance_GameRules(vertex_t fr, vertex_t to, vertex_t opponent_pos,
+                          enum dir_t start_dir, gsl_spmatrix_uint *t);
+
+vertex_t playerClosestObjective_GameRules(struct player_t *p);
+vertex_t adversaryClosestObjective_GameRules(struct player_t *p);
 
 int hasValidPathToAllObjectives(enum player_color_t c, vertex_t p, vertex_t *o,
                                 unsigned int n_o, vertex_t a, vertex_t *a_o,
