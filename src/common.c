@@ -15,16 +15,16 @@ gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
 
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
   if (A == NULL)
-      return NULL;
+    return NULL;
 
   gsl_spmatrix_uint *B =
       gsl_spmatrix_uint_alloc_nzmax(A->size1, A->size2, A->nzmax, A->sptype);
   if (B == NULL)
-      return NULL;
+    return NULL;
 
   if (gsl_spmatrix_uint_memcpy(B, A) != GSL_SUCCESS) {
-      gsl_spmatrix_uint_free(B);
-      return NULL;
+    gsl_spmatrix_uint_free(B);
+    return NULL;
   }
 
   return B;
@@ -914,39 +914,39 @@ pos point_to_pos(unsigned int v, int m) {
   origins[0] = 0;
 
   for (int i = 1; i < m; i++) {
-      origins[i] = origins[i - 1] + m + (i - 1);
+    origins[i] = origins[i - 1] + m + (i - 1);
   }
 
   for (int i = 0; i < m - 1; i++) {
-      origins[m + i] = origins[m + i - 1] + (m - i);
+    origins[m + i] = origins[m + i - 1] + (m - i);
   }
 
   unsigned int last = sum(m, 2 * m - 1) - 1;
 
   if (v <= last) {
-      unsigned int values[m];
-      values[0] = 0;
-      for (int i = 1; i < m; i++) {
-          values[i] = values[i - 1] + m + (i - 1);
-      }
+    unsigned int values[m];
+    values[0] = 0;
+    for (int i = 1; i < m; i++) {
+      values[i] = values[i - 1] + m + (i - 1);
+    }
 
-      int j = index(v, values, m);
-      p.r = j;
-      if (values[j] == v) {
-          p.q = -j;
-      } else {
-          p.q = (int)(v - values[j]) - j;
-      }
+    int j = index(v, values, m);
+    p.r = j;
+    if (values[j] == v) {
+      p.q = -j;
+    } else {
+      p.q = (int)(v - values[j]) - j;
+    }
   } else {
-      unsigned int values[m - 1];
-      values[0] = last + 1;
-      for (int i = 1; i < m - 1; i++) {
-          values[i] = values[i - 1] + (m - i);
-      }
+    unsigned int values[m - 1];
+    values[0] = last + 1;
+    for (int i = 1; i < m - 1; i++) {
+      values[i] = values[i - 1] + (m - i);
+    }
 
-      int j = index(v, values, m - 1);
-      p.r = m + j;
-      p.q = (int)(v - origins[m + j]);
+    int j = index(v, values, m - 1);
+    p.r = m + j;
+    p.q = (int)(v - origins[m + j]);
   }
 
   return p;
@@ -958,8 +958,8 @@ double euclidéenne(pos a, pos b) {
   return sqrt(dq * dq + dr * dr);
 }
 
-double heuristique(vertex_t start , vertex_t objective , int m){
-  return euclidéenne(point_to_pos(start , m) , point_to_pos(objective , m));
+double heuristique(vertex_t start, vertex_t objective, int m) {
+  return euclidéenne(point_to_pos(start, m), point_to_pos(objective, m));
 }
 
 void finalizeCommon(struct player_t *p) {
