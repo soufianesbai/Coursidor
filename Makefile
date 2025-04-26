@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client: xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1_3.so
+client: xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1_3.so MinMax.so
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -39,8 +39,11 @@ strategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o
 strategy1_3.so: src/strategy1_3.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-# MinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o
-# 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
+MinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o
+	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
+
+MinMax_test: test/MinMax_test.c src/minmaxPlayer.c common.o graph.o
+	$(CC) -o $@ $^ $(CFLAGS) $(LDFLAGS) -Isrc
 
 strategy2.so: src/strategy2.c src/player.h common.o graph.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
@@ -52,7 +55,7 @@ alltests: test/test_simple.c src/graph.h src/graph.c common.o
 	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
 
 tad_tests : test/test_TAD_state.c src/state.c src/state.h graph.o common.o
-	$(CC) -o $@ src/state.c common.o graph.o test/test_TAD_state.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
+	$(CC) -o $@ src/state.c common.o graph.o test/test_TAD_state.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS) -Isrc
 
 test: alltests tad_tests
 
@@ -68,6 +71,6 @@ dot: test
 	done
 
 clean:
-	@rm -vf *~ src/*~ alltests tad_tests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
+	@rm -vf *~ src/*~ alltests MinMax_test tad_tests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
 
 .PHONY: client install test clean format

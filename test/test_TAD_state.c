@@ -1,4 +1,4 @@
-#include "../src/state.h"
+#include "state.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
