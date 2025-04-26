@@ -51,7 +51,10 @@ server: src/server.c move.o client graph.o common.o
 alltests: test/test_simple.c src/graph.h src/graph.c common.o
 	$(CC) -o $@ src/graph.c common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
 
-test: alltests
+tad_tests : test/test_TAD_state.c src/state.c src/state.h graph.o common.o
+	$(CC) -o $@ src/state.c common.o graph.o test/test_TAD_state.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS)
+
+test: alltests tad_tests
 
 install: server client alltests
 	cp server alltests *.so install/
@@ -65,6 +68,6 @@ dot: test
 	done
 
 clean:
-	@rm -vf *~ src/*~ alltests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
+	@rm -vf *~ src/*~ alltests tad_tests test/*~ *.o *.so server *.gcno *.gcda *.gcov *.pdf *.dot
 
 .PHONY: client install test clean format

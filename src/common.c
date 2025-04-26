@@ -13,6 +13,23 @@ gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   return normal;
 }
 
+gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
+  if (A == NULL)
+      return NULL;
+
+  gsl_spmatrix_uint *B =
+      gsl_spmatrix_uint_alloc_nzmax(A->size1, A->size2, A->nzmax, A->sptype);
+  if (B == NULL)
+      return NULL;
+
+  if (gsl_spmatrix_uint_memcpy(B, A) != GSL_SUCCESS) {
+      gsl_spmatrix_uint_free(B);
+      return NULL;
+  }
+
+  return B;
+}
+
 // enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
 //                    enum dir_t val) {
 //   enum dir_t a = gsl_spmatrix_uint_get(mat, i, j);
@@ -295,6 +312,19 @@ int isValidWall(struct edge_t e1, struct edge_t e2, gsl_spmatrix_uint *t) {
     return 1;
   }
   return 0;
+}
+
+struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
+  struct move_t m;
+  m.c = id;   // Player making the move
+  m.t = WALL; // Move type is wall placement
+
+  // Define the two edges that form the wall
+  m.e[0].fr = s; // First edge: from s to f1
+  m.e[0].to = f1;
+  m.e[1].fr = s; // Second edge: from s to f2
+  m.e[1].to = f2;
+  return m;
 }
 
 //  retourne le plus court chemin entre deux sommets u et v.
