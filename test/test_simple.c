@@ -105,10 +105,6 @@ void test_graph_triangulaire() {
   printf("OK\n");
 }
 
-// mafyash li idirhom f graph.h hhhh
-typedef struct {
-  int q, r;
-} pos;
 pos nextPos(pos p, int m);
 vertex_t posToIndex(pos p, int m);
 //----------------
@@ -305,6 +301,34 @@ void test_valid_moves() {
     }
   }
   finalizeCommon(p);
+  printf("\n");
+}
+
+void test_point_to_pos(){
+  printf("%s\t", __func__);
+  // struct graph_t *graph = graph_create(0, 5);
+  // struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  // initializeCommon(p, 0, graph);
+  vertex_t v1 = 6;
+  vertex_t v2 = 3;
+  vertex_t v3 = 11;
+  vertex_t v4 = 0;
+  vertex_t v5 = 14;
+  pos p1 = point_to_pos(v1 , 3);
+  pos p2 = point_to_pos(v2 , 3);
+  pos p3 = point_to_pos(v3 , 3);
+  pos p4 = point_to_pos(v4 , 3);
+  pos p5 = point_to_pos(v5 , 3);
+  assert(p1.q == 2);
+  assert(p2.q == -1);
+  assert(p3.q == 2);
+  assert(p4.q == 0);
+  assert(p1.r == 1);
+  assert(p2.r == 1);
+  assert(p3.r == 2);
+  assert(p4.r == 0);
+  printf(" for %d : (%d , %d) \n" ,v5 ,p5.q , p5.r);
+  // finalizeCommon(p);
 }
 
 int main() {
@@ -314,5 +338,6 @@ int main() {
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
   test_valid_moves();
+  test_point_to_pos();
   return 0;
 }

@@ -6,7 +6,7 @@
 
 // fonctions auxiliaires graph Triangulaire
 typedef struct {
-  int q, r;
+  int q, r; // q: column
 } pos;
 
 int isValid(pos p, int m) {
@@ -62,6 +62,49 @@ pos nextPos(pos p, int m) {
     return next;
   }
 }
+
+// unsigned int sum(int fr, int to) {
+//   if (fr < to)
+//     return 0;
+//   unsigned int s = 0;
+//   for (int i = fr; i <= to; i++) {
+//     s += i;
+//   }
+//   return s;
+// }
+
+// int index(unsigned int value, unsigned int t[], int size) {
+//   for (int i = 0; i < size; i++) {
+//     if (value <= t[i]) {
+//       if (i==0)
+//         return i;
+//       return i-1;
+//     }
+//   }
+//   return size - 1;
+// }
+
+// pos point_to_pos(vertex_t v, int m) {
+//   pos p;
+//   unsigned int last = sum(m, 2 * m - 1);
+//   if (v <= last) {
+//     unsigned int values[m] = {0};
+//     values[0] = m;
+//     for (int i = 1; i < m; i++) {
+//       values[i] = values[i - 1] + m + i;
+//     }
+//     int j = index(v, values, m);
+//     p.r = j;
+//     if (values[j] == v){
+//       p.q = m-1;
+//       return p;
+//     }
+//     else{
+//       p.q = v - t[i] - m;
+//       return p;
+//     }
+//   }
+// }
 
 pos *sommetVoisins(pos p) {
   pos *n = malloc(6 * sizeof(pos));

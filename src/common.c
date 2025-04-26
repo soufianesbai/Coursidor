@@ -759,9 +759,6 @@ int is_accessible(vertex_t u, vertex_t player_pos, gsl_spmatrix_uint *t) {
   return 0;
 }
 
-typedef struct {
-  int q, r;
-} pos;
 pos nextPos(pos p, int m);
 
 void dotfile(char *name, gsl_spmatrix_uint *t) {
@@ -821,6 +818,68 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
   fclose(file);
   free(arretes);
 }
+
+unsigned int sum(int fr, int to) {
+  if (fr > to)
+    return 0;
+  unsigned int s = 0;
+  for (int i = fr; i <= to; i++) {
+    s += i;
+  }
+  return s;
+}
+
+int index(unsigned int value, unsigned int t[], int size) {
+  for (int i = 1; i < size; i++) {
+    if (value < t[i]) {
+      return i-1;
+    }
+  }
+  return size - 1;
+}
+
+pos point_to_pos(vertex_t v, int m) {
+  pos p = {0 , 0};
+  unsigned int last = sum(m, 2 * m - 1);
+  if (v <= last) {
+    unsigned int values[m];
+    values[0] = 0;
+    for (int i = 1; i < m; i++) {
+      values[i] = values[i - 1] + m + i - 1;
+    }
+    int j = index(v, values, m);
+    p.r = j;
+    if (values[j] == v){
+      p.q = -j;
+      return p;
+    }
+    else{
+      p.q = v - values[j] - j;
+      return p;
+    }
+  }
+  else{
+    unsigned int values[m-1];
+    values[0] = last+1;
+    for (int i = 1; i < m - 1; i++) {
+      values[i] = values[i - 1] + m - (m - i) - 1;
+    }
+    int j = index(v, values, m);
+    p.r = m+j-1;
+    if (values[j] == v){
+      p.q = -j;
+      return p;
+    }
+    else{
+      p.q = v - values[j] - m - 2 + j;
+      return p;
+    }
+  }
+}
+
+// float heuristique(vertex_t start , vertex_t objective){
+//   pos fr = 
+// }
 
 void finalizeCommon(struct player_t *p) {
   free_graph(p->g);

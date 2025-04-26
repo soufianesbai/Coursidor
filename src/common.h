@@ -23,6 +23,10 @@ struct player_t {
   int m;
 };
 
+typedef struct {
+  int q, r;
+} pos;
+
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
@@ -95,6 +99,8 @@ int is_accessible(vertex_t u, vertex_t player_pos, gsl_spmatrix_uint *t);
 void dotfile(char *name, gsl_spmatrix_uint *t);
 
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
+
+pos point_to_pos(vertex_t v, int m);
 
 void finalizeCommon(struct player_t *p);
 
