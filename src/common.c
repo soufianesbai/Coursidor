@@ -832,54 +832,105 @@ unsigned int sum(int fr, int to) {
 int index(unsigned int value, unsigned int t[], int size) {
   for (int i = 1; i < size; i++) {
     if (value < t[i]) {
-      return i-1;
+      return i - 1;
     }
   }
   return size - 1;
 }
 
-pos point_to_pos(vertex_t v, int m) {
-  pos p = {0 , 0};
-  unsigned int last = sum(m, 2 * m - 1);
+// pos point_to_pos(vertex_t v, int m) {
+//   pos p = {0, 0};
+//   unsigned int origins[m + (m - 1)];
+//   origins[0] = 0;
+//   for (int i = 1; i < m; i++) {
+//     origins[i] = origins[i - 1] + m + i;
+//   }
+//   for (int i = 0; i < m - 1; i++) {
+//     origins[m + i] = origins[m + i - 1] + (m + 1 - i);
+//     printf(" %d " , origins[m+i]);
+//   }
+//   unsigned int last = sum(m, 2 * m - 1) - 1;
+//   if (v <= last) {
+//     unsigned int values[m];
+//     values[0] = 0;
+//     for (int i = 1; i < m; i++) {
+//       values[i] = values[i - 1] + m + i - 1;
+//     }
+//     int j = index(v, values, m);
+//     p.r = j;
+//     if (values[j] == v) {
+//       p.q = -j;
+//       return p;
+//     } else {
+//       p.q = v - values[j] - j;
+//       return p;
+//     }
+//   } else {
+//     unsigned int values[m];
+//     values[0] = last + 1;
+//     for (int i = 1; i < m; i++) {
+//       values[i] = values[i - 1] + m - (m - i) - 1;
+//     }
+//     int j = index(v, values, m);
+//     p.r = m + j - 1;
+//     p.q = v - origins[m + j - 1];
+//     return p;
+//   }
+// }
+
+pos point_to_pos(unsigned int v, int m) {
+  pos p = {0, 0};
+  unsigned int origins[2 * m - 1];
+  origins[0] = 0;
+
+  for (int i = 1; i < m; i++) {
+      origins[i] = origins[i - 1] + m + (i - 1);
+  }
+
+  for (int i = 0; i < m - 1; i++) {
+      origins[m + i] = origins[m + i - 1] + (m - i);
+  }
+
+  unsigned int last = sum(m, 2 * m - 1) - 1;
+
   if (v <= last) {
-    unsigned int values[m];
-    values[0] = 0;
-    for (int i = 1; i < m; i++) {
-      values[i] = values[i - 1] + m + i - 1;
-    }
-    int j = index(v, values, m);
-    p.r = j;
-    if (values[j] == v){
-      p.q = -j;
-      return p;
-    }
-    else{
-      p.q = v - values[j] - j;
-      return p;
-    }
+      unsigned int values[m];
+      values[0] = 0;
+      for (int i = 1; i < m; i++) {
+          values[i] = values[i - 1] + m + (i - 1);
+      }
+
+      int j = index(v, values, m);
+      p.r = j;
+      if (values[j] == v) {
+          p.q = -j;
+      } else {
+          p.q = (int)(v - values[j]) - j;
+      }
+  } else {
+      unsigned int values[m - 1];
+      values[0] = last + 1;
+      for (int i = 1; i < m - 1; i++) {
+          values[i] = values[i - 1] + (m - i);
+      }
+
+      int j = index(v, values, m - 1);
+      p.r = m + j;
+      p.q = (int)(v - origins[m + j]);
   }
-  else{
-    unsigned int values[m-1];
-    values[0] = last+1;
-    for (int i = 1; i < m - 1; i++) {
-      values[i] = values[i - 1] + m - (m - i) - 1;
-    }
-    int j = index(v, values, m);
-    p.r = m+j-1;
-    if (values[j] == v){
-      p.q = -j;
-      return p;
-    }
-    else{
-      p.q = v - values[j] - m - 2 + j;
-      return p;
-    }
-  }
+
+  return p;
 }
 
-// float heuristique(vertex_t start , vertex_t objective){
-//   pos fr = 
-// }
+double distance(pos a, pos b) {
+  int dq = a.q - b.q;
+  int dr = a.r - b.r;
+  return sqrt(dq * dq + dr * dr);
+}
+
+double heuristique(vertex_t start , vertex_t objective){
+  return distance(point_to_pos(start) , point_to_pos(objective));
+}
 
 void finalizeCommon(struct player_t *p) {
   free_graph(p->g);
