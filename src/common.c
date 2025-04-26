@@ -922,14 +922,14 @@ pos point_to_pos(unsigned int v, int m) {
   return p;
 }
 
-double distance(pos a, pos b) {
+double euclidéenne(pos a, pos b) {
   int dq = a.q - b.q;
   int dr = a.r - b.r;
   return sqrt(dq * dq + dr * dr);
 }
 
-double heuristique(vertex_t start , vertex_t objective){
-  return distance(point_to_pos(start) , point_to_pos(objective));
+double heuristique(vertex_t start , vertex_t objective , int m){
+  return euclidéenne(point_to_pos(start , m) , point_to_pos(objective , m));
 }
 
 void finalizeCommon(struct player_t *p) {
