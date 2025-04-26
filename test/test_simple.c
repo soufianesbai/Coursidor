@@ -318,7 +318,7 @@ void test_point_to_pos(){
   pos p2 = point_to_pos(v2 , 3);
   pos p3 = point_to_pos(v3 , 3);
   pos p4 = point_to_pos(v4 , 3);
-  pos p5 = point_to_pos(v5 , 3);
+  //pos p5 = point_to_pos(v5 , 3);
   assert(p1.q == 2);
   assert(p2.q == -1);
   assert(p3.q == 2);
@@ -327,7 +327,7 @@ void test_point_to_pos(){
   assert(p2.r == 1);
   assert(p3.r == 2);
   assert(p4.r == 0);
-  printf(" for %d : (%d , %d) \n" ,v5 ,p5.q , p5.r);
+  //printf(" for %d : (%d , %d) \n" ,v5 ,p5.q , p5.r);
   // finalizeCommon(p);
 }
 
