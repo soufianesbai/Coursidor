@@ -313,7 +313,7 @@ void test_point_to_pos(){
   vertex_t v2 = 3;
   vertex_t v3 = 11;
   vertex_t v4 = 0;
-  vertex_t v5 = 14;
+  //vertex_t v5 = 14;
   pos p1 = point_to_pos(v1 , 3);
   pos p2 = point_to_pos(v2 , 3);
   pos p3 = point_to_pos(v3 , 3);
