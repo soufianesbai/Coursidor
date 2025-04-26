@@ -1,9 +1,9 @@
 #ifndef _MinMax_
 #define _MinMax_
 
-#include "move.h"
 #include "common.h"
 #include "graph.h"
+#include "move.h"
 #include "player.h"
 
 // Define MAX (player) and MIN (opponent)
@@ -45,7 +45,6 @@ struct journey_t {
   vertex_t *path;  // Array of vertices representing the shortest path
 };
 
-
 int is_sentinel(const struct state_t state);
 
 extern const struct state_t sentinel;
@@ -56,7 +55,8 @@ void freeJourney(struct journey_t *j);
 struct journey_t *closestJourney(int id, struct state_t *s);
 int count_neighbors(const gsl_spmatrix_uint *t, vertex_t v);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
-int newState(struct state_t *new, struct move_t move, const struct state_t *old);
+int newState(struct state_t *new, struct move_t move,
+             const struct state_t *old);
 void freeStateContents(struct state_t *s);
 void freeState(struct state_t *s);
 void freeStateArray(struct state_t *states);
