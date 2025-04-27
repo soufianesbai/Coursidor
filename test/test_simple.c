@@ -327,8 +327,8 @@ void test_point_to_pos() {
   assert(p3.r == 2);
   assert(p4.r == 0);
   printf(" for %d : (%d , %d) \n", v5, p5.q, p5.r);
-  for(vertex_t i =0 ; i<graph->t->size1;i++){
-    assert(i==posToIndex(point_to_pos(i,5),5));
+  for (vertex_t i = 0; i < graph->t->size1; i++) {
+    assert(i == posToIndex(point_to_pos(i, 5), 5));
   }
   printf("OK\n");
   // finalizeCommon(p);
@@ -338,9 +338,10 @@ void test_point_to_pos() {
 void test_heuristiqueM() {
   printf("%s\t", __func__);
   struct graph_t *g = graph_create(0, 4);
-  for(vertex_t i = 0;i<g->t->size1;i++){
-    for(vertex_t j = i+1;j<g->t->size1;j++){
-      printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n",i,j,heuristiqueSmart(i,j,4),distance(i,j,g->t));
+  for (vertex_t i = 0; i < g->t->size1; i++) {
+    for (vertex_t j = i + 1; j < g->t->size1; j++) {
+      printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n", i, j,
+             heuristiqueSmart(i, j, 4), distance(i, j, g->t));
     }
   }
   free_graph(g);

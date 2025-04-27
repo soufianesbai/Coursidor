@@ -837,7 +837,7 @@ double heuristique(vertex_t start, vertex_t objective, int m) {
   return euclideenne(point_to_pos(start, m), point_to_pos(objective, m));
 }
 size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
-  pos a = point_to_pos(start,m);
+  pos a = point_to_pos(start, m);
   pos b = point_to_pos(objective, m);
   int dq = a.q - b.q;
   dq = (dq > 0) ? dq : -dq;
@@ -849,7 +849,7 @@ size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
   if (a.q == b.q || a.q + a.r == b.q + b.r) {
     return (size_t)dr;
   }
-  return (size_t)(dq+dr);
+  return (size_t)(dq + dr);
 }
 
 void finalizeCommon(struct player_t *p) {

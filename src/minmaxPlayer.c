@@ -207,10 +207,10 @@ int evaluate_state(struct stateMM_t *s) {
     return 0;
   }
 
-  if ((s->p_numObjectives == 0 && s->max == s->p_origin)){
+  if ((s->p_numObjectives == 0 && s->max == s->p_origin)) {
     return INT_MAX;
   }
-  if ((s->a_numObjectives == 0 && s->min == s->a_origin)){
+  if ((s->a_numObjectives == 0 && s->min == s->a_origin)) {
     return INT_MIN;
   }
 
@@ -244,10 +244,10 @@ int evaluate_state(struct stateMM_t *s) {
   const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
 
   // Calculate weighted score
-  int score =
-      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff +
-      WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
-      WEIGHT_ADVANCEMENT * advancement_bonus;
+  int score = WEIGHT_OBJECTIVES * objective_diff +
+              WEIGHT_DISTANCE * distance_diff +
+              WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
+              WEIGHT_ADVANCEMENT * advancement_bonus;
 
   // Clean up
   freeJourney(pj);
