@@ -11,7 +11,6 @@
 
 #include "minmaxPlayer.h"
 
-
 // ======================================================================
 // Global variable for the player
 // ======================================================================
@@ -23,15 +22,14 @@ const struct stateMM_t sentinel = {.max = UINT_MAX};
 int is_sentinel(const struct stateMM_t state) {
   return (state.max == sentinel.max);
 }
-void cpy(struct move_t *dst,struct move_t *src){
-  dst->c=src->c;
-  dst->t=src->t;
-  if(src->t == WALL){
-    dst->e[0]=src->e[0];
-    dst->e[1]=src->e[1];
-  }
-  else if(src->t=MOVE){
-    dst->m=src->m;
+void cpy(struct move_t *dst, struct move_t *src) {
+  dst->c = src->c;
+  dst->t = src->t;
+  if (src->t == WALL) {
+    dst->e[0] = src->e[0];
+    dst->e[1] = src->e[1];
+  } else if (src->t = MOVE) {
+    dst->m = src->m;
   }
 }
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
@@ -685,13 +683,15 @@ struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha, int beta) {
+int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha,
+           int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
 
   // Base cases: reached leaf node or game over
-  if (depth == 0 || (s->p_numObjectives == 0 && s->max == s->p_origin) || (s->a_numObjectives == 0 && s->min == s->a_origin)) {
+  if (depth == 0 || (s->p_numObjectives == 0 && s->max == s->p_origin) ||
+      (s->a_numObjectives == 0 && s->min == s->a_origin)) {
     return evaluate_state(s);
   }
 
