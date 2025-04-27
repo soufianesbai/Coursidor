@@ -22,16 +22,7 @@ const struct stateMM_t sentinel = {.max = UINT_MAX};
 int is_sentinel(const struct stateMM_t state) {
   return (state.max == sentinel.max);
 }
-void cpy(struct move_t *dst, struct move_t *src) {
-  dst->c = src->c;
-  dst->t = src->t;
-  if (src->t == WALL) {
-    dst->e[0] = src->e[0];
-    dst->e[1] = src->e[1];
-  } else if (src->t = MOVE) {
-    dst->m = src->m;
-  }
-}
+
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val);
 // {
@@ -245,12 +236,12 @@ int evaluate_state(struct stateMM_t *s) {
   }
 
   // Weighting factors for different components of evaluation
-  const int WEIGHT_OBJECTIVES = 1000; // Primary goal is completing objectives
-  const int WEIGHT_DISTANCE = 80;     // Path length to next objective
-  const int WEIGHT_MOBILITY = 30;     // Freedom of movement
-  const int WEIGHT_WALLS = 50;        // Available walls for tactical blocking
-  const int WEIGHT_ADVANCEMENT = 40;  // Bonus for being close to objectives
-  const int WEIGHT_ENDGAME = 60;      // Bonus for endgame situations
+  const int WEIGHT_OBJECTIVES = 10000; // Primary goal is completing objectives
+  const int WEIGHT_DISTANCE = 80;      // Path length to next objective
+  const int WEIGHT_MOBILITY = 30;      // Freedom of movement
+  const int WEIGHT_WALLS = 50;         // Available walls for tactical blocking
+  const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
+  const int WEIGHT_ENDGAME = 60;       // Bonus for endgame situations
 
   // Calculate weighted score
   int score =
@@ -273,6 +264,14 @@ int newStateMM(struct stateMM_t *new, struct move_t move,
                const struct stateMM_t *old) {
   if (new == NULL || old == NULL || old->t == NULL) {
     return 0; // Safety check
+  }
+
+  if (move.t == MOVE) {
+    // If destination is already occupied by opponent, reject move
+    if ((move.c == MAX && move.m == old->min) ||
+        (move.c == MIN && move.m == old->max)) {
+      return 0; // Invalid move
+    }
   }
 
   // Copy origins from old state
@@ -476,7 +475,7 @@ vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
 
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
-struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
+struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -530,6 +529,7 @@ struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
     // Accept optimal direction and adjacent directions
     if ((d == direction || d == prev_dir(direction) ||
          d == next_dir(direction)) &&
+        (neighbors_arr[i] != ((id == MAX) ? s->max : s->min)) &&
         (neighbors_arr[i] != ((id == MAX) ? s->min : s->max))) {
       struct move_t move = {.t = MOVE, .c = id, .m = neighbors_arr[i]};
 
@@ -558,7 +558,7 @@ struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
 }
 
 // Generate both wall and move actions
-struct stateMM_t *all_ChildrenStates(unsigned int id, struct stateMM_t *s) {
+struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -659,7 +659,7 @@ struct stateMM_t *all_ChildrenStates(unsigned int id, struct stateMM_t *s) {
 }
 
 // Strategic child state generation based on game situation
-struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
+struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
@@ -683,15 +683,13 @@ struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha,
-           int beta) {
+int MinMax(struct stateMM_t *s, int depth, int id, int alpha, int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
 
   // Base cases: reached leaf node or game over
-  if (depth == 0 || (s->p_numObjectives == 0 && s->max == s->p_origin) ||
-      (s->a_numObjectives == 0 && s->min == s->a_origin)) {
+  if (depth == 0 || s->p_numObjectives == 0 || s->a_numObjectives == 0) {
     return evaluate_state(s);
   }
 
@@ -766,6 +764,7 @@ struct move_t find_best_move(struct player_t *player, int depth) {
   current_state.p_origin = player->g->start[player->color];
   current_state.p_numObjectives = player->num_remaining_objectives;
   current_state.p_numWalls = player->remaining_walls;
+  current_state.a_numWalls = player->remaining_walls;
 
   // Copy MIN player data
   if (player->adversary_num_remaining_objectives > 0) {
