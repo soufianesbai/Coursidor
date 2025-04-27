@@ -200,58 +200,57 @@ int evaluate_state(struct stateMM_t *s) {
 
   // Handle error case if paths can't be found
   if (!pj || !aj) {
-    if (pj)
-      freeJourney(pj);
-    if (aj)
-      freeJourney(aj);
+    if (pj) freeJourney(pj);
+    if (aj) freeJourney(aj);
     return 0;
   }
 
+  // Detect win conditions
   if ((s->p_numObjectives == 0 && s->max == s->p_origin)) {
+    freeJourney(pj);
+    freeJourney(aj);
     return INT_MAX;
   }
   if ((s->a_numObjectives == 0 && s->min == s->a_origin)) {
+    freeJourney(pj);
+    freeJourney(aj);
     return INT_MIN;
   }
 
   int max_distance = (int)pj->distance;
   int min_distance = (int)aj->distance;
-  int distance_diff =
-      min_distance - max_distance; // Positive means we are ahead
+  int distance_diff = min_distance - max_distance;
 
-  // Objective difference: fewer remaining objectives is better
+  // Calculate evaluation metrics
   int objective_diff = (int)s->a_numObjectives - (int)s->p_numObjectives;
-
-  // Mobility: more accessible neighbors gives more options
   int my_mobility = count_neighbors(s->t, s->max);
   int opp_mobility = count_neighbors(s->t, s->min);
   int mobility_diff = my_mobility - opp_mobility;
-
-  // Wall count difference: having more walls gives tactical advantage
   int wall_diff = (int)s->p_numWalls - (int)s->a_numWalls;
-
-  // Bonus for being close to the next objective
   int advancement_bonus = 0;
-  if (max_distance <= 3) { // Within 3 steps of objective
+  
+  if (max_distance <= 3) {
     advancement_bonus = 30;
   }
 
-  // Weighting factors for different components of evaluation
-  const int WEIGHT_OBJECTIVES = 10000; // Primary goal is completing objectives
-  const int WEIGHT_DISTANCE = 80;      // Path length to next objective
-  const int WEIGHT_MOBILITY = 30;      // Freedom of movement
-  const int WEIGHT_WALLS = 50;         // Available walls for tactical blocking
-  const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
+  // Clean up memory before calculating final score
+  freeJourney(pj);
+  freeJourney(aj);
+
+  // Weights for evaluation
+  const int WEIGHT_OBJECTIVES = 10000;
+  const int WEIGHT_DISTANCE = 80;
+  const int WEIGHT_MOBILITY = 30;
+  const int WEIGHT_WALLS = 50;
+  const int WEIGHT_ADVANCEMENT = 40;
 
   // Calculate weighted score
   int score = WEIGHT_OBJECTIVES * objective_diff +
               WEIGHT_DISTANCE * distance_diff +
-              WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
+              WEIGHT_MOBILITY * mobility_diff +
+              WEIGHT_WALLS * wall_diff +
               WEIGHT_ADVANCEMENT * advancement_bonus;
 
-  // Clean up
-  freeJourney(pj);
-  freeJourney(aj);
   return score;
 }
 
