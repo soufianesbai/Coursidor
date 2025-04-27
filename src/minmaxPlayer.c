@@ -200,8 +200,10 @@ int evaluate_state(struct stateMM_t *s) {
 
   // Handle error case if paths can't be found
   if (!pj || !aj) {
-    if (pj) freeJourney(pj);
-    if (aj) freeJourney(aj);
+    if (pj)
+      freeJourney(pj);
+    if (aj)
+      freeJourney(aj);
     return 0;
   }
 
@@ -228,7 +230,7 @@ int evaluate_state(struct stateMM_t *s) {
   int mobility_diff = my_mobility - opp_mobility;
   int wall_diff = (int)s->p_numWalls - (int)s->a_numWalls;
   int advancement_bonus = 0;
-  
+
   if (max_distance <= 3) {
     advancement_bonus = 30;
   }
@@ -247,8 +249,7 @@ int evaluate_state(struct stateMM_t *s) {
   // Calculate weighted score
   int score = WEIGHT_OBJECTIVES * objective_diff +
               WEIGHT_DISTANCE * distance_diff +
-              WEIGHT_MOBILITY * mobility_diff +
-              WEIGHT_WALLS * wall_diff +
+              WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
               WEIGHT_ADVANCEMENT * advancement_bonus;
 
   return score;
