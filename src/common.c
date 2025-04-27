@@ -13,8 +13,6 @@ gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   return normal;
 }
 
-
-
 void print_csr_arrays(const gsl_spmatrix_uint *t) {
   if (!t) {
     printf("Matrice invalide.\n");
@@ -210,11 +208,11 @@ vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
 }
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
-  return gsl_spmatrix_uint_get(t,u, v) != NO_EDGE &&
-         gsl_spmatrix_uint_get(t,u, v) != WALL_DIR;
+  return gsl_spmatrix_uint_get(t, u, v) != NO_EDGE &&
+         gsl_spmatrix_uint_get(t, u, v) != WALL_DIR;
 }
 
-int isValidWall(struct edge_t e[2] ,gsl_spmatrix_uint *t) {
+int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t) {
 
   return (e[0].fr <= t->size1 && e[0].to <= t->size1 && e[1].fr <= t->size1 &&
           e[1].to <= t->size1 && areNeighbors(e[0].to, e[1].to, t) &&
@@ -238,9 +236,9 @@ struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
   return m;
 }
 
-int validAction(unsigned int id,struct move_t move, struct state_t *s) {
+int validAction(unsigned int id, struct move_t move, struct state_t *s) {
 
-  if(move.c != id){
+  if (move.c != id) {
     return WRONGID;
   }
 
@@ -250,16 +248,16 @@ int validAction(unsigned int id,struct move_t move, struct state_t *s) {
       return INVALIDMOVE;
   }
   if (move.t == WALL) {
-    if(!stateNumWalls(id,s)){
+    if (!stateNumWalls(id, s)) {
       return WALLSRANOUT;
     }
     gsl_spmatrix_uint *t = stateMatrix(s);
     int res = isValidWall(move.e, t);
-    struct data_t *d = newState(move,s);
+    struct data_t *d = newState(move, s);
     res = res && hasValidPathToAllObjectives(s);
-    revertState(s,d);
+    revertState(s, d);
     freeData(d);
-    if(!res){
+    if (!res) {
       return INVALIDWALL;
     }
   }
@@ -358,16 +356,16 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
-vertex_t closestObjective(unsigned int id,struct state_t *s) {
-  unsigned int numObj =  stateNumObj(id,s);
+vertex_t closestObjective(unsigned int id, struct state_t *s) {
+  unsigned int numObj = stateNumObj(id, s);
   if (numObj == 0)
-    return stateStart(id,s);
+    return stateStart(id, s);
 
-  gsl_spmatrix_uint * t = stateMatrix(s);
-  vertex_t *obj = stateObj(id,s);
-  vertex_t pos = statePos(id,s);
+  gsl_spmatrix_uint *t = stateMatrix(s);
+  vertex_t *obj = stateObj(id, s);
+  vertex_t pos = statePos(id, s);
 
-  size_t min_distance = distance(pos, obj[0],t);
+  size_t min_distance = distance(pos, obj[0], t);
   vertex_t closest_objective = obj[0];
 
   for (size_t i = 1; i < numObj; i++) {
@@ -380,10 +378,11 @@ vertex_t closestObjective(unsigned int id,struct state_t *s) {
   return closest_objective;
 }
 
-vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,unsigned int id,struct state_t *s) {
+vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                                 struct state_t *s) {
 
   // vertex_t opponent_pos = statePos(id,s);
-  enum dir_t start_dir = stateDir(id,s);
+  enum dir_t start_dir = stateDir(id, s);
   gsl_spmatrix_uint *t = stateMatrix(s);
 
   if (fr >= t->size1 || to >= t->size1) {
@@ -418,7 +417,7 @@ vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,unsigned int id,struct
     vertex_t current = queue[front++];
     visited[current] = 1;
 
-    vertex_t *accessibles = valid_moves(id,s);
+    vertex_t *accessibles = valid_moves(id, s);
     for (int i = 0; accessibles[i] != t->size1; i++) {
       vertex_t next = accessibles[i];
 
@@ -469,11 +468,11 @@ vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,unsigned int id,struct
   return path;
 }
 
-
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
-size_t distance_GameRules(vertex_t fr, vertex_t to,unsigned int id , struct state_t *s) {
-  vertex_t *path = shortestPath_GameRules(fr, to, id,s);
+size_t distance_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                          struct state_t *s) {
+  vertex_t *path = shortestPath_GameRules(fr, to, id, s);
 
   if (path == NULL) {
     return SIZE_MAX;
@@ -490,18 +489,17 @@ size_t distance_GameRules(vertex_t fr, vertex_t to,unsigned int id , struct stat
 
 // fonction pour retourner l'objective le plus proche (parmi ceux non encore
 // checked) de la position actuel du joueur
-vertex_t closestObjective_GameRules(unsigned int id,struct state_t *s) {
-  unsigned int numObj = stateNumObj(id,s);
-  vertex_t pos = statePos(id,s);
-  vertex_t *obj = stateObj(id,s);
+vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
+  unsigned int numObj = stateNumObj(id, s);
+  vertex_t pos = statePos(id, s);
+  vertex_t *obj = stateObj(id, s);
   if (numObj == 0)
-    return stateStart(id,s);
-  size_t min_distance = distance_GameRules(pos,obj[0],id,s);
-  vertex_t closest_objective =obj[0];
+    return stateStart(id, s);
+  size_t min_distance = distance_GameRules(pos, obj[0], id, s);
+  vertex_t closest_objective = obj[0];
 
   for (size_t i = 1; i < numObj; i++) {
-    size_t current_distance =
-        distance_GameRules(pos, obj[0],id,s);
+    size_t current_distance = distance_GameRules(pos, obj[0], id, s);
     if (current_distance < min_distance) {
       min_distance = current_distance;
       closest_objective = obj[i];
@@ -513,20 +511,20 @@ vertex_t closestObjective_GameRules(unsigned int id,struct state_t *s) {
 // fonction qui vérifie pour les deux players qu'il existe au moins un chemin
 // pour chacun de ses objectibes à partir de sa position actuel
 int hasValidPathToAllObjectives(struct state_t *s) {
-  vertex_t p = statePos(0,s);
-  vertex_t a = statePos(1,s);
+  vertex_t p = statePos(0, s);
+  vertex_t a = statePos(1, s);
   gsl_spmatrix_uint *t = stateMatrix(s);
-  if (distance(p, stateStart(0,s), t) == SIZE_MAX ||
-      distance(a, stateStart(1,s), t) == SIZE_MAX)
+  if (distance(p, stateStart(0, s), t) == SIZE_MAX ||
+      distance(a, stateStart(1, s), t) == SIZE_MAX)
     return 0;
 
-  vertex_t *o = stateObj(0,s);
-  for (size_t i = 0; i < stateNumObj(0,s); i++) {
+  vertex_t *o = stateObj(0, s);
+  for (size_t i = 0; i < stateNumObj(0, s); i++) {
     if (distance(p, o[i], t) == SIZE_MAX)
       return 0;
   }
-  vertex_t *a_o = stateObj(0,s);
-  for (size_t i = 0; i < stateNumObj(0,s); i++) {
+  vertex_t *a_o = stateObj(0, s);
+  for (size_t i = 0; i < stateNumObj(0, s); i++) {
     if (distance(a, a_o[i], t) == SIZE_MAX)
       return 0;
   }
@@ -535,7 +533,7 @@ int hasValidPathToAllObjectives(struct state_t *s) {
 
 // Fonction pour vérifier si un saut est possible
 int can_jump(struct state_t *s) {
-  if (!areNeighbors(statePos(0,s), statePos(1,s), stateMatrix(s))) {
+  if (!areNeighbors(statePos(0, s), statePos(1, s), stateMatrix(s))) {
     return 0;
   }
   return 1;
@@ -544,7 +542,7 @@ int can_jump(struct state_t *s) {
 // Fonction pour trouver les voisins dans la même direction, ou à +30° et -30°
 // jusqu'à 2 sommets, puis ajouter les voisins restants non pris en compte(en
 // verifie aussi les murs(donc si accessible ou pas))
-vertex_t *valid_moves(unsigned int id ,struct state_t *s) {
+vertex_t *valid_moves(unsigned int id, struct state_t *s) {
 
   vertex_t player_pos = statePos(id, s);
   vertex_t adver_pos = statePos(!id, s);
@@ -650,9 +648,9 @@ vertex_t *valid_moves(unsigned int id ,struct state_t *s) {
 }
 
 // fonction pour vérifier si le move vers le sommets donée est valide
-int is_valid_move(vertex_t u, unsigned int id , struct state_t *s) {
+int is_valid_move(vertex_t u, unsigned int id, struct state_t *s) {
 
-  vertex_t *acc_vertices = valid_moves(id,s);
+  vertex_t *acc_vertices = valid_moves(id, s);
   int i = 0;
   gsl_spmatrix_uint *t = stateMatrix(s);
   while (acc_vertices[i] != t->size1) {

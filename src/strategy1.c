@@ -32,8 +32,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 enum move_type_t optimalChoice() {
-  if (!stateNumWalls(id,s) ||
-      stateNumObj(!id,s) > stateNumObj(id,s))
+  if (!stateNumWalls(id, s) || stateNumObj(!id, s) > stateNumObj(id, s))
     return MOVE;
 
   gsl_spmatrix_uint *t = stateMatrix(s);
@@ -50,8 +49,8 @@ enum move_type_t optimalChoice() {
 
 vertex_t optimalVertex() {
   gsl_spmatrix_uint *t = stateMatrix(s);
-  vertex_t obj = closestObjective(id,s);
-  vertex_t *player_shortestPath = shortestPath(statePos(id,s), obj, t);
+  vertex_t obj = closestObjective(id, s);
+  vertex_t *player_shortestPath = shortestPath(statePos(id, s), obj, t);
   vertex_t choice = player_shortestPath[1];
   if (choice == statePos(!id, s)) {
     if (statePos(!id, s) == obj) {
@@ -68,9 +67,9 @@ vertex_t optimalVertex() {
 
 struct edge_t *optimalEdge() {
   gsl_spmatrix_uint *t = stateMatrix(s);
-  vertex_t objective = closestObjective(!id,s);
+  vertex_t objective = closestObjective(!id, s);
   vertex_t *adversary_shortestPath =
-      shortestPath(statePos(!id,s), objective, t);
+      shortestPath(statePos(!id, s), objective, t);
 
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
 
@@ -88,15 +87,16 @@ struct edge_t *optimalEdge() {
     while (adv_neighbors[j] != t->size1) {
       if (areNeighbors(adv_neighbors[j], chosen_edge, t)) {
         edges[1].to = adv_neighbors[j];
-        struct data_t *oldData = newState(makeWall(id,start,chosen_edge,adv_neighbors[i]),s);
+        struct data_t *oldData =
+            newState(makeWall(id, start, chosen_edge, adv_neighbors[i]), s);
         if (hasValidPathToAllObjectives(s)) {
-          revertState(s,oldData);
+          revertState(s, oldData);
           freeData(oldData);
           free(adv_neighbors);
           free(adversary_shortestPath);
           return edges;
         }
-        revertState(s,oldData);
+        revertState(s, oldData);
         freeData(oldData);
       }
       j++;

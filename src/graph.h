@@ -63,8 +63,7 @@ typedef struct {
 
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *);
-void visualize_graph(struct graph_t *g, unsigned int obj[2],
-                     vertex_t *players);
+void visualize_graph(struct graph_t *g, unsigned int obj[2], vertex_t *players);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 // Macros for visualisation
 #define PLAYER1_COLOR "\033[0;32m"

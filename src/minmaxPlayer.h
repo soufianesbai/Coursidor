@@ -56,7 +56,7 @@ struct journey_t *closestJourney(int id, struct stateMM_t *s);
 int count_neighbors(const gsl_spmatrix_uint *t, vertex_t v);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 int newStateMM(struct stateMM_t *new, struct move_t move,
-             const struct stateMM_t *old);
+               const struct stateMM_t *old);
 void freeStateContents(struct stateMM_t *s);
 void freeStateMM(struct stateMM_t *s);
 void freeStateArray(struct stateMM_t *states);

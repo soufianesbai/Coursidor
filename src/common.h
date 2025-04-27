@@ -26,7 +26,6 @@ struct player_t {
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 
-
 void print_csr_arrays(const gsl_spmatrix_uint *t);
 
 // void print_cyclic_graph(const gsl_spmatrix_uint *t);
@@ -60,23 +59,23 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
-vertex_t closestObjective(unsigned int id,struct state_t *s);
+vertex_t closestObjective(unsigned int id, struct state_t *s);
 
-vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,unsigned int id,struct state_t *s);
+vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                                 struct state_t *s);
 
-size_t distance_GameRules(vertex_t fr, vertex_t to,unsigned int id , struct state_t *s);
+size_t distance_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                          struct state_t *s);
 
-
-vertex_t closestObjective_GameRules(unsigned int id,struct state_t *s);
+vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s);
 
 int hasValidPathToAllObjectives(struct state_t *s);
 
-int can_jump(struct state_t*);
+int can_jump(struct state_t *);
 
-vertex_t *valid_moves(unsigned int id ,struct state_t *s) ;
+vertex_t *valid_moves(unsigned int id, struct state_t *s);
 
-int is_valid_move(vertex_t u,unsigned int id ,struct state_t *s);
-
+int is_valid_move(vertex_t u, unsigned int id, struct state_t *s);
 
 void dotfile(char *name, gsl_spmatrix_uint *t);
 
@@ -91,6 +90,6 @@ void finalizeCommon(struct player_t *p);
 #define INVALIDMOVE 3
 #define INVALIDWALL 4
 #define WALLSRANOUT 5
-int validAction(unsigned int id,struct move_t move, struct state_t *s);
+int validAction(unsigned int id, struct move_t move, struct state_t *s);
 
 #endif // COMMON_H

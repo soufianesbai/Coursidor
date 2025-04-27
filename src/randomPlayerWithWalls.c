@@ -6,7 +6,6 @@
 unsigned int id;
 struct state_t *s;
 
-
 //----------------------------------------------------------------
 
 /* Access to player informations
@@ -34,15 +33,16 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 enum move_type_t optimalChoice(const struct move_t previous_move) {
   // version simple : choisit 'MOVE' toujours
   (void)previous_move;
-  return (stateNumWalls(id,s) && (rand() % 2)) ? WALL : MOVE;
+  return (stateNumWalls(id, s) && (rand() % 2)) ? WALL : MOVE;
 }
 
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
   (void)previous_move;
-  vertex_t *possibilities = neighbors(statePos(id,s), stateMatrix(s));
+  vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
   vertex_t choice;
-  vertex_t *adversary_possibilities = neighbors(statePos(!id,s), stateMatrix(s));
+  vertex_t *adversary_possibilities =
+      neighbors(statePos(!id, s), stateMatrix(s));
   size_t count = 0;
   size_t count2 = 0;
   while (possibilities[count] != stateMatrix(s)->size1) {
@@ -55,17 +55,16 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != statePos(!id,s)) {
+      if (possibilities[i] != statePos(!id, s)) {
         choice = possibilities[i];
         chosen = 1;
       } else {
         i = rand() % count2;
-        if (adversary_possibilities[i] != statePos(id,s)) {
+        if (adversary_possibilities[i] != statePos(id, s)) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(id),
-                 LETTER(id), RESET_COLOR, statePos(id,s),
-                 statePos(id,s), choice);
+          printf("player %s%c%s jumped %u -> %u -> %u\n", COLOR(id), LETTER(id),
+                 RESET_COLOR, statePos(id, s), statePos(id, s), choice);
         }
       }
     }
@@ -76,13 +75,13 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   free(possibilities);
   free(adversary_possibilities);
   printf("\nno new position was found !\n");
-  return statePos(id,s);
+  return statePos(id, s);
 }
 
 struct edge_t *optimalEdge(const struct move_t previous_move) {
   (void)previous_move;
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
-  vertex_t start = statePos(!id,s);
+  vertex_t start = statePos(!id, s);
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t *neighbor_adv = neighbors(start, t);
   size_t l = 0;
@@ -97,19 +96,20 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
           break;
         }
         if (areNeighbors(neighbor[i], neighbor[j], t)) {
-          struct data_t *oldData = newState(makeWall(id,start,neighbor[i],neighbor[j]),s);
+          struct data_t *oldData =
+              newState(makeWall(id, start, neighbor[i], neighbor[j]), s);
           if (hasValidPathToAllObjectives(s)) {
             edges[0].fr = start;
             edges[0].to = neighbor[i];
             edges[1].fr = start;
             edges[1].to = neighbor[j];
-            revertState(s,oldData);
+            revertState(s, oldData);
             freeData(oldData);
             free(neighbor);
             free(neighbor_adv);
             return edges;
           }
-          revertState(s,oldData);
+          revertState(s, oldData);
           freeData(oldData);
         }
       }
@@ -133,7 +133,7 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move,s));
+  freeData(newState(previous_move, s));
 
   struct move_t next_move;
   next_move.c = id;
@@ -156,7 +156,7 @@ struct move_t play(const struct move_t previous_move) {
     next_move.t = NO_TYPE;
   }
 
-  freeData(newState(next_move,s));
+  freeData(newState(next_move, s));
   return next_move;
 }
 

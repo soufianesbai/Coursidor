@@ -422,57 +422,57 @@ void free_graph(struct graph_t *graph) {
 }
 
 void visualize_graph(struct graph_t *g, unsigned int obj[2],
-  vertex_t *players) {
-int m;
-if (g->type == TRIANGULAR)
-m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
-else
-m = -1;
+                     vertex_t *players) {
+  int m;
+  if (g->type == TRIANGULAR)
+    m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
+  else
+    m = -1;
 
-printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-COLOR(0), LETTER(0), RESET_COLOR, obj[0], g->start[0], players[0]);
-printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-COLOR(1), LETTER(1), RESET_COLOR, obj[1], g->start[1], players[1]);
+  printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(0), LETTER(0), RESET_COLOR, obj[0], g->start[0], players[0]);
+  printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
+         COLOR(1), LETTER(1), RESET_COLOR, obj[1], g->start[1], players[1]);
 
-if (m == -1) {
-printf("this graph type visualiser not implemented yet\n");
-return;
-}
-/*
-print the graphe in the shape :
-V0 -- V1
-V2 -- V3 -- V4
-V5 -- V6
-for m = 2 for example
-*/
+  if (m == -1) {
+    printf("this graph type visualiser not implemented yet\n");
+    return;
+  }
+  /*
+  print the graphe in the shape :
+  V0 -- V1
+  V2 -- V3 -- V4
+  V5 -- V6
+  for m = 2 for example
+  */
 
-pos pos = {0, 0};
-int space;
-for (unsigned int i = 0; i < g->t->size1; i++) {
-if ((pos.r <= m - 1 && pos.q != -pos.r) ||
-(pos.r > (m - 1) && pos.q != -m + 1)) {
-space = 0;
-} else if (pos.r <= (m - 1)) {
-if (pos.r)
-printf("\n\n");
-space = m - 1 - pos.r;
-} else {
-printf("\n\n");
-space = pos.r - m + 1;
-}
-while (space--) {
-printf("  ");
-}
+  pos pos = {0, 0};
+  int space;
+  for (unsigned int i = 0; i < g->t->size1; i++) {
+    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
+        (pos.r > (m - 1) && pos.q != -m + 1)) {
+      space = 0;
+    } else if (pos.r <= (m - 1)) {
+      if (pos.r)
+        printf("\n\n");
+      space = m - 1 - pos.r;
+    } else {
+      printf("\n\n");
+      space = pos.r - m + 1;
+    }
+    while (space--) {
+      printf("  ");
+    }
 
-if (i == players[0]) {
-printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
-} else if (i == players[1]) {
-printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
-} else {
-printf(" %u ", i);
-}
+    if (i == players[0]) {
+      printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
+    } else if (i == players[1]) {
+      printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
+    } else {
+      printf(" %u ", i);
+    }
 
-pos = nextPos(pos, m);
-}
-printf("\n");
+    pos = nextPos(pos, m);
+  }
+  printf("\n");
 }

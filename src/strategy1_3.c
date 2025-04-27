@@ -32,14 +32,13 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 enum move_type_t optimalChoice() {
-  if (!stateNumWalls(id,s) ||
-      stateNumObj(!id,s) > stateNumObj(id,s))
+  if (!stateNumWalls(id, s) || stateNumObj(!id, s) > stateNumObj(id, s))
     return MOVE;
 
   size_t player_closestObjective_distance = distance_GameRules(
       statePos(id, s), closestObjective_GameRules(id, s), id, s);
   size_t adversary_closestObjective_distance = distance_GameRules(
-        statePos(!id, s), closestObjective_GameRules(!id, s), !id, s);
+      statePos(!id, s), closestObjective_GameRules(!id, s), !id, s);
 
   if (player_closestObjective_distance > adversary_closestObjective_distance) {
     return WALL;
@@ -49,19 +48,19 @@ enum move_type_t optimalChoice() {
 
 vertex_t optimalVertex() {
   gsl_spmatrix_uint *t = stateMatrix(s);
-  vertex_t obj = closestObjective(id,s);
+  vertex_t obj = closestObjective(id, s);
   vertex_t *shortest_path = shortestPath(
-      statePos(id,s), obj,
+      statePos(id, s), obj,
       t); // les sommets sont deja verifie "accessible" (pas de wall) mais
-                // il reste à verifier que le mouvement vers le sommet choisi
-                // est "valide" (selon les regles du jeu)
+          // il reste à verifier que le mouvement vers le sommet choisi
+          // est "valide" (selon les regles du jeu)
 
   vertex_t choice = t->size1;
   // vertex_t pre_choice = statePos(id,s);
 
   unsigned int i = 0;
   while (shortest_path[i] != obj) {
-    if (is_valid_move(shortest_path[i + 1],id,s)) {
+    if (is_valid_move(shortest_path[i + 1], id, s)) {
       choice = shortest_path[i + 1];
       // pre_choice = shortest_path[i];
       // printf("chose %u\n",choice); // just to test smthng
@@ -71,10 +70,10 @@ vertex_t optimalVertex() {
 
   if (choice == t->size1) {
     // pre_choice = statePos(!id,s);
-    vertex_t *n = neighbors(statePos(!id,s), t);
+    vertex_t *n = neighbors(statePos(!id, s), t);
     size_t l = 0;
     while (n[l++] != t->size1) {
-      if (n[l] != statePos(id,s)) {
+      if (n[l] != statePos(id, s)) {
         choice = n[l];
         break;
       }
@@ -82,10 +81,10 @@ vertex_t optimalVertex() {
     free(n);
     if (choice == t->size1) {
       // pre_choice = statePos(id,s);
-      n = neighbors(statePos(id,s), t);
+      n = neighbors(statePos(id, s), t);
       size_t k = 0;
       while (n[k++] != t->size1) {
-        if (n[k] != statePos(!id,s)) {
+        if (n[k] != statePos(!id, s)) {
           choice = n[k];
           break;
         }
@@ -104,8 +103,9 @@ vertex_t optimalVertex() {
 
 struct edge_t *optimalEdge() {
   gsl_spmatrix_uint *t = stateMatrix(s);
-  vertex_t objective = closestObjective(!id,s);
-  vertex_t *adversary_shortestPath = shortestPath(statePos(!id,s), objective, t);
+  vertex_t objective = closestObjective(!id, s);
+  vertex_t *adversary_shortestPath =
+      shortestPath(statePos(!id, s), objective, t);
 
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
 
@@ -123,15 +123,16 @@ struct edge_t *optimalEdge() {
     while (adv_neighbors[j] != t->size1) {
       if (areNeighbors(adv_neighbors[j], chosen_edge, t)) {
         edges[1].to = adv_neighbors[j];
-        struct data_t *oldData = newState(makeWall(id,start,chosen_edge,adv_neighbors[i]),s);
+        struct data_t *oldData =
+            newState(makeWall(id, start, chosen_edge, adv_neighbors[i]), s);
         if (hasValidPathToAllObjectives(s)) {
-          revertState(s,oldData);
+          revertState(s, oldData);
           freeData(oldData);
           free(adv_neighbors);
           free(adversary_shortestPath);
           return edges;
         }
-        revertState(s,oldData);
+        revertState(s, oldData);
         freeData(oldData);
       }
       j++;

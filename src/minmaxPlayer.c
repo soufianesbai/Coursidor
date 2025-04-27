@@ -237,11 +237,11 @@ int evaluate_state(struct stateMM_t *s) {
 
   // Weighting factors for different components of evaluation
   const int WEIGHT_OBJECTIVES = 1000; // Primary goal is completing objectives
-  const int WEIGHT_DISTANCE = 80;      // Path length to next objective
-  const int WEIGHT_MOBILITY = 30;      // Freedom of movement
-  const int WEIGHT_WALLS = 50;         // Available walls for tactical blocking
-  const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
-  const int WEIGHT_ENDGAME = 60;       // Bonus for endgame situations
+  const int WEIGHT_DISTANCE = 80;     // Path length to next objective
+  const int WEIGHT_MOBILITY = 30;     // Freedom of movement
+  const int WEIGHT_WALLS = 50;        // Available walls for tactical blocking
+  const int WEIGHT_ADVANCEMENT = 40;  // Bonus for being close to objectives
+  const int WEIGHT_ENDGAME = 60;      // Bonus for endgame situations
 
   // Calculate weighted score
   int score =
@@ -520,7 +520,8 @@ struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
 
     // Accept optimal direction and adjacent directions
     if ((d == direction || d == prev_dir(direction) ||
-        d == next_dir(direction)) && (neighbors_arr[i] != ((id == MAX) ? s->min : s->max))) {
+         d == next_dir(direction)) &&
+        (neighbors_arr[i] != ((id == MAX) ? s->min : s->max))) {
       struct move_t move = {.t = MOVE, .c = !id, .m = neighbors_arr[i]};
 
       if (!newStateMM(&result[index], move, s)) {
@@ -657,8 +658,10 @@ struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
   // Choose strategy based on objective counts:
   // - If ahead, focus on movement to complete objectives quickly
   // - If behind, consider all moves including walls to slow opponent
-  if ((id == MAX && (s->a_numObjectives >= s->p_numObjectives || s->p_numWalls > 0)) ||
-      (id == MIN && (s->p_numObjectives >= s->a_numObjectives || s->a_numWalls > 0)))
+  if ((id == MAX &&
+       (s->a_numObjectives >= s->p_numObjectives || s->p_numWalls > 0)) ||
+      (id == MIN &&
+       (s->p_numObjectives >= s->a_numObjectives || s->a_numWalls > 0)))
     return Move_ChildrenStates(id, s);
   return all_ChildrenStates(id, s);
 }

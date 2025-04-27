@@ -40,11 +40,13 @@ enum move_type_t optimalChoice(const struct move_t previous_move) {
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
   (void)previous_move;
-  vertex_t *possibilities = neighbors(statePos(id,s), stateMatrix(s));
-  int i =0;
-  while(possibilities[i]!=stateMatrix(s)->size1) printf(" / %u ",possibilities[i++]);
+  vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
+  int i = 0;
+  while (possibilities[i] != stateMatrix(s)->size1)
+    printf(" / %u ", possibilities[i++]);
   printf("\n");
-  vertex_t *adversary_possibilities = neighbors(statePos(!id,s), stateMatrix(s));
+  vertex_t *adversary_possibilities =
+      neighbors(statePos(!id, s), stateMatrix(s));
   vertex_t choice;
   size_t count = 0;
   size_t count2 = 0;
@@ -58,16 +60,15 @@ vertex_t optimalVertex(const struct move_t previous_move) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != statePos(!id,s)) {
+      if (possibilities[i] != statePos(!id, s)) {
         choice = possibilities[i];
         chosen = 1;
       } else {
         i = rand() % count2;
-        if (adversary_possibilities[i] != statePos(id,s)) {
+        if (adversary_possibilities[i] != statePos(id, s)) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped\n", COLOR(id), LETTER(id),
-                 RESET_COLOR);
+          printf("player %s%c%s jumped\n", COLOR(id), LETTER(id), RESET_COLOR);
         }
       }
     }
@@ -78,7 +79,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   free(possibilities);
   free(adversary_possibilities);
   printf("\nno new position was found !\n");
-  return statePos(id,s);
+  return statePos(id, s);
 }
 // fonction non utilisée dans la version simple
 struct edge_t *optimalEdge(const struct move_t previous_move) {
@@ -95,21 +96,21 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move,s));
-  
+  freeData(newState(previous_move, s));
+
   struct move_t next_move;
   next_move.c = id;
   enum move_type_t op_choice = optimalChoice(previous_move);
   if (op_choice == MOVE) {
     vertex_t op_vertex = optimalVertex(previous_move);
     next_move.t = MOVE;
-    printf("returned %u \n",op_vertex);
+    printf("returned %u \n", op_vertex);
     next_move.m = op_vertex;
-  }else{
+  } else {
     next_move.t = NO_TYPE;
   }
 
-  freeData(newState(next_move,s));
+  freeData(newState(next_move, s));
   return next_move;
 }
 
