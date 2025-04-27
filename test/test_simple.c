@@ -340,8 +340,10 @@ void test_heuristiqueM() {
   struct graph_t *g = graph_create(0, 4);
   for (vertex_t i = 0; i < g->t->size1; i++) {
     for (vertex_t j = i + 1; j < g->t->size1; j++) {
-      printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n", i, j,
-             heuristiqueSmart(i, j, 4), distance(i, j, g->t));
+      // printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n", i, j,
+      //        heuristiqueSmart(i, j, 4), distance(i, j, g->t));
+      printf("(%u => %u) heuristiqueM : %lu\n", i, j,
+             heuristiqueSmart(i, j, 4));
     }
   }
   free_graph(g);
