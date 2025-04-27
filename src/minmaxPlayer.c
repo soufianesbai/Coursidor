@@ -683,7 +683,8 @@ struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha, int beta) {
+int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha,
+           int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
