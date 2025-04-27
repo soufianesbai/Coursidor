@@ -17,10 +17,77 @@
 
 struct player_t *p;
 
-const struct state_t sentinel = {.max = UINT_MAX};
+const struct stateMM_t sentinel = {.max = UINT_MAX};
 
-int is_sentinel(const struct state_t state) {
+int is_sentinel(const struct stateMM_t state) {
   return (state.max == sentinel.max);
+}
+
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
+                   enum dir_t val);
+// {
+//   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
+//     fprintf(stderr, "Invalid indices or NULL matrix.\n");
+//     return NUM_DIRS;
+//   }
+//   unsigned int row_start = mat->p[i];
+//   unsigned int row_end = mat->p[i + 1];
+//   for (unsigned int k = row_start; k < row_end; k++) {
+//     if ((vertex_t)(mat->i[k]) == j &&
+//         mat->data[k] != val) { // Found the edge (i, j)
+//       unsigned int old_val = mat->data[k];
+//       mat->data[k] = val;
+//       set_csr(mat, j, i, val);
+//       return old_val;
+//     }
+//   }
+//   return val;
+// }
+
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
+                   unsigned int *n);
+//                    {
+//   // checking if we are on one of the remaining objectives
+//   unsigned int k = *n;
+//   for (unsigned int i = 0; i < k; i++) {
+//     if (remaining_objectives[i] == pos) {
+//       for (unsigned int j = i; j < (k - 1); j++) {
+//         remaining_objectives[j] = remaining_objectives[j + 1];
+//       }
+//       *n = k - 1;
+//       return 1;
+//     }
+//   }
+//   return 0;
+// }
+
+void update(const struct move_t previous_move, struct player_t *p) {
+  switch (previous_move.t) {
+  case WALL:
+    set_csr(p->g->t, previous_move.e[0].fr, previous_move.e[0].to, WALL_DIR);
+    set_csr(p->g->t, previous_move.e[1].fr, previous_move.e[1].to, WALL_DIR);
+    break;
+  case MOVE:
+    if (previous_move.c != p->color) {
+      vertex_t *path =
+          shortestPath(p->adversary_position, previous_move.m, p->g->t);
+      size_t path_len =
+          distance(p->adversary_position, previous_move.m, p->g->t);
+      p->adversary_previous_dir =
+          get_direction(path[path_len - 1], path[path_len], p->g->t);
+      p->adversary_position = previous_move.m;
+      free(path);
+      checkObjective(p->adversary_position, p->adversary_remaining_objectives,
+                     &(p->adversary_num_remaining_objectives));
+    } else {
+      p->position = previous_move.m;
+      checkObjective(p->position, p->remaining_objectives,
+                     &(p->num_remaining_objectives));
+    }
+    break;
+  default:
+    break;
+  }
 }
 
 // ======================================================================
@@ -62,7 +129,7 @@ void freeJourney(struct journey_t *j) {
 }
 
 // Finds the closest objective for a player in the given state
-struct journey_t *closestJourney(int id, struct state_t *s) {
+struct journey_t *closestJourney(int id, struct stateMM_t *s) {
   // Get player start and origin based on MIN/MAX id
   unsigned int numObjectives =
       (id == MIN) ? s->a_numObjectives : s->p_numObjectives;
@@ -122,7 +189,7 @@ int count_neighbors(const gsl_spmatrix_uint *t, vertex_t v) {
 }
 
 // Evaluates a game state
-int evaluate_state(struct state_t *s) {
+int evaluate_state(struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
@@ -162,18 +229,25 @@ int evaluate_state(struct state_t *s) {
     advancement_bonus = 30;
   }
 
+  // Bonus for endgame: prioritize finishing when few objectives remain
+  int endgame_bonus = 0;
+  if (s->p_numObjectives <= 1) {
+    endgame_bonus = 100;
+  }
+
   // Weighting factors for different components of evaluation
-  const int WEIGHT_OBJECTIVES = 120; // Primary goal is completing objectives
-  const int WEIGHT_DISTANCE = 50;    // Path length to next objective
-  const int WEIGHT_MOBILITY = 30;    // Freedom of movement
-  const int WEIGHT_WALLS = 60;       // Available walls for tactical blocking
-  const int WEIGHT_ADVANCEMENT = 20; // Bonus for being close to objectives
+  const int WEIGHT_OBJECTIVES = 1000; // Primary goal is completing objectives
+  const int WEIGHT_DISTANCE = 80;      // Path length to next objective
+  const int WEIGHT_MOBILITY = 30;      // Freedom of movement
+  const int WEIGHT_WALLS = 50;         // Available walls for tactical blocking
+  const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
+  const int WEIGHT_ENDGAME = 60;       // Bonus for endgame situations
 
   // Calculate weighted score
-  int score = WEIGHT_OBJECTIVES * objective_diff +
-              WEIGHT_DISTANCE * distance_diff +
-              WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
-              WEIGHT_ADVANCEMENT * advancement_bonus;
+  int score =
+      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff +
+      WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
+      WEIGHT_ADVANCEMENT * advancement_bonus + WEIGHT_ENDGAME * endgame_bonus;
 
   // Clean up
   freeJourney(pj);
@@ -186,8 +260,8 @@ int evaluate_state(struct state_t *s) {
 // ======================================================================
 
 // Creates a new state by applying a move to an existing state
-int newState(struct state_t *new, struct move_t move,
-             const struct state_t *old) {
+int newStateMM(struct stateMM_t *new, struct move_t move,
+               const struct stateMM_t *old) {
   if (new == NULL || old == NULL || old->t == NULL) {
     return 0; // Safety check
   }
@@ -268,7 +342,7 @@ int newState(struct state_t *new, struct move_t move,
 }
 
 // Free memory allocated for a state's contents
-void freeStateContents(struct state_t *s) {
+void freeStateContents(struct stateMM_t *s) {
   if (s) {
     free(s->p_objectives);
     free(s->a_objectives);
@@ -279,7 +353,7 @@ void freeStateContents(struct state_t *s) {
 }
 
 // Free memory allocated for a dynamically allocated state
-void freeState(struct state_t *s) {
+void freeStateMM(struct stateMM_t *s) {
   if (s) {
     freeStateContents(s);
     free(s);
@@ -287,7 +361,7 @@ void freeState(struct state_t *s) {
 }
 
 // Free an array of states
-void freeStateArray(struct state_t *states) {
+void freeStateArray(struct stateMM_t *states) {
   if (states) {
     for (int i = 0; !is_sentinel(states[i]); i++) {
       freeStateContents(&states[i]);
@@ -303,7 +377,7 @@ void freeStateArray(struct state_t *states) {
 // Checks if a wall placement is valid
 // A wall is valid if it doesn't disconnect any player from their
 // objectives/origin
-int validWall(struct state_t *s, struct edge_t e[2]) {
+int validWall(struct stateMM_t *s, struct edge_t e[2]) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
@@ -393,7 +467,7 @@ vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
 
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
-struct state_t *Move_ChildrenStates(int id, struct state_t *s) {
+struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -424,8 +498,8 @@ struct state_t *Move_ChildrenStates(int id, struct state_t *s) {
 
   // Allocate array for child states (start with reasonable size)
   size_t allocSize = 5;
-  struct state_t *result =
-      malloc(sizeof(struct state_t) * (allocSize + 1)); // +1 for sentinel
+  struct stateMM_t *result =
+      malloc(sizeof(struct stateMM_t) * (allocSize + 1)); // +1 for sentinel
   if (result == NULL) {
     free(neighbors_arr);
     freeJourney(j);
@@ -445,11 +519,11 @@ struct state_t *Move_ChildrenStates(int id, struct state_t *s) {
     enum dir_t d = gsl_spmatrix_uint_get(s->t, current_pos, neighbors_arr[i]);
 
     // Accept optimal direction and adjacent directions
-    if (d == direction || d == prev_dir(direction) ||
-        d == next_dir(direction)) {
-      struct move_t move = {.t = MOVE, .c = id, .m = neighbors_arr[i]};
+    if ((d == direction || d == prev_dir(direction) ||
+        d == next_dir(direction)) && (neighbors_arr[i] != ((id == MAX) ? s->min : s->max))) {
+      struct move_t move = {.t = MOVE, .c = !id, .m = neighbors_arr[i]};
 
-      if (!newState(&result[index], move, s)) {
+      if (!newStateMM(&result[index], move, s)) {
         // Handle failure in newState
         for (size_t k = 0; k < index; k++) {
           freeStateContents(&result[k]);
@@ -474,15 +548,15 @@ struct state_t *Move_ChildrenStates(int id, struct state_t *s) {
 }
 
 // Generate both wall and move actions
-struct state_t *all_ChildrenStates(int id, struct state_t *s) {
+struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
 
   // Allocate array for child states
   size_t allocSize = 10; // Start with a reasonable size
-  struct state_t *result =
-      malloc(sizeof(struct state_t) * (allocSize + 1)); // +1 for sentinel
+  struct stateMM_t *result =
+      malloc(sizeof(struct stateMM_t) * (allocSize + 1)); // +1 for sentinel
   if (result == NULL) {
     return NULL;
   }
@@ -521,7 +595,7 @@ struct state_t *all_ChildrenStates(int id, struct state_t *s) {
 
             // Add wall move if valid
             if (validWall(s, m.e)) {
-              if (!newState(&result[index], m, s)) {
+              if (!newStateMM(&result[index], m, s)) {
                 // Handle failure
                 for (size_t n = 0; n < index; n++) {
                   freeStateContents(&result[n]);
@@ -544,7 +618,7 @@ struct state_t *all_ChildrenStates(int id, struct state_t *s) {
   }
 
   // Add move actions to the result
-  struct state_t *moveChildren = Move_ChildrenStates(id, s);
+  struct stateMM_t *moveChildren = Move_ChildrenStates(id, s);
   if (moveChildren) {
     size_t j = 0;
     while (!is_sentinel(moveChildren[j])) {
@@ -554,7 +628,7 @@ struct state_t *all_ChildrenStates(int id, struct state_t *s) {
       }
 
       // Copy the state properly
-      if (!newState(&result[index], moveChildren[j].move, s)) {
+      if (!newStateMM(&result[index], moveChildren[j].move, s)) {
         // Handle failure
         for (size_t k = 0; k < index; k++) {
           freeStateContents(&result[k]);
@@ -575,7 +649,7 @@ struct state_t *all_ChildrenStates(int id, struct state_t *s) {
 }
 
 // Strategic child state generation based on game situation
-struct state_t *childrenStates(int id, struct state_t *s) {
+struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
@@ -583,8 +657,8 @@ struct state_t *childrenStates(int id, struct state_t *s) {
   // Choose strategy based on objective counts:
   // - If ahead, focus on movement to complete objectives quickly
   // - If behind, consider all moves including walls to slow opponent
-  if ((id == MAX && s->a_numObjectives >= s->p_numObjectives) ||
-      (id == MIN && s->p_numObjectives >= s->a_numObjectives))
+  if ((id == MAX && (s->a_numObjectives >= s->p_numObjectives || s->p_numWalls > 0)) ||
+      (id == MIN && (s->p_numObjectives >= s->a_numObjectives || s->a_numWalls > 0)))
     return Move_ChildrenStates(id, s);
   return all_ChildrenStates(id, s);
 }
@@ -597,7 +671,7 @@ struct state_t *childrenStates(int id, struct state_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct state_t *s, int depth, int id, int alpha, int beta) {
+int MinMax(struct stateMM_t *s, int depth, int id, int alpha, int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
@@ -608,7 +682,7 @@ int MinMax(struct state_t *s, int depth, int id, int alpha, int beta) {
   }
 
   // Generate possible moves from current state
-  struct state_t *children = childrenStates(id, s);
+  struct stateMM_t *children = childrenStates(id, s);
   if (!children) {
     return evaluate_state(s); // No moves available
   }
@@ -656,7 +730,7 @@ struct move_t find_best_move(struct player_t *player, int depth) {
   }
 
   // Build current state from player's information
-  struct state_t current_state;
+  struct stateMM_t current_state;
   current_state.max = player->position;
   current_state.min = player->adversary_position;
 
@@ -692,8 +766,6 @@ struct move_t find_best_move(struct player_t *player, int depth) {
   }
   current_state.a_origin = player->g->start[!player->color];
   current_state.a_numObjectives = player->adversary_num_remaining_objectives;
-  current_state.a_numWalls =
-      player->remaining_walls; // Using player's wall count for opponent too
 
   // Copy board state
   current_state.t = gsl_spmatrix_uint_clone(player->g->t);
@@ -704,7 +776,7 @@ struct move_t find_best_move(struct player_t *player, int depth) {
   }
 
   // Generate possible moves
-  struct state_t *children = childrenStates(MAX, &current_state);
+  struct stateMM_t *children = childrenStates(MAX, &current_state);
   if (children == NULL) {
     freeStateContents(&current_state);
     return (struct move_t){.t = NO_TYPE};
@@ -719,7 +791,7 @@ struct move_t find_best_move(struct player_t *player, int depth) {
 
   // Evaluate each potential move
   for (int i = 0; !is_sentinel(children[i]); i++) {
-    int val = MinMax(&children[i], depth, MIN, INT_MIN, INT_MAX);
+    int val = MinMax(&children[i], depth, MAX, INT_MIN, INT_MAX);
     if (val > best_val) {
       best_val = val;
 
@@ -772,6 +844,11 @@ struct move_t play(const struct move_t previous_move) {
       free(path);
     }
   }
+
+  if (next_move.t == WALL)
+    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
+           COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
+           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
 
   // Update our internal state with the move we're making
   update(next_move, p);

@@ -39,22 +39,22 @@ int spmatrix_uint_equal(const gsl_spmatrix_uint *m1,
   return 1;
 }
 
-int arrays_equal(const unsigned int *arr1, const unsigned int *arr2,
-                 size_t length) {
+
+int arrays_equal(const unsigned int *arr1, const unsigned int *arr2, size_t length) {
   // Check if pointers are the same
   if (arr1 == arr2)
-    return 1;
-
+      return 1;
+  
   // Check if either array is NULL
   if (arr1 == NULL || arr2 == NULL)
-    return 0;
-
+      return 0;
+  
   // Compare each element
   for (size_t i = 0; i < length; i++) {
-    if (arr1[i] != arr2[i])
-      return 0;
+      if (arr1[i] != arr2[i])
+          return 0;
   }
-
+  
   return 1;
 }
 
@@ -210,7 +210,7 @@ void test_objectives() {
   // Get initial objective count
   unsigned int initial_objectives = stateNumObj(0, s);
 
-  vertex_t obj = stateObj(0, s)[0];
+  vertex_t obj = stateObj(0,s)[0];
   // Create a move to an objective
   struct move_t move;
   move.c = 0;
@@ -219,7 +219,7 @@ void test_objectives() {
 
   // Apply move
   struct data_t *data = newState(move, s);
-
+  
   // Verify player position
   assert(statePos(0, s) == obj);
 
@@ -231,7 +231,7 @@ void test_objectives() {
            "function works correctly.\n");
   }
 
-  assert(stateObj(0, s)[0] != obj);
+  assert(stateObj(0,s)[0] != obj);
 
   // Revert move
   revertState(s, data);
@@ -239,7 +239,7 @@ void test_objectives() {
   // Verify objective count is restored
   assert(stateNumObj(0, s) == initial_objectives);
 
-  assert(stateObj(0, s)[initial_objectives - 1] == obj);
+  assert(stateObj(0,s)[initial_objectives-1] == obj);
 
   // Clean up
   freeData(data);

@@ -3,7 +3,8 @@
 #include <dlfcn.h>
 
 // global variable holding the player created by 'initialize'
-struct player_t *p;
+unsigned int id;
+struct state_t *s;
 
 //----------------------------------------------------------------
 
@@ -25,19 +26,21 @@ char const *get_player_name() { return "Aziz"; }
  */
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  p = (struct player_t *)malloc(sizeof(struct player_t));
-  initializeCommon(p, player_id, graph);
+  id = player_id;
+  s = initState(graph);
+  free_graph(graph);
 }
 
 enum move_type_t optimalChoice() {
-  if (!p->remaining_walls ||
-      p->adversary_num_remaining_objectives > p->num_remaining_objectives)
+  if (!stateNumWalls(id,s) ||
+      stateNumObj(!id,s) > stateNumObj(id,s))
     return MOVE;
 
+  gsl_spmatrix_uint *t = stateMatrix(s);
   size_t player_closestObjective_distance =
-      distance(p->position, player_closestObjective(p), p->g->t);
+      distance(statePos(id, s), closestObjective(id, s), t);
   size_t adversary_closestObjective_distance =
-      distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
+      distance(statePos(!id, s), closestObjective(!id, s), t);
 
   if (player_closestObjective_distance > adversary_closestObjective_distance) {
     return WALL;
@@ -46,27 +49,28 @@ enum move_type_t optimalChoice() {
 }
 
 vertex_t optimalVertex() {
-  vertex_t obj = player_closestObjective(p);
-  vertex_t *player_shortestPath = shortestPath(p->position, obj, p->g->t);
+  gsl_spmatrix_uint *t = stateMatrix(s);
+  vertex_t obj = closestObjective(id,s);
+  vertex_t *player_shortestPath = shortestPath(statePos(id,s), obj, t);
   vertex_t choice = player_shortestPath[1];
-  if (choice == p->adversary_position) {
-    if (p->adversary_position == obj) {
-      vertex_t *neighbor = neighbors(obj, p->g->t);
+  if (choice == statePos(!id, s)) {
+    if (statePos(!id, s) == obj) {
+      vertex_t *neighbor = neighbors(obj, t);
       choice = neighbor[0];
       free(neighbor);
     } else {
       choice = player_shortestPath[2];
     }
   }
-
   free(player_shortestPath);
   return choice;
 };
 
 struct edge_t *optimalEdge() {
-  vertex_t objective = adversary_closestObjective(p);
+  gsl_spmatrix_uint *t = stateMatrix(s);
+  vertex_t objective = closestObjective(!id,s);
   vertex_t *adversary_shortestPath =
-      shortestPath(p->adversary_position, objective, p->g->t);
+      shortestPath(statePos(!id,s), objective, t);
 
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
 
@@ -75,31 +79,25 @@ struct edge_t *optimalEdge() {
 
     vertex_t start = adversary_shortestPath[i];
     vertex_t chosen_edge = adversary_shortestPath[i + 1];
-    vertex_t *adv_neighbors = neighbors(start, p->g->t);
-    enum dir_t a, b;
+    vertex_t *adv_neighbors = neighbors(start, t);
 
     edges[0].fr = start;
     edges[0].to = chosen_edge;
     edges[1].fr = start;
     size_t j = 0;
-    while (adv_neighbors[j] != p->g->t->size1) {
-      if (areNeighbors(adv_neighbors[j], chosen_edge, p->g->t)) {
+    while (adv_neighbors[j] != t->size1) {
+      if (areNeighbors(adv_neighbors[j], chosen_edge, t)) {
         edges[1].to = adv_neighbors[j];
-        a = set_csr(p->g->t, start, edges[0].to, WALL_DIR);
-        b = set_csr(p->g->t, start, edges[1].to, WALL_DIR);
-        if (hasValidPathToAllObjectives(
-                p->color, p->position, p->remaining_objectives,
-                p->num_remaining_objectives, p->adversary_position,
-                p->adversary_remaining_objectives,
-                p->adversary_num_remaining_objectives, p->g)) {
-          a = set_csr(p->g->t, start, edges[0].to, a);
-          b = set_csr(p->g->t, start, edges[1].to, b);
+        struct data_t *oldData = newState(makeWall(id,start,chosen_edge,adv_neighbors[i]),s);
+        if (hasValidPathToAllObjectives(s)) {
+          revertState(s,oldData);
+          freeData(oldData);
           free(adv_neighbors);
           free(adversary_shortestPath);
           return edges;
         }
-        a = set_csr(p->g->t, start, edges[0].to, a);
-        b = set_csr(p->g->t, start, edges[1].to, b);
+        revertState(s,oldData);
+        freeData(oldData);
       }
       j++;
     }
@@ -119,13 +117,9 @@ struct edge_t *optimalEdge() {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  assert(p != NULL);
-  assert(p->g->t != NULL);
-  assert(p->position < p->g->t->size1);
-
-  update(previous_move, p);
+  freeData(newState(previous_move, s));
   struct move_t next_move;
-  next_move.c = p->color;
+  next_move.c = id;
   enum move_type_t op_choice = optimalChoice(previous_move);
 
   if (op_choice == MOVE) {
@@ -142,18 +136,17 @@ struct move_t play(const struct move_t previous_move) {
       next_move.t = WALL;
       next_move.e[0] = e[0];
       next_move.e[1] = e[1];
-      p->remaining_walls--;
       free(e);
       printf(
           "\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-          COLOR(p->color), LETTER(p->color), RESET_COLOR, next_move.e[0].fr,
+          COLOR(id), LETTER(id), RESET_COLOR, next_move.e[0].fr,
           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
     }
   } else {
     next_move.t = NO_TYPE;
   }
 
-  update(next_move, p);
+  freeData(newState(next_move, s));
   return next_move;
 }
 
@@ -163,4 +156,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() { finalizeCommon(p); }
+void finalize() { freeState(s); }

@@ -15,7 +15,7 @@
 // ======================================================================
 
 // STATE: Represents the complete game state
-struct state_t {
+struct stateMM_t {
   // Players positions on the board
   vertex_t max; // Position of player (MAX)
   vertex_t min; // Position of opponent (MIN)
@@ -45,20 +45,20 @@ struct journey_t {
   vertex_t *path;  // Array of vertices representing the shortest path
 };
 
-int is_sentinel(const struct state_t state);
+int is_sentinel(const struct stateMM_t state);
 
-extern const struct state_t sentinel;
+extern const struct stateMM_t sentinel;
 
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 struct journey_t *makeJourney(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 void freeJourney(struct journey_t *j);
-struct journey_t *closestJourney(int id, struct state_t *s);
+struct journey_t *closestJourney(int id, struct stateMM_t *s);
 int count_neighbors(const gsl_spmatrix_uint *t, vertex_t v);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
-int newState(struct state_t *new, struct move_t move,
-             const struct state_t *old);
-void freeStateContents(struct state_t *s);
-void freeState(struct state_t *s);
-void freeStateArray(struct state_t *states);
+int newStateMM(struct stateMM_t *new, struct move_t move,
+             const struct stateMM_t *old);
+void freeStateContents(struct stateMM_t *s);
+void freeStateMM(struct stateMM_t *s);
+void freeStateArray(struct stateMM_t *states);
 
 #endif // _MinMax_
