@@ -475,7 +475,7 @@ vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
 
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
-struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -558,7 +558,7 @@ struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
 }
 
 // Generate both wall and move actions
-struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *all_ChildrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -659,7 +659,7 @@ struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
 }
 
 // Strategic child state generation based on game situation
-struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
@@ -683,7 +683,7 @@ struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct stateMM_t *s, int depth, int id, int alpha, int beta) {
+int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha, int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
