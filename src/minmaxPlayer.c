@@ -11,6 +11,7 @@
 
 #include "minmaxPlayer.h"
 
+
 // ======================================================================
 // Global variable for the player
 // ======================================================================
@@ -22,7 +23,17 @@ const struct stateMM_t sentinel = {.max = UINT_MAX};
 int is_sentinel(const struct stateMM_t state) {
   return (state.max == sentinel.max);
 }
-
+void cpy(struct move_t *dst,struct move_t *src){
+  dst->c=src->c;
+  dst->t=src->t;
+  if(src->t == WALL){
+    dst->e[0]=src->e[0];
+    dst->e[1]=src->e[1];
+  }
+  else if(src->t=MOVE){
+    dst->m=src->m;
+  }
+}
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val);
 // {
@@ -129,7 +140,7 @@ void freeJourney(struct journey_t *j) {
 }
 
 // Finds the closest objective for a player in the given state
-struct journey_t *closestJourney(int id, struct stateMM_t *s) {
+struct journey_t *closestJourney(unsigned int id, struct stateMM_t *s) {
   // Get player start and origin based on MIN/MAX id
   unsigned int numObjectives =
       (id == MIN) ? s->a_numObjectives : s->p_numObjectives;
@@ -467,7 +478,7 @@ vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
 
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
-struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -522,7 +533,7 @@ struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
     if ((d == direction || d == prev_dir(direction) ||
          d == next_dir(direction)) &&
         (neighbors_arr[i] != ((id == MAX) ? s->min : s->max))) {
-      struct move_t move = {.t = MOVE, .c = !id, .m = neighbors_arr[i]};
+      struct move_t move = {.t = MOVE, .c = id, .m = neighbors_arr[i]};
 
       if (!newStateMM(&result[index], move, s)) {
         // Handle failure in newState
@@ -549,7 +560,7 @@ struct stateMM_t *Move_ChildrenStates(int id, struct stateMM_t *s) {
 }
 
 // Generate both wall and move actions
-struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *all_ChildrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL || s->t == NULL) {
     return NULL; // Safety check
   }
@@ -650,7 +661,7 @@ struct stateMM_t *all_ChildrenStates(int id, struct stateMM_t *s) {
 }
 
 // Strategic child state generation based on game situation
-struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
+struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
@@ -674,13 +685,13 @@ struct stateMM_t *childrenStates(int id, struct stateMM_t *s) {
 // id: current player (MAX or MIN)
 // depth: search depth remaining
 // alpha, beta: pruning bounds
-int MinMax(struct stateMM_t *s, int depth, int id, int alpha, int beta) {
+int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha, int beta) {
   if (s == NULL || s->t == NULL) {
     return 0; // Safety check
   }
 
   // Base cases: reached leaf node or game over
-  if (depth == 0 || s->p_numObjectives == 0 || s->a_numObjectives == 0) {
+  if (depth == 0 || (s->p_numObjectives == 0 && s->max == s->p_origin) || (s->a_numObjectives == 0 && s->min == s->a_origin)) {
     return evaluate_state(s);
   }
 

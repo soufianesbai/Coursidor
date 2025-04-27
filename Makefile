@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client: xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1.so strategy1_3.so strategy1_2.so #MinMax.so
+client: xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1.so strategy1_3.so strategy1_2.so MinMax.so
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
