@@ -36,11 +36,9 @@ int isValid(pos p, int m) {
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
-
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
-
 pos nextPos(pos p, int m) {
   pos next;
   int limit_q;

@@ -92,4 +92,7 @@ void finalizeCommon(struct player_t *p);
 #define WALLSRANOUT 5
 int validAction(unsigned int id, struct move_t move, struct state_t *s);
 
+double heuristique(vertex_t start, vertex_t objective, int m);
+size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m);
+
 #endif // COMMON_H
