@@ -207,6 +207,13 @@ int evaluate_state(struct stateMM_t *s) {
     return 0;
   }
 
+  if ((s->p_numObjectives == 0 && s->max == s->p_origin)){
+    return INT_MAX;
+  }
+  if ((s->a_numObjectives == 0 && s->min == s->a_origin)){
+    return INT_MIN;
+  }
+
   int max_distance = (int)pj->distance;
   int min_distance = (int)aj->distance;
   int distance_diff =
@@ -229,25 +236,18 @@ int evaluate_state(struct stateMM_t *s) {
     advancement_bonus = 30;
   }
 
-  // Bonus for endgame: prioritize finishing when few objectives remain
-  int endgame_bonus = 0;
-  if (s->p_numObjectives <= 1) {
-    endgame_bonus = 100;
-  }
-
   // Weighting factors for different components of evaluation
   const int WEIGHT_OBJECTIVES = 10000; // Primary goal is completing objectives
   const int WEIGHT_DISTANCE = 80;      // Path length to next objective
   const int WEIGHT_MOBILITY = 30;      // Freedom of movement
   const int WEIGHT_WALLS = 50;         // Available walls for tactical blocking
   const int WEIGHT_ADVANCEMENT = 40;   // Bonus for being close to objectives
-  const int WEIGHT_ENDGAME = 60;       // Bonus for endgame situations
 
   // Calculate weighted score
   int score =
       WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff +
       WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
-      WEIGHT_ADVANCEMENT * advancement_bonus + WEIGHT_ENDGAME * endgame_bonus;
+      WEIGHT_ADVANCEMENT * advancement_bonus;
 
   // Clean up
   freeJourney(pj);
@@ -690,7 +690,9 @@ int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha,
   }
 
   // Base cases: reached leaf node or game over
-  if (depth == 0 || s->p_numObjectives == 0 || s->a_numObjectives == 0) {
+  if (depth == 0 ||
+      (id == MAX && s->p_numObjectives == 0 && s->max == s->p_origin) ||
+      (id == MIN && s->a_numObjectives == 0 && s->min == s->a_origin)) {
     return evaluate_state(s);
   }
 
@@ -844,7 +846,7 @@ struct move_t play(const struct move_t previous_move) {
   update(previous_move, p);
 
   // Use Minimax with a fixed search depth of 3
-  struct move_t next_move = find_best_move(p, 3);
+  struct move_t next_move = find_best_move(p, 5);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
