@@ -38,7 +38,7 @@ enum move_type_t optimalChoice() {
       distance(p->position, player_closestObjective(p), p->g->t);
   size_t adversary_closestObjective_distance =
       distance(p->adversary_position, adversary_closestObjective(p), p->g->t);
-
+  printf("player: %ld, adv: %ld",player_closestObjective_distance,adversary_closestObjective_distance);
   if (player_closestObjective_distance > adversary_closestObjective_distance) {
     return WALL;
   }
