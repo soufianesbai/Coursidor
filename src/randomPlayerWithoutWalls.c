@@ -3,7 +3,8 @@
 #include <dlfcn.h>
 
 // global variable holding the player created by 'initialize'
-struct player_t *p;
+unsigned int id;
+struct state_t *s;
 
 //----------------------------------------------------------------
 
@@ -25,8 +26,9 @@ char const *get_player_name() { return "justWalls"; }
  */
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  p = (struct player_t *)malloc(sizeof(struct player_t));
-  initializeCommon(p, player_id, graph);
+  id = player_id;
+  s = initState(graph);
+  free_graph(graph);
 }
 
 enum move_type_t optimalChoice(const struct move_t previous_move) {
@@ -38,31 +40,35 @@ enum move_type_t optimalChoice(const struct move_t previous_move) {
 vertex_t optimalVertex(const struct move_t previous_move) {
   // version simple : renvoie un sommet accessible & vide
   (void)previous_move;
-  vertex_t *possibilities = neighbors(p->position, p->g->t);
-  vertex_t *adversary_possibilities = neighbors(p->adversary_position, p->g->t);
+  vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
+  int i = 0;
+  while (possibilities[i] != stateMatrix(s)->size1)
+    printf(" / %u ", possibilities[i++]);
+  printf("\n");
+  vertex_t *adversary_possibilities =
+      neighbors(statePos(!id, s), stateMatrix(s));
   vertex_t choice;
   size_t count = 0;
   size_t count2 = 0;
-  while (possibilities[count] != p->g->t->size1) {
+  while (possibilities[count] != stateMatrix(s)->size1) {
     count++;
   }
-  while (adversary_possibilities[count2] != p->g->t->size1) {
+  while (adversary_possibilities[count2] != stateMatrix(s)->size1) {
     count2++;
   }
   if (count) {
     int chosen = 0;
     while (!chosen) {
       int i = rand() % count;
-      if (possibilities[i] != p->adversary_position) {
+      if (possibilities[i] != statePos(!id, s)) {
         choice = possibilities[i];
         chosen = 1;
       } else {
         i = rand() % count2;
-        if (adversary_possibilities[i] != p->position) {
+        if (adversary_possibilities[i] != statePos(id, s)) {
           choice = adversary_possibilities[i];
           chosen = 1;
-          printf("player %s%c%s jumped\n", COLOR(p->color), LETTER(p->color),
-                 RESET_COLOR);
+          printf("player %s%c%s jumped\n", COLOR(id), LETTER(id), RESET_COLOR);
         }
       }
     }
@@ -73,7 +79,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   free(possibilities);
   free(adversary_possibilities);
   printf("\nno new position was found !\n");
-  return p->position;
+  return statePos(id, s);
 }
 // fonction non utilisée dans la version simple
 struct edge_t *optimalEdge(const struct move_t previous_move) {
@@ -90,30 +96,21 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  assert(p != NULL);
-  assert(p->g->t != NULL);
-  assert(p->position < p->g->t->size1);
+  freeData(newState(previous_move, s));
 
-  update(previous_move, p);
   struct move_t next_move;
-  next_move.c = p->color;
+  next_move.c = id;
   enum move_type_t op_choice = optimalChoice(previous_move);
-
   if (op_choice == MOVE) {
     vertex_t op_vertex = optimalVertex(previous_move);
     next_move.t = MOVE;
+    printf("returned %u \n", op_vertex);
     next_move.m = op_vertex;
-  } else if (op_choice == WALL) {
-    struct edge_t *e = optimalEdge(previous_move);
-    next_move.t = WALL;
-    next_move.e[0] = e[0];
-    next_move.e[1] = e[1];
-    p->remaining_walls--;
   } else {
     next_move.t = NO_TYPE;
   }
 
-  update(next_move, p);
+  freeData(newState(next_move, s));
   return next_move;
 }
 
@@ -123,4 +120,4 @@ struct move_t play(const struct move_t previous_move) {
 * - every allocation done during the calls to `initialize` and `play`
 *   functions must have been freed
 */
-void finalize() { finalizeCommon(p); }
+void finalize() { freeState(s); }

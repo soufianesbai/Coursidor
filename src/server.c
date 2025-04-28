@@ -1,4 +1,5 @@
 #include "common.h"
+#include "state.h"
 #include <dlfcn.h>
 #include <getopt.h>
 #include <stdio.h>
@@ -70,37 +71,50 @@ void initialize_game(struct graph_t *graph1, struct graph_t *graph2) {
   initialize2(1, graph2);
 }
 
+// Function to clean up the game
+void finalize_game() {
+  finalize1();
+  finalize2();
+}
+
+char *resultToString(int i) {
+  if (i == VALID)
+    return "VALID";
+  if (i == WRONGID)
+    return "WRONGID";
+  if (i == INVALIDMOVE)
+    return "INVALIDMOVE";
+  if (i == INVALIDWALL)
+    return "INVALIDWALL";
+  if (i == WALLSRANOUT)
+    return "WALLSRANOUT";
+  return "NONE";
+}
+
 // Function to simulate the game
-void game(int seed, int max, struct graph_t **g, int verbose) {
+void game(int seed, int max, struct graph_t *g, struct state_t *state,
+          int verbose) {
   srand(seed);
   int max_iterations = max;
   struct move_t move = {.c = NO_COLOR, .t = NO_TYPE};
 
   int winner = 0;
   int current = rand() % 2;
-  vertex_t players[NUM_PLAYERS] = {g[0]->start[0], g[0]->start[1]};
-
-  unsigned int num_obj[2] = {g[0]->num_objectives, g[1]->num_objectives};
-  vertex_t *objectives[2];
-  objectives[0] = (vertex_t *)malloc(num_obj[0] * sizeof(vertex_t));
-  objectives[1] = (vertex_t *)malloc(num_obj[1] * sizeof(vertex_t));
-  memcpy(objectives[0], g[0]->objectives, sizeof(vertex_t) * num_obj[0]);
-  memcpy(objectives[1], g[1]->objectives, sizeof(vertex_t) * num_obj[1]);
 
   printf("first player : %s%c%s\n", COLOR(current), LETTER(current),
          RESET_COLOR);
+
   printf("player 1 : %s%c%s\nplayer 2 : %s%c%s\n\n", COLOR(0), LETTER(0),
          RESET_COLOR, COLOR(1), LETTER(1), RESET_COLOR);
 
   if (verbose) {
     printf("Initial state:\n");
-    visualize_graph(g, num_obj, players);
+    visualize_graph(
+        g, (unsigned int[2]){stateNumObj(0, state), stateNumObj(1, state)},
+        (vertex_t[2]){statePos(0, state), statePos(1, state)});
     printf("\n------------------\n");
   }
 
-  // while (max && is_valid_action(move,,players[current],
-  // objectives[current],num_obj[current],players[current==0?1:0],objectives[current==0?1:0],num_obj[current==0?1:0],g[current])
-  // && !winner) {
   while (max) {
     switch (current) {
     case 0:
@@ -112,22 +126,25 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
       break;
     }
 
-    if (move.t == MOVE) {
-      players[current] = move.m;
-      if (checkObjective(players[current], objectives[current],
-                         &(num_obj[current]))) {
-        printf("Player %s%c%s has reached objective : %u\n", COLOR(current),
-               LETTER(current), RESET_COLOR, players[current]);
-      }
+    int r = validAction(current, move, state);
+    freeData(newState(move, state));
+    if (verbose)
+      visualize_graph(
+          g, (unsigned int[2]){stateNumObj(0, state), stateNumObj(1, state)},
+          (vertex_t[2]){statePos(0, state), statePos(1, state)});
+
+    if (r != VALID) {
+      winner = 1;
+      printf("Player %s%c%s have won! (reason : Adversary foul - %s)\n",
+             COLOR(!current), LETTER(!current), RESET_COLOR, resultToString(r));
+      break;
     }
 
-    if (verbose)
-      visualize_graph(g, num_obj, players);
-
-    if (num_obj[current] == 0 && players[current] == g[0]->start[current]) {
+    if (stateNumObj(current, state) == 0 &&
+        statePos(current, state) == stateStart(current, state)) {
       winner = 1;
-      printf("Player %s%c%s have won!\n", COLOR(current), LETTER(current),
-             RESET_COLOR);
+      printf("Player %s%c%s have won! (reason : all objectives checked)\n",
+             COLOR(current), LETTER(current), RESET_COLOR);
       break;
     }
 
@@ -137,19 +154,10 @@ void game(int seed, int max, struct graph_t **g, int verbose) {
   if (!winner) {
     printf("\nmax (%d) iterations done !\n", max_iterations);
     printf("remaining objectives for player %s%c%s : %u\n", PLAYER1_COLOR,
-           LETTER(0), RESET_COLOR, num_obj[0]);
+           LETTER(0), RESET_COLOR, stateNumObj(0, state));
     printf("remaining objectives for player %s%c%s : %u\n", PLAYER2_COLOR,
-           LETTER(1), RESET_COLOR, num_obj[1]);
+           LETTER(1), RESET_COLOR, stateNumObj(1, state));
   }
-
-  free(objectives[0]);
-  free(objectives[1]);
-}
-
-// Function to clean up the game
-void finalize_game() {
-  finalize1();
-  finalize2();
 }
 
 int main(int argc, char *argv[]) {
@@ -185,8 +193,8 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "strategy1_2.so";
-  char lib2[100] = "strategy1_3.so";
+  char lib1[100] = "MinMax.so";
+  char lib2[100] = "strategy1_2.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {
@@ -203,12 +211,16 @@ int main(int argc, char *argv[]) {
 
   struct graph_t *graph1 = graph_create(type, m);
   struct graph_t *graph2 = graph_create(type, m);
+  struct graph_t *graph = graph_create(type, m);
 
   initialize_game(graph1, graph2);
 
-  struct graph_t *g[2] = {graph1, graph2};
+  struct state_t *state = initState(graph);
 
-  game(seed, max, g, verbose);
+  game(seed, max, graph, state, verbose);
+
+  free_graph(graph);
+  freeState(state);
 
   finalize_game();
 

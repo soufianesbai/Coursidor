@@ -4,10 +4,22 @@
 #include <math.h>
 #include <stdio.h>
 
-// fonctions auxiliaires graph Triangulaire
-typedef struct {
-  int q, r;
-} pos;
+gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
+  if (A == NULL)
+    return NULL;
+
+  gsl_spmatrix_uint *B =
+      gsl_spmatrix_uint_alloc_nzmax(A->size1, A->size2, A->nzmax, A->sptype);
+  if (B == NULL)
+    return NULL;
+
+  if (gsl_spmatrix_uint_memcpy(B, A) != GSL_SUCCESS) {
+    gsl_spmatrix_uint_free(B);
+    return NULL;
+  }
+
+  return B;
+}
 
 int isValid(pos p, int m) {
   int limit_l = -p.r;
@@ -24,11 +36,9 @@ int isValid(pos p, int m) {
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
-
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
-
 pos nextPos(pos p, int m) {
   pos next;
   int limit_q;
@@ -62,6 +72,49 @@ pos nextPos(pos p, int m) {
     return next;
   }
 }
+
+// unsigned int sum(int fr, int to) {
+//   if (fr < to)
+//     return 0;
+//   unsigned int s = 0;
+//   for (int i = fr; i <= to; i++) {
+//     s += i;
+//   }
+//   return s;
+// }
+
+// int index(unsigned int value, unsigned int t[], int size) {
+//   for (int i = 0; i < size; i++) {
+//     if (value <= t[i]) {
+//       if (i==0)
+//         return i;
+//       return i-1;
+//     }
+//   }
+//   return size - 1;
+// }
+
+// pos point_to_pos(vertex_t v, int m) {
+//   pos p;
+//   unsigned int last = sum(m, 2 * m - 1);
+//   if (v <= last) {
+//     unsigned int values[m] = {0};
+//     values[0] = m;
+//     for (int i = 1; i < m; i++) {
+//       values[i] = values[i - 1] + m + i;
+//     }
+//     int j = index(v, values, m);
+//     p.r = j;
+//     if (values[j] == v){
+//       p.q = m-1;
+//       return p;
+//     }
+//     else{
+//       p.q = v - t[i] - m;
+//       return p;
+//     }
+//   }
+// }
 
 pos *sommetVoisins(pos p) {
   pos *n = malloc(6 * sizeof(pos));
@@ -366,18 +419,18 @@ void free_graph(struct graph_t *graph) {
   }
 }
 
-void visualize_graph(struct graph_t **g, unsigned int obj[2],
+void visualize_graph(struct graph_t *g, unsigned int obj[2],
                      vertex_t *players) {
   int m;
-  if (g[0]->type == TRIANGULAR)
-    m = -1 * (g[0]->num_edges - 3 * g[0]->num_vertices - 3) / 6;
+  if (g->type == TRIANGULAR)
+    m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
   else
     m = -1;
 
   printf("\nplayer %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(0), LETTER(0), RESET_COLOR, obj[0], g[0]->start[0], players[0]);
+         COLOR(0), LETTER(0), RESET_COLOR, obj[0], g->start[0], players[0]);
   printf("player %s%c%s \nremaining objectives: %u, start %u, position %u\n",
-         COLOR(1), LETTER(1), RESET_COLOR, obj[1], g[1]->start[1], players[1]);
+         COLOR(1), LETTER(1), RESET_COLOR, obj[1], g->start[1], players[1]);
 
   if (m == -1) {
     printf("this graph type visualiser not implemented yet\n");
@@ -385,15 +438,15 @@ void visualize_graph(struct graph_t **g, unsigned int obj[2],
   }
   /*
   print the graphe in the shape :
-        V0 -- V1
-      V2 -- V3 -- V4
-        V5 -- V6
+  V0 -- V1
+  V2 -- V3 -- V4
+  V5 -- V6
   for m = 2 for example
   */
 
   pos pos = {0, 0};
   int space;
-  for (unsigned int i = 0; i < g[0]->t->size1; i++) {
+  for (unsigned int i = 0; i < g->t->size1; i++) {
     if ((pos.r <= m - 1 && pos.q != -pos.r) ||
         (pos.r > (m - 1) && pos.q != -m + 1)) {
       space = 0;

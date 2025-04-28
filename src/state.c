@@ -1,0 +1,281 @@
+#include "state.h"
+#include <assert.h>
+#include <string.h>
+
+// STATE: Represents the complete game state
+struct state_t {
+  vertex_t p[NUM_PLAYERS];
+
+  vertex_t *objectives[NUM_PLAYERS];
+  vertex_t start[NUM_PLAYERS];
+  unsigned int numObjectives[NUM_PLAYERS];
+  unsigned int numWalls[NUM_PLAYERS];
+  enum dir_t directions[NUM_PLAYERS];
+
+  gsl_spmatrix_uint *t;
+
+  struct move_t move;
+};
+
+struct data_t {
+  vertex_t p;
+  enum dir_t dir;
+  struct move_t oldMove;
+  enum dir_t d[2];
+  int onObjective;
+};
+
+int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
+                   unsigned int *n) {
+  // checking if we are on one of the remaining objectives
+  unsigned int k = *n;
+  for (unsigned int i = 0; i < k; i++) {
+    if (remaining_objectives[i] == pos) {
+      for (unsigned int j = i; j < (k - 1); j++) {
+        remaining_objectives[j] = remaining_objectives[j + 1];
+      }
+      *n = k - 1;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
+                   enum dir_t val) {
+  if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
+    fprintf(stderr, "Invalid indices or NULL matrix.\n");
+    return NUM_DIRS;
+  }
+  unsigned int row_start = mat->p[i];
+  unsigned int row_end = mat->p[i + 1];
+  for (unsigned int k = row_start; k < row_end; k++) {
+    if ((vertex_t)(mat->i[k]) == j &&
+        mat->data[k] != val) { // Found the edge (i, j)
+      unsigned int old_val = mat->data[k];
+      mat->data[k] = val;
+      set_csr(mat, j, i, val);
+      return old_val;
+    }
+  }
+  return val;
+}
+
+enum dir_t findDirectionTwice(vertex_t to, unsigned int id, struct state_t *s) {
+
+  enum dir_t d0 = s->directions[id];
+  enum dir_t d1 = next_dir(s->directions[id]);
+  enum dir_t d2 = prev_dir(s->directions[id]);
+  vertex_t fr = s->p[id];
+  vertex_t fr0 = UINT_MAX;
+  vertex_t fr1 = UINT_MAX;
+  vertex_t fr2 = UINT_MAX;
+  for (int i = s->t->p[fr]; i < s->t->p[fr + 1]; i++) {
+    if (s->t->data[i] == d0) {
+      fr0 = s->t->i[i];
+    }
+    if (s->t->data[i] == d1) {
+      fr1 = s->t->i[i];
+    }
+    if (s->t->data[i] == d2) {
+      fr2 = s->t->i[i];
+    }
+  }
+  if (fr0 != UINT_MAX) {
+    enum dir_t d = gsl_spmatrix_uint_get(s->t, fr0, to);
+    if (d == d0)
+      return d0;
+  }
+  if (fr1 != UINT_MAX) {
+    enum dir_t d = gsl_spmatrix_uint_get(s->t, fr1, to);
+    if (d == d1)
+      return d1;
+  }
+  if (fr2 != UINT_MAX) {
+    enum dir_t d = gsl_spmatrix_uint_get(s->t, fr2, to);
+    if (d == d2)
+      return d2;
+  }
+  return NO_EDGE;
+}
+
+enum dir_t findDirectionThree(vertex_t to, unsigned int id, struct state_t *s) {
+  enum dir_t d0 = s->directions[id];
+  vertex_t fr = s->p[id];
+  vertex_t fr1 = UINT_MAX;
+  vertex_t fr2 = UINT_MAX;
+  for (int i = s->t->p[fr]; i < s->t->p[fr + 1]; i++) {
+    if (s->t->data[i] == d0) {
+      fr1 = s->t->i[i];
+    }
+  }
+  if (fr1 == UINT_MAX) {
+    return NO_EDGE;
+  }
+  for (int i = s->t->p[fr1]; i < s->t->p[fr1 + 1]; i++) {
+    if (s->t->data[i] == d0) {
+      fr2 = s->t->i[i];
+    }
+  }
+  if (fr2 == UINT_MAX) {
+    return NO_EDGE;
+  }
+  enum dir_t d = gsl_spmatrix_uint_get(s->t, fr2, to);
+  if (d == d0) {
+    return d0;
+  }
+  return NO_EDGE;
+}
+
+enum dir_t findDirectionJump(vertex_t to, unsigned int id, struct state_t *s) {
+  vertex_t fr = s->p[id];
+  vertex_t adv = s->p[!id];
+  assert(gsl_spmatrix_uint_get(s->t, fr, adv) != WALL_DIR &&
+         gsl_spmatrix_uint_get(s->t, fr, adv) != NO_EDGE);
+  return gsl_spmatrix_uint_get(s->t, adv, to);
+}
+// still needs to be checked
+enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
+  assert(s->p[id] != to);
+
+  enum dir_t d = gsl_spmatrix_uint_get(s->t, s->p[id], to);
+  if (d == WALL_DIR || d == NO_EDGE) {
+    d = findDirectionTwice(to, id, s);
+  }
+  if (d == NO_EDGE) {
+    d = findDirectionThree(to, id, s);
+  }
+  if (d == NO_EDGE) {
+    d = findDirectionJump(to, id, s);
+  }
+  assert(d != NO_EDGE && d != WALL_DIR);
+  return d;
+}
+
+struct state_t *initState(struct graph_t *g) {
+
+  int m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
+
+  struct state_t *s = malloc(sizeof(*s));
+
+  memcpy(s->p, g->start, NUM_PLAYERS * sizeof(vertex_t));
+
+  memcpy(s->start, g->start, NUM_PLAYERS * sizeof(vertex_t));
+
+  s->numObjectives[0] = g->num_objectives;
+  s->numObjectives[1] = g->num_objectives;
+
+  s->objectives[0] = malloc(g->num_objectives * sizeof(vertex_t));
+  s->objectives[1] = malloc(g->num_objectives * sizeof(vertex_t));
+  memcpy(s->objectives[0], g->objectives, g->num_objectives * sizeof(vertex_t));
+  memcpy(s->objectives[1], g->objectives, g->num_objectives * sizeof(vertex_t));
+
+  s->directions[0] = 0;
+  s->directions[1] = 0;
+
+  s->t = gsl_spmatrix_uint_clone(g->t);
+
+  s->numWalls[0] = g->num_edges / (m * m) - 1;
+  s->numWalls[1] = g->num_edges / (m * m) - 1;
+
+  s->move.t = NO_TYPE;
+
+  return s;
+}
+
+// function for getting basic infos
+
+gsl_spmatrix_uint *stateMatrix(struct state_t *s) { return s->t; }
+vertex_t statePos(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->p[id];
+}
+
+enum dir_t stateDir(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->directions[id];
+}
+vertex_t *stateObj(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->objectives[id];
+}
+vertex_t stateStart(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->start[id];
+}
+unsigned int stateNumObj(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->numObjectives[id];
+}
+unsigned int stateNumWalls(unsigned int id, struct state_t *s) {
+  assert(id <= 1);
+  return s->numWalls[id];
+}
+/////////////////////////////////////////////////////////////////////////////
+
+// assumes the move respects the gamerules
+struct data_t *newState(struct move_t move, struct state_t *old) {
+  struct data_t *x = malloc(sizeof(*x));
+  x->oldMove = old->move;
+  // Apply move effects on the new state
+  switch (move.t) {
+  case MOVE:
+    x->p = old->p[move.c];
+    x->dir = old->directions[move.c];
+    old->directions[move.c] = findDirection(move.m, move.c, old);
+    old->p[move.c] = move.m;
+    x->onObjective = checkObjective(old->p[move.c], old->objectives[move.c],
+                                    &(old->numObjectives[move.c]));
+    break;
+  case WALL:
+    old->numWalls[move.c]--;
+    x->d[0] = set_csr(old->t, move.e[0].fr, move.e[0].to, WALL_DIR);
+    x->d[1] = set_csr(old->t, move.e[1].fr, move.e[1].to, WALL_DIR);
+    break;
+  case NO_TYPE:
+    break;
+  }
+  // Record the move that led to this state
+  old->move = move;
+  return x;
+}
+
+void revertState(struct state_t *s, struct data_t *oldData) {
+  if (s->move.t == NO_TYPE) {
+    return;
+  }
+  struct move_t move = s->move;
+  switch (move.t) {
+  case MOVE:
+    s->p[move.c] = oldData->p;
+    s->directions[move.c] = oldData->dir;
+    if (oldData->onObjective) {
+      (s->objectives[move.c])[s->numObjectives[move.c]++] = move.m;
+    }
+    break;
+  case WALL:
+    s->numWalls[move.c]++;
+    set_csr(s->t, move.e[0].fr, move.e[0].to, oldData->d[0]);
+    set_csr(s->t, move.e[1].fr, move.e[1].to, oldData->d[1]);
+    break;
+  case NO_TYPE:
+    break;
+  }
+  s->move = oldData->oldMove;
+}
+
+void setDir(unsigned int id, struct state_t *s, enum dir_t d) {
+  assert(id <= 1);
+  s->directions[id] = d;
+}
+// Free memory allocated for a state
+void freeState(struct state_t *s) {
+  if (s) {
+    free(s->objectives[0]);
+    free(s->objectives[1]);
+    gsl_spmatrix_uint_free(s->t);
+    free(s);
+  }
+}
+
+void freeData(struct data_t *d) { free(d); }

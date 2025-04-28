@@ -3,6 +3,7 @@
 
 #include "graph.h"
 #include "move.h"
+#include "state.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -22,11 +23,8 @@ struct player_t {
   struct graph_t *g;
   int m;
 };
-
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
-
-enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
-                   enum dir_t val);
+gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 
 void print_csr_arrays(const gsl_spmatrix_uint *t);
 
@@ -38,11 +36,6 @@ void initializeCommon(struct player_t *p, unsigned int player_id,
 const char *direction_to_string(enum dir_t dir);
 
 enum dir_t get_direction(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
-
-void update(const struct move_t previous_move, struct player_t *p);
-
-int checkObjective(vertex_t pos, vertex_t *remaining_objectives,
-                   unsigned int *n);
 
 struct edge_t *edgesCompressed(gsl_spmatrix_uint *t);
 
@@ -56,46 +49,50 @@ vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type);
 
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
-int isValidWall(struct edge_t e1, struct edge_t e2, gsl_spmatrix_uint *t);
+int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t);
+
+struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2);
+
+struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2);
 
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
-vertex_t player_closestObjective(struct player_t *p);
+vertex_t closestObjective(unsigned int id, struct state_t *s);
 
-vertex_t adversary_closestObjective(struct player_t *p);
-vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to,
-                                 vertex_t opponent_pos, enum dir_t start_dir,
-                                 gsl_spmatrix_uint *t);
-size_t distance_GameRules(vertex_t fr, vertex_t to, vertex_t opponent_pos,
-                          enum dir_t start_dir, gsl_spmatrix_uint *t);
+vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                                 struct state_t *s);
 
-vertex_t playerClosestObjective_GameRules(struct player_t *p);
-vertex_t adversaryClosestObjective_GameRules(struct player_t *p);
+size_t distance_GameRules(vertex_t fr, vertex_t to, unsigned int id,
+                          struct state_t *s);
 
-int hasValidPathToAllObjectives(enum player_color_t c, vertex_t p, vertex_t *o,
-                                unsigned int n_o, vertex_t a, vertex_t *a_o,
-                                unsigned int n_a_o, struct graph_t *g);
+vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s);
 
-int can_jump(vertex_t player_pos, vertex_t opponent_pos, gsl_spmatrix_uint *t);
+int hasValidPathToAllObjectives(struct state_t *s);
 
-vertex_t *valid_moves(vertex_t player_pos, vertex_t adver_pos,
-                      enum dir_t previous_dir, gsl_spmatrix_uint *t);
+int can_jump(struct state_t *);
 
-int is_valid_move(vertex_t u, vertex_t player_pos, vertex_t adver_pos,
-                  enum dir_t previous_dir, gsl_spmatrix_uint *t);
+vertex_t *valid_moves(unsigned int id, struct state_t *s);
 
-int is_valid_action(struct move_t move, enum dir_t previous_dir, vertex_t p,
-                    vertex_t *o, unsigned int n_o, vertex_t a, vertex_t *a_o,
-                    unsigned int n_a_o, struct graph_t *g);
-
-int is_accessible(vertex_t u, vertex_t player_pos, gsl_spmatrix_uint *t);
+int is_valid_move(vertex_t u, unsigned int id, struct state_t *s);
 
 void dotfile(char *name, gsl_spmatrix_uint *t);
 
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 
+pos point_to_pos(vertex_t v, int m);
+
 void finalizeCommon(struct player_t *p);
+
+#define VALID 1
+#define WRONGID 2
+#define INVALIDMOVE 3
+#define INVALIDWALL 4
+#define WALLSRANOUT 5
+int validAction(unsigned int id, struct move_t move, struct state_t *s);
+
+double heuristique(vertex_t start, vertex_t objective, int m);
+size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m);
 
 #endif // COMMON_H

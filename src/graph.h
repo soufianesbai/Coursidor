@@ -56,11 +56,16 @@ struct graph_t {
   vertex_t *objectives;        // Objectives of the graph
 };
 
+// fonctions auxiliaires graph Triangulaire
+typedef struct {
+  int q, r; // q: column
+} pos;
+vertex_t posToIndex(pos p, int m);
+
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *);
-void visualize_graph(struct graph_t **g, unsigned int obj[2],
-                     vertex_t *players);
-
+void visualize_graph(struct graph_t *g, unsigned int obj[2], vertex_t *players);
+gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 // Macros for visualisation
 #define PLAYER1_COLOR "\033[0;32m"
 #define PLAYER2_COLOR "\033[0;31m"

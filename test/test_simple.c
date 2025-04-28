@@ -1,4 +1,4 @@
-#include "../src/common.h"
+#include "common.h"
 #include <assert.h>
 #include <dlfcn.h>
 
@@ -105,10 +105,6 @@ void test_graph_triangulaire() {
   printf("OK\n");
 }
 
-// mafyash li idirhom f graph.h hhhh
-typedef struct {
-  int q, r;
-} pos;
 pos nextPos(pos p, int m);
 vertex_t posToIndex(pos p, int m);
 //----------------
@@ -281,30 +277,77 @@ void test_distance_et_shortestPath_Tringulaire() {
   printf("OK\n");
 }
 
-void test_valid_moves() {
+// void test_valid_moves() {
+//   printf("%s\t", __func__);
+//   struct graph_t *graph = graph_create(0, 2);
+//   struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+//   initializeCommon(p, 0, graph);
+//   print_csr_arrays(p->g->t);
+//   printf("adversary position: %d", p->adversary_position);
+//   printf("\n(player_pos, previous_dir): accessible_vertices\n");
+//   for (unsigned int i = 0; i < 7; i++) {
+//     if (i == p->adversary_position)
+//       continue;
+//     for (int j = 1; j < 7; j++) {
+//       p->position = i;
+//       printf("\n(%d, %s): ", i, direction_to_string(j));
+//       vertex_t *vertices = valid_moves(i, p->adversary_position, j, p->g->t);
+//       size_t k = 0;
+//       while (vertices[k] != p->g->t->size1) {
+//         printf("%d ", vertices[k]);
+//         k++;
+//       }
+//       free(vertices);
+//     }
+//   }
+//   finalizeCommon(p);
+// }
+
+void test_point_to_pos() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(0, 2);
-  struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
-  initializeCommon(p, 0, graph);
-  print_csr_arrays(p->g->t);
-  printf("adversary position: %d", p->adversary_position);
-  printf("\n(player_pos, previous_dir): accessible_vertices\n");
-  for (unsigned int i = 0; i < 7; i++) {
-    if (i == p->adversary_position)
-      continue;
-    for (int j = 1; j < 7; j++) {
-      p->position = i;
-      printf("\n(%d, %s): ", i, direction_to_string(j));
-      vertex_t *vertices = valid_moves(i, p->adversary_position, j, p->g->t);
-      size_t k = 0;
-      while (vertices[k] != p->g->t->size1) {
-        printf("%d ", vertices[k]);
-        k++;
-      }
-      free(vertices);
+  struct graph_t *graph = graph_create(0, 3);
+  // struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
+  // initializeCommon(p, 0, graph);
+  vertex_t v1 = 6;
+  vertex_t v2 = 3;
+  vertex_t v3 = 11;
+  vertex_t v4 = 0;
+  vertex_t v5 = 16;
+  pos p1 = point_to_pos(v1, 3);
+  pos p2 = point_to_pos(v2, 3);
+  pos p3 = point_to_pos(v3, 3);
+  pos p4 = point_to_pos(v4, 3);
+  pos p5 = point_to_pos(v5, 3);
+  assert(p1.q == 2);
+  assert(p2.q == -1);
+  assert(p3.q == 2);
+  assert(p4.q == 0);
+  assert(p1.r == 1);
+  assert(p2.r == 1);
+  assert(p3.r == 2);
+  assert(p4.r == 0);
+  printf(" for %d : (%d , %d) \n", v5, p5.q, p5.r);
+  for (vertex_t i = 0; i < graph->t->size1; i++) {
+    assert(i == posToIndex(point_to_pos(i, 5), 5));
+  }
+  printf("OK\n");
+  // finalizeCommon(p);
+  free_graph(graph);
+}
+
+void test_heuristiqueM() {
+  printf("%s\t", __func__);
+  struct graph_t *g = graph_create(0, 4);
+  for (vertex_t i = 0; i < g->t->size1; i++) {
+    for (vertex_t j = i + 1; j < g->t->size1; j++) {
+      // printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n", i, j,
+      //        heuristiqueSmart(i, j, 4), distance(i, j, g->t));
+      // printf("(%u => %u) heuristiqueM : %lu\n", i, j,
+      //        heuristiqueSmart(i, j, 4));
     }
   }
-  finalizeCommon(p);
+  free_graph(g);
+  printf("OK\n");
 }
 
 int main() {
@@ -313,6 +356,8 @@ int main() {
   test_graph_triangulaire();
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
-  test_valid_moves();
+  // test_valid_moves();
+  test_point_to_pos();
+  test_heuristiqueM();
   return 0;
 }
