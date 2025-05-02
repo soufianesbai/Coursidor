@@ -843,8 +843,8 @@ size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
   int dqp = (dq > 0) ? dq : -dq;
   int dr = a.r - b.r;
   int drp = (dr > 0) ? dr : -dr;
-  vertex_t upperlimit =
-      (vertex_t)((m + 2) * (m - 1) + (((m - 2) * (m - 1)) / 2));
+  // vertex_t upperlimit =
+  //     (vertex_t)((m + 2) * (m - 1) + (((m - 2) * (m - 1)) / 2));
   if (a.r == b.r) {
     return (size_t)dqp;
   }

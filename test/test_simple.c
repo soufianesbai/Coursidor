@@ -336,9 +336,9 @@ void test_heuristiqueM() {
   struct graph_t *g = graph_create(0, 4);
   for (vertex_t i = 0; i < g->t->size1; i++) {
     for (vertex_t j = i + 1; j < g->t->size1; j++) {
-      printf("(%u (%d,%d) => %u (%d,%d)) heuristiqueM : %lu\n", i,
-             indexToPos(i, 4).q, indexToPos(i, 4).r, j, indexToPos(j, 4).q,
-             indexToPos(j, 4).r, heuristiqueSmart(i, j, 4));
+      // printf("(%u (%d,%d) => %u (%d,%d)) heuristiqueM : %lu\n", i,
+      //        indexToPos(i, 4).q, indexToPos(i, 4).r, j, indexToPos(j, 4).q,
+      //        indexToPos(j, 4).r, heuristiqueSmart(i, j, 4));
       assert(heuristiqueSmart(i, j, 4) == heuristiqueSmart(j, i, 4));
     }
   }
