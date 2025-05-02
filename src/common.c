@@ -843,26 +843,27 @@ size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
   int dqp = (dq > 0) ? dq : -dq;
   int dr = a.r - b.r;
   int drp = (dr > 0) ? dr : -dr;
-  vertex_t upperlimit = (vertex_t)((m + 2) * (m-1) + (((m-2) * (m-1)) / 2));
+  vertex_t upperlimit =
+      (vertex_t)((m + 2) * (m - 1) + (((m - 2) * (m - 1)) / 2));
   if (a.r == b.r) {
     return (size_t)dqp;
   }
   if (a.q == b.q || a.q + a.r == b.q + b.r) {
     return (size_t)drp;
   }
-  pos x = {.q=a.q,.r = b.r};
-  pos x1 = {.q=b.q,.r = a.r};
+  pos x = {.q = a.q, .r = b.r};
+  pos x1 = {.q = b.q, .r = a.r};
   int delta = a.q + a.r - b.q - b.r;
-  pos x2 = {.q=a.q - delta,.r = a.r};
-  pos x3 = {.q=a.q,.r = a.r - delta};
-  pos x4 = {.q=a.q - dq ,.r = a.r + dq};
-  pos x5 = {.q=a.q - dr ,.r = a.r + dr};
-  pos t[6] = {x,x1,x2,x3,x4,x5};
+  pos x2 = {.q = a.q - delta, .r = a.r};
+  pos x3 = {.q = a.q, .r = a.r - delta};
+  pos x4 = {.q = a.q - dq, .r = a.r + dq};
+  pos x5 = {.q = a.q - dr, .r = a.r + dr};
+  pos t[6] = {x, x1, x2, x3, x4, x5};
   size_t min = SIZE_MAX;
   for (int i = 0; i < 6; i++) {
-    if(isValid(t[i], m)){
-      size_t d = heuristiqueSmart(start,posToIndex(t[i],m),m) + 
-      heuristiqueSmart(posToIndex(t[i],m),objective,m);
+    if (isValid(t[i], m)) {
+      size_t d = heuristiqueSmart(start, posToIndex(t[i], m), m) +
+                 heuristiqueSmart(posToIndex(t[i], m), objective, m);
       if (d < min) {
         min = d;
       }

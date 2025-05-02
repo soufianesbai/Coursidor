@@ -75,10 +75,10 @@ pos nextPos(pos p, int m) {
   }
 }
 
-pos indexToPos(vertex_t k,int m){
-  pos p= {0,0};
+pos indexToPos(vertex_t k, int m) {
+  pos p = {0, 0};
   for (vertex_t i = 0; i < k; i++) {
-    p = nextPos(p,m);
+    p = nextPos(p, m);
   }
   return p;
 }

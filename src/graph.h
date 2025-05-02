@@ -60,7 +60,8 @@ struct graph_t {
 typedef struct {
   int q, r; // q: column
 } pos;
-vertex_t posToIndex(pos p, int m);pos indexToPos(vertex_t k,int m);
+vertex_t posToIndex(pos p, int m);
+pos indexToPos(vertex_t k, int m);
 
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *);
