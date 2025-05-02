@@ -134,6 +134,7 @@ enum dir_t findDirectionJump(vertex_t to, unsigned int id, struct state_t *s) {
          gsl_spmatrix_uint_get(s->t, fr, adv) != NO_EDGE);
   return gsl_spmatrix_uint_get(s->t, adv, to);
 }
+
 // still needs to be checked
 enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
   assert(s->p[id] != to);

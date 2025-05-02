@@ -39,11 +39,13 @@ vertex_t posToIndex(pos p, int m) {
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
+#include <assert.h>
 pos nextPos(pos p, int m) {
   pos next;
   int limit_q;
 
   if (!isValid(p, m)) {
+    assert(isValid(p, m));
     printf("Error: Invalid position (%d,%d)\n", p.r, p.q);
     next.r = -m;
     next.q = -m;
@@ -71,6 +73,14 @@ pos nextPos(pos p, int m) {
     }
     return next;
   }
+}
+
+pos indexToPos(vertex_t k,int m){
+  pos p= {0,0};
+  for (vertex_t i = 0; i < k; i++) {
+    p = nextPos(p,m);
+  }
+  return p;
 }
 
 // unsigned int sum(int fr, int to) {

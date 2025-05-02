@@ -60,7 +60,7 @@ struct graph_t {
 typedef struct {
   int q, r; // q: column
 } pos;
-vertex_t posToIndex(pos p, int m);
+vertex_t posToIndex(pos p, int m);pos indexToPos(vertex_t k,int m);
 
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m);
 void free_graph(struct graph_t *);
@@ -72,5 +72,6 @@ gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 #define RESET_COLOR "\033[0m"
 #define COLOR(i) (i ? PLAYER1_COLOR : PLAYER2_COLOR)
 #define LETTER(i) (i ? 'B' : 'A')
+int isValid(pos p, int m);
 
 #endif // _CORS_GRAPH_H_

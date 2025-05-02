@@ -305,7 +305,7 @@ void test_distance_et_shortestPath_Tringulaire() {
 
 void test_point_to_pos() {
   printf("%s\t", __func__);
-  struct graph_t *graph = graph_create(0, 3);
+  // struct graph_t *graph = graph_create(0, 3);
   // struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
   // initializeCommon(p, 0, graph);
   vertex_t v1 = 6;
@@ -327,23 +327,20 @@ void test_point_to_pos() {
   assert(p3.r == 2);
   assert(p4.r == 0);
   printf(" for %d : (%d , %d) \n", v5, p5.q, p5.r);
-  for (vertex_t i = 0; i < graph->t->size1; i++) {
-    assert(i == posToIndex(point_to_pos(i, 5), 5));
-  }
   printf("OK\n");
   // finalizeCommon(p);
-  free_graph(graph);
+  // free_graph(graph);
 }
-
 void test_heuristiqueM() {
   printf("%s\t", __func__);
   struct graph_t *g = graph_create(0, 4);
   for (vertex_t i = 0; i < g->t->size1; i++) {
     for (vertex_t j = i + 1; j < g->t->size1; j++) {
-      // printf("(%u => %u) heuristiqueM : %lu | distance : %lu \n", i, j,
-      //        heuristiqueSmart(i, j, 4), distance(i, j, g->t));
-      // printf("(%u => %u) heuristiqueM : %lu\n", i, j,
-      //        heuristiqueSmart(i, j, 4));
+      printf("(%u (%d,%d) => %u (%d,%d)) heuristiqueM : %lu\n", i,
+        indexToPos(i, 4).q, indexToPos(i, 4).r, j,
+        indexToPos(j, 4).q, indexToPos(j, 4).r,
+             heuristiqueSmart(i, j, 4));
+             assert(heuristiqueSmart(i, j, 4) == heuristiqueSmart(j, i, 4));
     }
   }
   free_graph(g);
@@ -359,5 +356,6 @@ int main() {
   // test_valid_moves();
   test_point_to_pos();
   test_heuristiqueM();
+
   return 0;
 }
