@@ -213,7 +213,7 @@ struct move_t play(const struct move_t previous_move) {
       next_move.m = path[i];
       bool = 1;
     }
-    if (path[i] == dest){
+    if (path[i] == dest) {
       break;
     }
     i++;
