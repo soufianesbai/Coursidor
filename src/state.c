@@ -155,7 +155,7 @@ enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
 
 struct state_t *initState(struct graph_t *g) {
 
-  int m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
+  // int m = -1 * (g->num_edges - 3 * g->num_vertices - 3) / 6;
 
   struct state_t *s = malloc(sizeof(*s));
 
@@ -176,8 +176,8 @@ struct state_t *initState(struct graph_t *g) {
 
   s->t = gsl_spmatrix_uint_clone(g->t);
 
-  s->numWalls[0] = g->num_edges / (m * m) - 1;
-  s->numWalls[1] = g->num_edges / (m * m) - 1;
+  s->numWalls[0] = UINT_MAX;
+  s->numWalls[1] = UINT_MAX;
 
   s->move.t = NO_TYPE;
 

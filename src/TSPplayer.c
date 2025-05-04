@@ -198,20 +198,23 @@ struct move_t play(const struct move_t previous_move) {
   next_move.t = MOVE;
   tsp_result_t result =
       solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s), distance);
-  printf("Optimal TSP path: ");
-  for (int i = 0; result.path[i] != UINT_MAX; i++) {
-    printf("%u ", result.path[i]);
-  }
+  // printf("Optimal TSP path: ");
+  // for (int i = 0; result.path[i] != UINT_MAX; i++) {
+  //   printf("%u ", result.path[i]);
+  // }
   vertex_t st = statePos(id, s);
   vertex_t dest =
       result.path[0] == UINT_MAX ? stateStart(id, s) : result.path[0];
   vertex_t *path = shortestPath(st, dest, stateMatrix(s));
   int i = 0;
   int bool = 1;
-  while (path[i - 1] != dest) {
+  while (1) {
     if (is_valid_move(path[i], id, s)) {
       next_move.m = path[i];
       bool = 1;
+    }
+    if (path[i] == dest){
+      break;
     }
     i++;
   }
