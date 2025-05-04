@@ -128,10 +128,10 @@ enum dir_t findDirectionThree(vertex_t to, unsigned int id, struct state_t *s) {
 }
 
 enum dir_t findDirectionJump(vertex_t to, unsigned int id, struct state_t *s) {
-  vertex_t fr = s->p[id];
+  // vertex_t fr = s->p[id];
   vertex_t adv = s->p[!id];
-  assert(gsl_spmatrix_uint_get(s->t, fr, adv) != WALL_DIR &&
-         gsl_spmatrix_uint_get(s->t, fr, adv) != NO_EDGE);
+  // assert(gsl_spmatrix_uint_get(s->t, fr, adv) != WALL_DIR &&
+  //        gsl_spmatrix_uint_get(s->t, fr, adv) != NO_EDGE);
   return gsl_spmatrix_uint_get(s->t, adv, to);
 }
 

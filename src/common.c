@@ -649,7 +649,9 @@ vertex_t *valid_moves(unsigned int id, struct state_t *s) {
 
 // fonction pour vérifier si le move vers le sommets donée est valide
 int is_valid_move(vertex_t u, unsigned int id, struct state_t *s) {
-
+  if (u == statePos(id, s) || u == statePos(!id, s)) {
+    return 0;
+  }
   vertex_t *acc_vertices = valid_moves(id, s);
   int i = 0;
   gsl_spmatrix_uint *t = stateMatrix(s);
