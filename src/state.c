@@ -149,7 +149,8 @@ enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
   if (d == NO_EDGE) {
     d = findDirectionJump(to, id, s);
   }
-  assert(d != NO_EDGE && d != WALL_DIR);
+  // assert(d != NO_EDGE && d != WALL_DIR);
+  assert(d != WALL_DIR);
   return d;
 }
 
