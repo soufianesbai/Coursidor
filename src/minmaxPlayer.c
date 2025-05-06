@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "minmaxPlayer.h"
 
@@ -194,6 +195,14 @@ int evaluate_state(struct stateMM_t *s) {
     return 0; // Safety check
   }
 
+  // Win conditions (highest priority)
+  if (s->p_numObjectives == 0 && s->max == s->p_origin) {
+    return INT_MAX - 1; // MAX player wins
+  }
+  if (s->a_numObjectives == 0 && s->min == s->a_origin) {
+    return INT_MIN + 1; // MIN player wins
+  }
+
   // Calculate shortest paths for both players
   struct journey_t *pj = closestJourney(MAX, s);
   struct journey_t *aj = closestJourney(MIN, s);
@@ -207,18 +216,7 @@ int evaluate_state(struct stateMM_t *s) {
     return 0;
   }
 
-  // Detect win conditions
-  if ((s->p_numObjectives == 0 && s->max == s->p_origin)) {
-    freeJourney(pj);
-    freeJourney(aj);
-    return INT_MAX;
-  }
-  if ((s->a_numObjectives == 0 && s->min == s->a_origin)) {
-    freeJourney(pj);
-    freeJourney(aj);
-    return INT_MIN;
-  }
-
+  // Basic metrics
   int max_distance = (int)pj->distance;
   int min_distance = (int)aj->distance;
   int distance_diff = min_distance - max_distance;
@@ -229,28 +227,35 @@ int evaluate_state(struct stateMM_t *s) {
   int opp_mobility = count_neighbors(s->t, s->min);
   int mobility_diff = my_mobility - opp_mobility;
   int wall_diff = (int)s->p_numWalls - (int)s->a_numWalls;
-  int advancement_bonus = 0;
 
-  if (max_distance <= 3) {
-    advancement_bonus = 30;
+  // Consider progress toward objectives (relative to starting conditions)
+  int original_objectives =
+      (s->p_numObjectives + s->a_numObjectives) / 2; // Estimate
+  int progress_factor = original_objectives - s->p_numObjectives;
+
+  // Endgame strategy - prioritize rushing home if all objectives completed
+  int endgame_bonus = 0;
+  if (s->p_numObjectives == 0) {
+    endgame_bonus =
+        5000 / (max_distance + 1); // Higher bonus for closer to home
   }
 
   // Clean up memory before calculating final score
   freeJourney(pj);
   freeJourney(aj);
 
-  // Weights for evaluation
-  const int WEIGHT_OBJECTIVES = 10000;
-  const int WEIGHT_DISTANCE = 80;
-  const int WEIGHT_MOBILITY = 30;
-  const int WEIGHT_WALLS = 50;
-  const int WEIGHT_ADVANCEMENT = 40;
+  // Weights for evaluation (adjusted for improved balance)
+  const int WEIGHT_OBJECTIVES = 15000;
+  const int WEIGHT_DISTANCE = 100;
+  const int WEIGHT_MOBILITY = 50;
+  const int WEIGHT_WALLS = 80;
+  const int WEIGHT_PROGRESS = 300;
 
-  // Calculate weighted score
+  // Calculate weighted score with dynamic weighting
   int score = WEIGHT_OBJECTIVES * objective_diff +
               WEIGHT_DISTANCE * distance_diff +
               WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff +
-              WEIGHT_ADVANCEMENT * advancement_bonus;
+              WEIGHT_PROGRESS * progress_factor + endgame_bonus;
 
   return score;
 }
@@ -473,6 +478,98 @@ vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
 // Generating child states (possible moves): Moves and Walls
 // ======================================================================
 
+vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
+  if (!s || !s->t)
+    return NULL;
+
+  vertex_t player_pos = (id == MAX ? s->max : s->min);
+  vertex_t adversary = (id == MAX ? s->min : s->max);
+  enum dir_t previous_dir = stateDir(id, (struct state_t *)s); // cast if needed
+  gsl_spmatrix_uint *t = s->t;
+
+  // Allocate worst-case size (all vertices + sentinel)
+  vertex_t *accessible = malloc(sizeof(vertex_t) * (t->size1 + 1));
+  if (!accessible)
+    return NULL;
+  size_t count = 0;
+  // Track added vertices
+  bool *added = calloc(t->size1, sizeof(bool));
+  if (!added) {
+    free(accessible);
+    return NULL;
+  }
+
+  // 1. Straight line up to 3 steps
+  vertex_t from = player_pos;
+  vertex_t current = from;
+  for (int depth = 0; depth < 3; depth++) {
+    vertex_t next = t->size1;
+    for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+      if ((enum dir_t)t->data[k] == previous_dir &&
+          (vertex_t)t->i[k] != adversary) {
+        next = t->i[k];
+        break;
+      }
+    }
+    if (next == t->size1 || distance(from, next, t) == SIZE_MAX)
+      break;
+    if (!added[next]) {
+      accessible[count++] = next;
+      added[next] = true;
+    }
+    current = next;
+  }
+
+  // 2. +/-30 degrees up to 2 steps each
+  for (int turn = -1; turn <= 1; turn += 2) {
+    enum dir_t dir = (previous_dir + turn + NUM_DIRS) % NUM_DIRS;
+    current = from;
+    for (int depth = 0; depth < 2; depth++) {
+      vertex_t next = t->size1;
+      for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+        if ((enum dir_t)t->data[k] == dir && (vertex_t)t->i[k] != adversary) {
+          next = t->i[k];
+          break;
+        }
+      }
+      if (next == t->size1 || distance(from, next, t) == SIZE_MAX)
+        break;
+      if (!added[next]) {
+        accessible[count++] = next;
+        added[next] = true;
+      }
+      current = next;
+    }
+  }
+
+  // 3. All remaining neighbors
+  for (size_t k = t->p[from]; k < t->p[from + 1]; k++) {
+    if (t->data[k] == WALL_DIR)
+      continue;
+    vertex_t nb = t->i[k];
+    if (nb != adversary && !added[nb] && distance(from, nb, t) != SIZE_MAX) {
+      accessible[count++] = nb;
+      added[nb] = true;
+    }
+  }
+
+  // 4. Jump over adversary if possible
+  if (can_jump((struct state_t *)s)) {
+    for (size_t k = t->p[adversary]; k < t->p[adversary + 1]; k++) {
+      vertex_t adj = t->i[k];
+      if (adj != from && !added[adj] && distance(from, adj, t) != SIZE_MAX) {
+        accessible[count++] = adj;
+        added[adj] = true;
+      }
+    }
+  }
+
+  // Sentinel
+  accessible[count] = t->size1;
+  free(added);
+  return accessible;
+}
+
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
 struct stateMM_t *Move_ChildrenStates(unsigned int id, struct stateMM_t *s) {
@@ -664,20 +761,104 @@ struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
     return NULL; // Safety check
   }
 
-  // Choose strategy based on objective counts:
-  // - If ahead, focus on movement to complete objectives quickly
-  // - If behind, consider all moves including walls to slow opponent
-  if ((id == MAX &&
-       (s->a_numObjectives >= s->p_numObjectives || s->p_numWalls > 0)) ||
-      (id == MIN &&
-       (s->p_numObjectives >= s->a_numObjectives || s->a_numWalls > 0)))
+  // Current player and opponent positions
+  vertex_t pos = (id == MAX) ? s->max : s->min;
+  vertex_t opp_pos = (id == MAX) ? s->min : s->max;
+
+  // Get player's shortest path to nearest objective
+  struct journey_t *my_path = closestJourney(id, s);
+  // Get opponent's shortest path to nearest objective
+  struct journey_t *opp_path = closestJourney(!id, s);
+
+  if (!my_path || !opp_path) {
+    if (my_path)
+      freeJourney(my_path);
+    if (opp_path)
+      freeJourney(opp_path);
+    return all_ChildrenStates(id, s); // Default to all moves
+  }
+
+  // Strategic decision factors
+  int my_remaining_objs = (id == MAX) ? s->p_numObjectives : s->a_numObjectives;
+  int opp_remaining_objs =
+      (id == MAX) ? s->a_numObjectives : s->p_numObjectives;
+  int my_distance = my_path->distance;
+  int opp_distance = opp_path->distance;
+  int my_walls = (id == MAX) ? s->p_numWalls : s->a_numWalls;
+
+  // Clean up paths
+  freeJourney(my_path);
+  freeJourney(opp_path);
+
+  // Strategic decision making:
+  // 1. If opponent is closer to finishing (fewer objectives or shorter
+  // distance)
+  //    and we have walls, use walls to slow them down
+  // 2. If we're ahead, focus on movement to complete objectives quickly
+  // 3. If all objectives completed, rush to origin
+
+  if (my_remaining_objs == 0) {
+    // All objectives completed - focus on movement to origin
     return Move_ChildrenStates(id, s);
-  return all_ChildrenStates(id, s);
+  } else if ((opp_remaining_objs < my_remaining_objs ||
+              (opp_remaining_objs == my_remaining_objs &&
+               opp_distance < my_distance)) &&
+             my_walls > 0) {
+    // Opponent is ahead - consider walls
+    return all_ChildrenStates(id, s);
+  } else {
+    // We're ahead or equal - focus on efficient movement
+    return Move_ChildrenStates(id, s);
+  }
 }
 
 // ======================================================================
 // Minimax Algorithm with Alpha-Beta Pruning
 // ======================================================================
+// Sort moves by initial evaluation for better alpha-beta pruning
+void sort_states_by_value(struct stateMM_t *states, unsigned int id) {
+  if (!states)
+    return;
+
+  // Count states
+  int count = 0;
+  while (!is_sentinel(states[count])) {
+    count++;
+  }
+
+  if (count <= 1)
+    return; // No need to sort
+
+  // Calculate initial values for each state
+  int *values = malloc(sizeof(int) * count);
+  if (!values)
+    return;
+
+  for (int i = 0; i < count; i++) {
+    values[i] = evaluate_state(&states[i]);
+  }
+
+  // Bubble sort states based on their values (better moves first)
+  for (int i = 0; i < count - 1; i++) {
+    for (int j = 0; j < count - i - 1; j++) {
+      // For MAX, sort in descending order; for MIN, sort in ascending order
+      if ((id == MAX && values[j] < values[j + 1]) ||
+          (id == MIN && values[j] > values[j + 1])) {
+        // Swap values
+        int temp_val = values[j];
+        values[j] = values[j + 1];
+        values[j + 1] = temp_val;
+
+        // Swap states (deep copy required)
+        struct stateMM_t temp_state = states[j];
+        states[j] = states[j + 1];
+        states[j + 1] = temp_state;
+      }
+    }
+  }
+
+  free(values);
+}
 
 // Minimax algorithm with alpha-beta pruning
 // id: current player (MAX or MIN)
@@ -701,6 +882,9 @@ int MinMax(struct stateMM_t *s, int depth, unsigned int id, int alpha,
   if (!children) {
     return evaluate_state(s); // No moves available
   }
+
+  // Sort moves for better alpha-beta pruning
+  sort_states_by_value(children, id);
 
   int best_val = (id == MAX) ? INT_MIN : INT_MAX;
 
