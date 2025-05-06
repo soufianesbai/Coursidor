@@ -4,11 +4,11 @@
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stddef.h> // Necessary for gsl
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 
 #include "minmaxPlayer.h"
 
@@ -484,15 +484,15 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
 
   vertex_t player_pos = (id == MAX ? s->max : s->min);
   vertex_t adversary = (id == MAX ? s->min : s->max);
-  enum dir_t previous_dir = stateDir(id, (struct state_t *)s); // cast if needed
+  enum dir_t previous_dir = stateDir(id, (struct state_t *)s);
   gsl_spmatrix_uint *t = s->t;
 
-  // Allocate worst-case size (all vertices + sentinel)
-  vertex_t *accessible = malloc(sizeof(vertex_t) * (t->size1 + 1));
+  vertex_t *accessible =
+      malloc(sizeof(vertex_t) * (t->size1 + 1)); // +1 for sentinel
   if (!accessible)
     return NULL;
+
   size_t count = 0;
-  // Track added vertices
   bool *added = calloc(t->size1, sizeof(bool));
   if (!added) {
     free(accessible);
@@ -504,7 +504,9 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
   vertex_t current = from;
   for (int depth = 0; depth < 3; depth++) {
     vertex_t next = t->size1;
-    for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+    size_t start = t->p[(size_t)current];
+    size_t end = t->p[(size_t)current + 1];
+    for (size_t k = start; k < end; k++) {
       if ((enum dir_t)t->data[k] == previous_dir &&
           (vertex_t)t->i[k] != adversary) {
         next = t->i[k];
@@ -526,7 +528,9 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
     current = from;
     for (int depth = 0; depth < 2; depth++) {
       vertex_t next = t->size1;
-      for (size_t k = t->p[current]; k < t->p[current + 1]; k++) {
+      size_t start = t->p[(size_t)current];
+      size_t end = t->p[(size_t)current + 1];
+      for (size_t k = start; k < end; k++) {
         if ((enum dir_t)t->data[k] == dir && (vertex_t)t->i[k] != adversary) {
           next = t->i[k];
           break;
@@ -543,7 +547,9 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
   }
 
   // 3. All remaining neighbors
-  for (size_t k = t->p[from]; k < t->p[from + 1]; k++) {
+  size_t start = t->p[(size_t)from];
+  size_t end = t->p[(size_t)from + 1];
+  for (size_t k = start; k < end; k++) {
     if (t->data[k] == WALL_DIR)
       continue;
     vertex_t nb = t->i[k];
@@ -555,7 +561,9 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
 
   // 4. Jump over adversary if possible
   if (can_jump((struct state_t *)s)) {
-    for (size_t k = t->p[adversary]; k < t->p[adversary + 1]; k++) {
+    size_t start_adv = t->p[(size_t)adversary];
+    size_t end_adv = t->p[(size_t)adversary + 1];
+    for (size_t k = start_adv; k < end_adv; k++) {
       vertex_t adj = t->i[k];
       if (adj != from && !added[adj] && distance(from, adj, t) != SIZE_MAX) {
         accessible[count++] = adj;
@@ -566,6 +574,7 @@ vertex_t *valid_movesMM(unsigned int id, struct stateMM_t *s) {
 
   // Sentinel
   accessible[count] = t->size1;
+
   free(added);
   return accessible;
 }
@@ -760,10 +769,6 @@ struct stateMM_t *childrenStates(unsigned int id, struct stateMM_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
-
-  // Current player and opponent positions
-  vertex_t pos = (id == MAX) ? s->max : s->min;
-  vertex_t opp_pos = (id == MAX) ? s->min : s->max;
 
   // Get player's shortest path to nearest objective
   struct journey_t *my_path = closestJourney(id, s);
