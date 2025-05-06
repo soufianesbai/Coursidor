@@ -235,7 +235,13 @@ struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
   m.e[1].to = f2;
   return m;
 }
-
+struct move_t makeMove(int id, vertex_t to) {
+  struct move_t m;
+  m.c = id;   // Player making the move
+  m.t = MOVE; // Move type is movement
+  m.m = to;   // Target vertex for the move
+  return m;
+}
 int validAction(unsigned int id, struct move_t move, struct state_t *s) {
 
   if (move.c != id) {
@@ -378,12 +384,115 @@ vertex_t closestObjective(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
+vertex_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t jmp,gsl_spmatrix_uint*t) {
+  if (prevDir == NO_EDGE) {
+    vertex_t *n = neighbors(fr, t);
+    vertex_t *acc = (vertex_t *)malloc(7 * sizeof(vertex_t));
+    int i;
+    for(i = 0; n[i] != t->size1; i++) {
+      if(n[i] == jmp) continue;
+      acc[i] = n[i];
+    }
+    acc[i] = t->size1;
+    free(n);
+    return acc;
+  }
+  int count = 0;
+
+  vertex_t current = fr;
+
+  vertex_t *accessible = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
+
+  // Tableau pour savoir quels voisins ont déjà été ajoutés
+  vertex_t added[t->size1];
+  for (size_t i = 0; i < t->size1; i++) {
+    added[i] = 0;
+  }
+
+  // 1. Recherche dans la même direction jusqu'à 3 sommets
+  for (int depth = 0; depth < 3; depth++) {
+    vertex_t next = t->size1;
+
+    for (int k = t->p[current]; k < t->p[current + 1]; k++) {
+      if ((enum dir_t)t->data[k] == prevDir &&
+          (vertex_t)t->i[k] != jmp) {
+        next = t->i[k];
+        break;
+      }
+    }
+
+    if (next == t->size1) {
+      break;
+    }
+    else{
+      accessible[count++] = next;
+      added[next] = 1;
+    }
+
+    current = next;
+  }
+
+  // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
+  // direction
+  for (int i = -1; i <= 1; i += 2) {
+    enum dir_t direction = (prevDir + i + NUM_DIRS) % NUM_DIRS;
+
+    current = fr;
+    for (int depth = 0; depth < 2; depth++) {
+      vertex_t next = t->size1;
+
+      for (int k = t->p[current]; k < t->p[current + 1]; k++) {
+        if ((enum dir_t)t->data[k] == direction &&
+            (vertex_t)t->i[k] != jmp) {
+          next = t->i[k];
+          break;
+        }
+      }
+
+      if (next == t->size1) {
+        break;
+      }
+      else{
+        accessible[count++] = next;
+        added[next] = 1;
+      }
+
+      current = next;
+    }
+  }
+
+  // 3. Ajouter tous les voisins voisins restants non pris en compte
+  for (int k = t->p[fr]; k < t->p[fr + 1]; k++) {
+    if (t->data[k] == WALL_DIR)
+      continue;
+    vertex_t neighbor = t->i[k];
+    if (!added[neighbor] && neighbor != jmp) {
+      accessible[count++] = neighbor;
+      added[neighbor] = 1;
+    }
+  }
+
+  // 4. Recherche des adversaires adjacents et possibilité de saut
+  if (areNeighbors(fr,jmp, t)) {
+    // Trouver les cases adjacentes à l'adversaire
+    for (int k = t->p[jmp]; k < t->p[jmp + 1]; k++) {
+      if (t->data[k] == WALL_DIR)
+        continue;
+      vertex_t adjacent = t->i[k];
+      if (adjacent != fr && !added[adjacent]) {
+        accessible[count++] = adjacent;
+        added[adjacent] = 1;
+      }
+    }
+  }
+  accessible[count] = t->size1;
+  return accessible;
+}
 vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
                                  struct state_t *s) {
 
-  // vertex_t opponent_pos = statePos(id,s);
   enum dir_t start_dir = stateDir(id, s);
-  gsl_spmatrix_uint *t = stateMatrix(s);
+  gsl_spmatrix_uint *t = stateMatrix(s);  
 
   if (fr >= t->size1 || to >= t->size1) {
     return NULL;
@@ -417,7 +526,7 @@ vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
     vertex_t current = queue[front++];
     visited[current] = 1;
 
-    vertex_t *accessibles = valid_moves(id, s);
+    vertex_t *accessibles = accessibleFrom(current, dir_from[current], statePos(!id,s), t);
     for (int i = 0; accessibles[i] != t->size1; i++) {
       vertex_t next = accessibles[i];
 
@@ -541,110 +650,10 @@ int can_jump(struct state_t *s) {
 
 // Fonction pour trouver les voisins dans la même direction, ou à +30° et -30°
 // jusqu'à 2 sommets, puis ajouter les voisins restants non pris en compte(en
-// verifie aussi les murs(donc si accessible ou pas))
+// verifie aussi les murs(donc si accessible ou pas))4
 vertex_t *valid_moves(unsigned int id, struct state_t *s) {
-
-  vertex_t player_pos = statePos(id, s);
-  vertex_t adver_pos = statePos(!id, s);
-  enum dir_t previous_dir = stateDir(id, s);
-  gsl_spmatrix_uint *t = stateMatrix(s);
-
-  if (previous_dir == 0) {
-    return neighbors(player_pos, t);
-  }
-  int count = 0;
-  vertex_t from = player_pos;
-  vertex_t current = from;
-  vertex_t opponent = adver_pos;
-
-  vertex_t *accessible = (vertex_t *)malloc(t->size1 * sizeof(vertex_t));
-
-  // Tableau pour savoir quels voisins ont déjà été ajoutés
-  vertex_t added[t->size1];
-  for (size_t i = 0; i < t->size1; i++) {
-    added[i] = 0;
-  }
-
-  // 1. Recherche dans la même direction jusqu'à 3 sommets
-  for (int depth = 0; depth < 3; depth++) {
-    vertex_t next = t->size1;
-
-    for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-      if ((enum dir_t)t->data[k] == previous_dir &&
-          (vertex_t)t->i[k] != opponent) {
-        next = t->i[k];
-        break;
-      }
-    }
-
-    if (distance(from, next, t) == SIZE_MAX) {
-      break;
-    }
-
-    if (!added[next]) {
-      accessible[count++] = next;
-      added[next] = 1;
-    }
-
-    current = next;
-  }
-
-  // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
-  // direction
-  for (int i = -1; i <= 1; i += 2) {
-    enum dir_t direction = (previous_dir + i + NUM_DIRS) % NUM_DIRS;
-
-    current = from;
-    for (int depth = 0; depth < 2; depth++) {
-      vertex_t next = t->size1;
-
-      for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-        if ((enum dir_t)t->data[k] == direction &&
-            (vertex_t)t->i[k] != opponent) {
-          next = t->i[k];
-          break;
-        }
-      }
-
-      if (distance(from, next, t) == SIZE_MAX) {
-        break;
-      }
-
-      if (!added[next]) {
-        accessible[count++] = next;
-        added[next] = 1;
-      }
-
-      current = next;
-    }
-  }
-
-  // 3. Ajouter tous les voisins voisins restants non pris en compte
-  for (int k = t->p[from]; k < t->p[from + 1]; k++) {
-    if (t->data[k] == WALL_DIR)
-      continue;
-    vertex_t neighbor = t->i[k];
-    if (!added[neighbor] && (distance(from, neighbor, t) != SIZE_MAX) &&
-        neighbor != opponent) {
-      accessible[count++] = neighbor;
-      added[neighbor] = 1;
-    }
-  }
-
-  // 4. Recherche des adversaires adjacents et possibilité de saut
-  if (can_jump(s)) {
-    // Trouver les cases adjacentes à l'adversaire
-    for (int k = t->p[opponent]; k < t->p[opponent + 1]; k++) {
-      vertex_t adjacent = t->i[k];
-      if (adjacent != from && !added[adjacent] &&
-          (distance(from, adjacent, t) != SIZE_MAX)) {
-        accessible[count++] = adjacent;
-        added[adjacent] = 1;
-      }
-    }
-  }
-  accessible[count] = t->size1;
-  return accessible;
+  return accessibleFrom(statePos(id, s), stateDir(id, s),
+                         statePos(!id, s), stateMatrix(s));
 }
 
 // fonction pour vérifier si le move vers le sommets donée est valide

@@ -303,21 +303,35 @@ vertex_t *objectivesT(int m) {
     objectives[1] = posToIndex((pos){0, 2 * m - 2}, m); // last vertex
     return objectives;
   } else {
-    // this part calculates the coordinates of the objectives
-    int offset = m / 2;
-    pos objectives[4] = {
-        {1, 0}, {m - 2, 0}, {-m + 2, 2 * m - 2}, {-1, 2 * m - 2}};
-    objectives[0].q -= offset;
-    objectives[0].r += offset;
-    objectives[1].r += offset;
-    objectives[2].r -= offset;
-    objectives[3].q += offset;
-    objectives[3].r -= offset;
-    // this part converts the coordinates to vertex_t
-    vertex_t *obj = malloc(4 * sizeof(vertex_t));
-    for (int i = 0; i < 4; i++)
-      obj[i] = posToIndex(objectives[i], m);
-
+    vertex_t *obj = NULL;
+    if(m >= 6){
+      vertex_t *obj = malloc(8 * sizeof(vertex_t));
+      obj[0] = 41;
+      obj[1] = 49;
+      obj[2] = 33;
+      obj[3] = 24;
+      obj[4] = 57;
+      obj[5] = 66;
+      obj[6] = 18;
+      obj[7] = 72;
+      return obj;
+    }else{
+      // this part calculates the coordinates of the objectives
+      int offset = m / 2;
+      pos objectives[4] = {
+          {1, 0}, {m - 2, 0}, {-m + 2, 2 * m - 2}, {-1, 2 * m - 2}};
+      objectives[0].q -= offset;
+      objectives[0].r += offset;
+      objectives[1].r += offset;
+      objectives[2].r -= offset;
+      objectives[3].q += offset;
+      objectives[3].r -= offset;
+      // this part converts the coordinates to vertex_t
+      vertex_t *obj = malloc(4 * sizeof(vertex_t));
+      for (int i = 0; i < 4; i++)
+        obj[i] = posToIndex(objectives[i], m);
+      return obj;
+    }
     return obj;
   }
 }
@@ -365,7 +379,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   case TRIANGULAR:
     graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
     graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
-    graph->num_objectives = (m == 2) ? 2 : 4;
+    graph->num_objectives = (m == 2) ? 2 : (m>=6)? 8 : 4;
     pos current = {0, 0};
     graph->objectives = objectivesT(m);
     for (vertex_t i = 0; i < graph->num_vertices; i++) {
@@ -429,6 +443,13 @@ void free_graph(struct graph_t *graph) {
   }
 }
 
+int isObjectuve(vertex_t v, vertex_t *objectives, unsigned int num_objectives) {
+  for (unsigned int i = 0; i < num_objectives; i++) {
+    if (v == objectives[i])
+      return 1;
+  }
+  return 0;
+}
 void visualize_graph(struct graph_t *g, unsigned int obj[2],
                      vertex_t *players) {
   int m;
@@ -476,7 +497,9 @@ void visualize_graph(struct graph_t *g, unsigned int obj[2],
       printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
     } else if (i == players[1]) {
       printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
-    } else {
+    } else if (isObjectuve(i, g->objectives, g->num_objectives)) {
+      printf(" %sO%s ", COLOR(2), RESET_COLOR);
+    }else{
       printf(" %u ", i);
     }
 

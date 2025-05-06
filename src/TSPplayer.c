@@ -193,9 +193,6 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, s));
-  struct move_t next_move;
-  next_move.c = id;
-  next_move.t = MOVE;
   tsp_result_t result =
       solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s), distance);
   // printf("Optimal TSP path: ");
@@ -203,40 +200,15 @@ struct move_t play(const struct move_t previous_move) {
   //   printf("%u ", result.path[i]);
   // }
   vertex_t st = statePos(id, s);
-  vertex_t dest =
-      result.path[0] == UINT_MAX ? stateStart(id, s) : result.path[0];
-  vertex_t *path = shortestPath(st, dest, stateMatrix(s));
-  int i = 0;
-  int bool = 1;
-  while (1) {
-    if (is_valid_move(path[i], id, s)) {
-      next_move.m = path[i];
-      bool = 1;
-    }
-    if (path[i] == dest) {
-      break;
-    }
-    i++;
-  }
-  if (!bool) {
-    if (path[1] == statePos(!id, s)) {
-      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-      size_t l = 0;
-      while (n[l] != stateMatrix(s)->size1) {
-        if (n[l] != statePos(id, s)) {
-          next_move.m = n[l];
-          break;
-        }
-        l++;
-      }
-      free(n);
-    } else {
-      next_move.m = path[1];
-    }
-  }
+  vertex_t dest = result.path[0] == UINT_MAX ? stateStart(id, s) : result.path[0];
+  // vertex_t *path = shortestPath(st, dest, stateMatrix(s));
+  vertex_t *path = shortestPath_GameRules(st, dest, id,s);
+  assert(path != NULL);
+  vertex_t to = path[1];
   free(path);
   free(result.path);
 
+  struct move_t next_move = makeMove(id, to);
   freeData(newState(next_move, s));
   return next_move;
 }

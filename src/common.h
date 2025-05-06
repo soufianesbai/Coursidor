@@ -53,8 +53,7 @@ int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t);
 
 struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2);
 
-struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2);
-
+struct move_t makeMove(int id, vertex_t to) ;
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
