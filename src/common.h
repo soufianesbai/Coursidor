@@ -23,6 +23,18 @@ struct player_t {
   struct graph_t *g;
   int m;
 };
+
+struct cost_t {
+  size_t l;
+  enum dir_t last_d;
+};
+
+struct accessibles_t {
+  vertex_t *v;
+  enum dir_t *d;
+  size_t l;
+};
+struct cost_t cost_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 
@@ -60,11 +72,9 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 vertex_t closestObjective(unsigned int id, struct state_t *s);
 
-vertex_t *shortestPath_GameRules(vertex_t fr, vertex_t to, unsigned int id,
-                                 struct state_t *s);
+vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
 
-size_t distance_GameRules(vertex_t fr, vertex_t to, unsigned int id,
-                          struct state_t *s);
+size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
 
 vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s);
 
