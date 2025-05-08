@@ -7,10 +7,8 @@
 #include "player.h"
 
 // Define MAX (player) and MIN (opponent)
-// #define MAX 1
-// #define MIN 0
-#define MIN !(p->color)
-#define MAX (p->color)
+#define MAX player_id
+#define MIN !player_id
 
 // ======================================================================
 // Data structures for game state and journey
