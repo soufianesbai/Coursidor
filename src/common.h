@@ -36,7 +36,8 @@ struct accessibles_t {
   enum dir_t *d;
   size_t l;
 };
-struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj,int n,enum dir_t start_dir,gsl_spmatrix_uint *t);
+struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
+                             enum dir_t start_dir, gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 
@@ -67,16 +68,18 @@ int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t);
 
 struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2);
 
-struct move_t makeMove(int id, vertex_t to) ;
+struct move_t makeMove(int id, vertex_t to);
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 vertex_t closestObjective(unsigned int id, struct state_t *s);
 
-vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
+vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                                 gsl_spmatrix_uint *t);
 
-size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
+size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                          gsl_spmatrix_uint *t);
 
 vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s);
 

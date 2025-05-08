@@ -71,7 +71,8 @@ typedef struct {
  * @param dist Function to calculate dist between vertices
  * @return The optimal TSP tour
  */
-tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum dir_t prevDir) {
+tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,
+                       enum dir_t prevDir) {
   // Special case: if n <= 1, just return the single vertex
   if (n == 0) {
     tsp_result_t result;
@@ -79,7 +80,10 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
     result.path[0] = UINT_MAX; // Terminator
     result.cost = (statePos(id, s) == stateStart(id, s))
                       ? 0
-                      : distance_GameRules((vertex_t[3]){statePos(id, s), stateStart(id, s),statePos(!id,s)}, prevDir,t);
+                      : distance_GameRules((vertex_t[3]){statePos(id, s),
+                                                         stateStart(id, s),
+                                                         statePos(!id, s)},
+                                           prevDir, t);
     return result;
   }
 
@@ -105,12 +109,14 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
 
   // Base cases: direct paths from g_start to each objective
   for (int i = 0; i < n; i++) {
-    struct cost_t c = cost_GameRules((vertex_t[3]){statePos(id, s), objectives[i],statePos(!id,s)},objectives,n,prevDir, t);
+    struct cost_t c = cost_GameRules(
+        (vertex_t[3]){statePos(id, s), objectives[i], statePos(!id, s)},
+        objectives, n, prevDir, t);
     dp[1 << i][i] = c.l;
     dir[1 << i][i] = c.last_d;
-    if(c.mask){
+    if (c.mask) {
       dp[c.mask][i] = c.l;
-      dir[c.mask][i] = c.last_d; 
+      dir[c.mask][i] = c.last_d;
     }
   }
   // Fill the DP table
@@ -132,7 +138,9 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
         if (prev == curr || !(mask_without_curr & (1 << prev)))
           continue;
 
-        struct cost_t c = cost_GameRules((vertex_t[3]){objectives[prev], objectives[curr],statePos(!id,s)},objectives,n,dir[mask_without_curr][prev], t);
+        struct cost_t c = cost_GameRules(
+            (vertex_t[3]){objectives[prev], objectives[curr], statePos(!id, s)},
+            objectives, n, dir[mask_without_curr][prev], t);
 
         int dis = dp[mask_without_curr][prev] + c.l;
 
@@ -151,9 +159,10 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
   int last_vertex = -1;
 
   for (int i = 0; i < n; i++) {
-    int dis = dp[final_mask][i] + distance_GameRules(
-        (vertex_t[3]){objectives[i], stateStart(id, s), statePos(!id, s)},
-        dir[final_mask][i], t);
+    int dis = dp[final_mask][i] +
+              distance_GameRules((vertex_t[3]){objectives[i], stateStart(id, s),
+                                               statePos(!id, s)},
+                                 dir[final_mask][i], t);
     if (dis < min_cost) {
       min_cost = dis;
       last_vertex = i;
@@ -207,8 +216,8 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, s));
-  tsp_result_t result =
-      solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s), stateDir(id, s));
+  tsp_result_t result = solve_tsp(stateObj(id, s), stateNumObj(id, s),
+                                  stateMatrix(s), stateDir(id, s));
   printf("Optimal TSP path: ");
   for (int i = 0; result.path[i] != UINT_MAX; i++) {
     printf("%u ", result.path[i]);
@@ -218,12 +227,12 @@ struct move_t play(const struct move_t previous_move) {
   vertex_t dest = result.path[0];
   int i = 1;
   vertex_t to;
-  while(dest != UINT_MAX && dest == statePos(!id,s)) {
+  while (dest != UINT_MAX && dest == statePos(!id, s)) {
     dest = result.path[i++];
   }
   dest = (dest == UINT_MAX) ? stateStart(id, s) : dest;
-  
-  if(dest == statePos(!id, s)) {
+
+  if (dest == statePos(!id, s)) {
     vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
     size_t l = 0;
     while (n[l] != stateMatrix(s)->size1) {
@@ -235,19 +244,20 @@ struct move_t play(const struct move_t previous_move) {
     }
     free(n);
   } else {
-    vertex_t *path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
+    vertex_t *path =
+        shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
                                stateDir(id, s), stateMatrix(s));
     assert(path != NULL);
     if (path[1] == dest && dest != statePos(id, s)) {
       dest = result.path[i++];
-      while(dest != UINT_MAX && dest == statePos(!id,s)) {
+      while (dest != UINT_MAX && dest == statePos(!id, s)) {
         dest = result.path[i++];
       }
       dest = (dest == UINT_MAX) ? stateStart(id, s) : dest;
     } else {
       to = path[1];
     }
-    
+
     free(path);
   }
   free(result.path);

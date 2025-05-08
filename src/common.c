@@ -384,23 +384,26 @@ vertex_t closestObjective(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
-struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t jmp,int valid,gsl_spmatrix_uint*t) {
+struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
+                                     vertex_t jmp, int valid,
+                                     gsl_spmatrix_uint *t) {
   if (prevDir == NO_EDGE) {
     vertex_t *n = neighbors(fr, t);
     vertex_t *acc = (vertex_t *)malloc(7 * sizeof(vertex_t));
     enum dir_t *d = (enum dir_t *)malloc(6 * sizeof(enum dir_t));
     int i = 0;
-    for(int j = 0; n[j] != t->size1; j++) {
-      if(valid && n[j] == jmp) continue;
+    for (int j = 0; n[j] != t->size1; j++) {
+      if (valid && n[j] == jmp)
+        continue;
       acc[i] = n[j];
       d[i] = gsl_spmatrix_uint_get(t, fr, n[j]);
       i++;
     }
-    acc[i] = t->size1; 
+    acc[i] = t->size1;
     free(n);
     struct accessibles_t *a = malloc(sizeof(struct accessibles_t));
     a->v = acc;
-    a->d = d; 
+    a->d = d;
     a->l = i;
     return a;
   }
@@ -413,7 +416,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
   struct accessibles_t *a = malloc(sizeof(struct accessibles_t));
   a->v = accessible;
   a->d = directions;
-  
+
   // Tableau pour savoir quels voisins ont déjà été ajoutés
   vertex_t added[t->size1];
   for (size_t i = 0; i < t->size1; i++) {
@@ -425,7 +428,8 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
     vertex_t next = t->size1;
 
     for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-      if(valid && (vertex_t)t->i[k] == jmp) continue;
+      if (valid && (vertex_t)t->i[k] == jmp)
+        continue;
       if ((enum dir_t)t->data[k] == prevDir) {
         next = t->i[k];
         break;
@@ -434,8 +438,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
 
     if (next == t->size1) {
       break;
-    }
-    else{
+    } else {
       accessible[count] = next;
       directions[count] = prevDir;
       count++;
@@ -455,7 +458,8 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
       vertex_t next = t->size1;
 
       for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-        if(valid && (vertex_t)t->i[k] == jmp) continue;
+        if (valid && (vertex_t)t->i[k] == jmp)
+          continue;
         if ((enum dir_t)t->data[k] == direction) {
           next = t->i[k];
           break;
@@ -464,8 +468,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
 
       if (next == t->size1) {
         break;
-      }
-      else{
+      } else {
         accessible[count] = next;
         directions[count] = direction;
         count++;
@@ -493,7 +496,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
   }
 
   // 4. Recherche des adversaires adjacents et possibilité de saut
-  if (areNeighbors(fr,jmp, t)) {
+  if (areNeighbors(fr, jmp, t)) {
     // Trouver les cases adjacentes à l'adversaire
     for (int k = t->p[jmp]; k < t->p[jmp + 1]; k++) {
       if (t->data[k] == WALL_DIR)
@@ -512,9 +515,10 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir, vertex_t j
   a->l = count;
   return a;
 }
-vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t) {
-  
-  for(int i = 0; i < 3; i++) {
+vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                                 gsl_spmatrix_uint *t) {
+
+  for (int i = 0; i < 3; i++) {
     if (nodes[i] >= t->size1) {
       return NULL;
     }
@@ -553,10 +557,11 @@ vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spm
     vertex_t current = queue[front++];
     visited[current] = 1;
 
-    struct accessibles_t *a = accessibleFrom(current, dir_from[current], jmp, nodes[1]!=nodes[2], t);
+    struct accessibles_t *a = accessibleFrom(current, dir_from[current], jmp,
+                                             nodes[1] != nodes[2], t);
     vertex_t *accessibles = a->v;
     enum dir_t *directions = a->d;
-    for (size_t i = 0; i<a->l; i++) {
+    for (size_t i = 0; i < a->l; i++) {
       vertex_t next = accessibles[i];
 
       if (!visited[next] && dist[next] > dist[current] + 1) {
@@ -607,8 +612,9 @@ vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spm
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
-size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t) {
-  vertex_t *path = shortestPath_GameRules(nodes,start_dir, t);
+size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                          gsl_spmatrix_uint *t) {
+  vertex_t *path = shortestPath_GameRules(nodes, start_dir, t);
 
   if (path == NULL) {
     return SIZE_MAX;
@@ -623,13 +629,14 @@ size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_u
   return path_len;
 }
 
-struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj,int n,enum dir_t start_dir,gsl_spmatrix_uint *t) {
-  vertex_t *path = shortestPath_GameRules(nodes,start_dir, t);
+struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
+                             enum dir_t start_dir, gsl_spmatrix_uint *t) {
+  vertex_t *path = shortestPath_GameRules(nodes, start_dir, t);
 
   assert(path);
   int mask = 0;
   vertex_t parent;
-  for(int j = 0; path[j]!= nodes[1]; j++) {
+  for (int j = 0; path[j] != nodes[1]; j++) {
     for (int i = 0; i < n; i++) {
       if (path[j] == obj[i]) {
         mask |= (1 << i);
@@ -637,15 +644,15 @@ struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj,int n,enum dir_t s
       }
     }
   }
-  
+
   int last_el = 1;
   while (path[last_el] != nodes[1]) {
     last_el++;
   }
-  enum dir_t last_d = get_direction(path[last_el-1], path[last_el], t);
-  struct cost_t p = {mask,parent,last_el, last_d};
+  enum dir_t last_d = get_direction(path[last_el - 1], path[last_el], t);
+  struct cost_t p = {mask, parent, last_el, last_d};
   free(path);
-  
+
   return p;
 }
 
@@ -657,11 +664,15 @@ vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
   vertex_t *obj = stateObj(id, s);
   if (numObj == 0)
     return stateStart(id, s);
-  size_t min_distance = distance_GameRules((vertex_t[3]){pos,obj[0],statePos(!id, s)}, stateDir(id, s), stateMatrix(s));
+  size_t min_distance =
+      distance_GameRules((vertex_t[3]){pos, obj[0], statePos(!id, s)},
+                         stateDir(id, s), stateMatrix(s));
   vertex_t closest_objective = obj[0];
 
   for (size_t i = 1; i < numObj; i++) {
-    size_t current_distance = distance_GameRules((vertex_t[3]){pos,obj[i],statePos(!id, s)}, stateDir(id, s), stateMatrix(s));
+    size_t current_distance =
+        distance_GameRules((vertex_t[3]){pos, obj[i], statePos(!id, s)},
+                           stateDir(id, s), stateMatrix(s));
     if (current_distance < min_distance) {
       min_distance = current_distance;
       closest_objective = obj[i];
@@ -706,7 +717,7 @@ int can_jump(struct state_t *s) {
 // verifie aussi les murs(donc si accessible ou pas))4
 vertex_t *valid_moves(unsigned int id, struct state_t *s) {
   struct accessibles_t *a = accessibleFrom(statePos(id, s), stateDir(id, s),
-                         statePos(!id, s), 1,stateMatrix(s));
+                                           statePos(!id, s), 1, stateMatrix(s));
   vertex_t *acc_vertices = (vertex_t *)malloc((a->l + 1) * sizeof(vertex_t));
   memcpy(acc_vertices, a->v, (a->l) * sizeof(vertex_t));
   acc_vertices[a->l] = stateMatrix(s)->size1; // Indicate end of list

@@ -72,7 +72,8 @@ gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 #define PLAYER2_COLOR "\033[0;31m"
 #define OBJECTIVE_COLOR "\033[0;33m"
 #define RESET_COLOR "\033[0m"
-#define COLOR(i) ((i) == 1 ? PLAYER1_COLOR : (i) == 0 ? PLAYER2_COLOR : OBJECTIVE_COLOR)
+#define COLOR(i)                                                               \
+  ((i) == 1 ? PLAYER1_COLOR : (i) == 0 ? PLAYER2_COLOR : OBJECTIVE_COLOR)
 #define LETTER(i) (i ? 'B' : 'A')
 int isValid(pos p, int m);
 

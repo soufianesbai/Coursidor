@@ -304,7 +304,7 @@ vertex_t *objectivesT(int m) {
     return objectives;
   } else {
     vertex_t *obj = NULL;
-    if(m >= 6){
+    if (m >= 6) {
       vertex_t *obj = malloc(8 * sizeof(vertex_t));
       obj[0] = 41;
       obj[1] = 49;
@@ -315,7 +315,7 @@ vertex_t *objectivesT(int m) {
       obj[6] = 18;
       obj[7] = 72;
       return obj;
-    }else{
+    } else {
       // this part calculates the coordinates of the objectives
       int offset = m / 2;
       pos objectives[4] = {
@@ -379,7 +379,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   case TRIANGULAR:
     graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
     graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
-    graph->num_objectives = (m == 2) ? 2 : (m>=6)? 8 : 4;
+    graph->num_objectives = (m == 2) ? 2 : (m >= 6) ? 8 : 4;
     pos current = {0, 0};
     graph->objectives = objectivesT(m);
     for (vertex_t i = 0; i < graph->num_vertices; i++) {
@@ -499,7 +499,7 @@ void visualize_graph(struct graph_t *g, unsigned int obj[2],
       printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
     } else if (isObjectuve(i, g->objectives, g->num_objectives)) {
       printf(" %sO%s ", COLOR(2), RESET_COLOR);
-    }else{
+    } else {
       printf(" %u ", i);
     }
 
