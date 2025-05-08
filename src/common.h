@@ -25,6 +25,8 @@ struct player_t {
 };
 
 struct cost_t {
+  int mask;
+  vertex_t parent;
   size_t l;
   enum dir_t last_d;
 };
@@ -34,7 +36,7 @@ struct accessibles_t {
   enum dir_t *d;
   size_t l;
 };
-struct cost_t cost_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t);
+struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj,int n,enum dir_t start_dir,gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 

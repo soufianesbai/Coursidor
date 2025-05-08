@@ -623,17 +623,27 @@ size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_u
   return path_len;
 }
 
-struct cost_t cost_GameRules(vertex_t nodes[3], enum dir_t start_dir,gsl_spmatrix_uint *t) {
+struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj,int n,enum dir_t start_dir,gsl_spmatrix_uint *t) {
   vertex_t *path = shortestPath_GameRules(nodes,start_dir, t);
 
   assert(path);
-
+  int mask = 0;
+  vertex_t parent;
+  for(int j = 0; path[j]!= nodes[1]; j++) {
+    for (int i = 0; i < n; i++) {
+      if (path[j] == obj[i]) {
+        mask |= (1 << i);
+        parent = i;
+      }
+    }
+  }
+  
   int last_el = 1;
   while (path[last_el] != nodes[1]) {
     last_el++;
   }
   enum dir_t last_d = get_direction(path[last_el-1], path[last_el], t);
-  struct cost_t p = {last_el, last_d};
+  struct cost_t p = {mask,parent,last_el, last_d};
   free(path);
   
   return p;

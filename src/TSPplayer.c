@@ -105,9 +105,13 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
 
   // Base cases: direct paths from g_start to each objective
   for (int i = 0; i < n; i++) {
-    struct cost_t c = cost_GameRules((vertex_t[3]){statePos(id, s), objectives[i],statePos(!id,s)},prevDir, t);
+    struct cost_t c = cost_GameRules((vertex_t[3]){statePos(id, s), objectives[i],statePos(!id,s)},objectives,n,prevDir, t);
     dp[1 << i][i] = c.l;
     dir[1 << i][i] = c.last_d;
+    if(c.mask){
+      dp[c.mask][i] = c.l;
+      dir[c.mask][i] = c.last_d; 
+    }
   }
   // Fill the DP table
   for (int mask = 1; mask < num_subsets; mask++) {
@@ -128,8 +132,10 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t,enum di
         if (prev == curr || !(mask_without_curr & (1 << prev)))
           continue;
 
-        struct cost_t c = cost_GameRules((vertex_t[3]){objectives[prev], objectives[curr],statePos(!id,s)},dir[mask_without_curr][prev], t);
+        struct cost_t c = cost_GameRules((vertex_t[3]){objectives[prev], objectives[curr],statePos(!id,s)},objectives,n,dir[mask_without_curr][prev], t);
+
         int dis = dp[mask_without_curr][prev] + c.l;
+
         if (dis < dp[mask][curr]) {
           dp[mask][curr] = dis;
           parent[mask][curr] = prev;
@@ -207,6 +213,7 @@ struct move_t play(const struct move_t previous_move) {
   for (int i = 0; result.path[i] != UINT_MAX; i++) {
     printf("%u ", result.path[i]);
   }
+  printf("\nCost: %d\n", result.cost);
   vertex_t st = statePos(id, s);
   vertex_t dest = result.path[0];
   int i = 1;
@@ -228,11 +235,19 @@ struct move_t play(const struct move_t previous_move) {
     }
     free(n);
   } else {
-    vertex_t *path =
-        shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
+    vertex_t *path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
                                stateDir(id, s), stateMatrix(s));
     assert(path != NULL);
-    to = path[1];
+    if (path[1] == dest && dest != statePos(id, s)) {
+      dest = result.path[i++];
+      while(dest != UINT_MAX && dest == statePos(!id,s)) {
+        dest = result.path[i++];
+      }
+      dest = (dest == UINT_MAX) ? stateStart(id, s) : dest;
+    } else {
+      to = path[1];
+    }
+    
     free(path);
   }
   free(result.path);
