@@ -199,7 +199,7 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
 }
 
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
-  for (int i = t->p[u]; i < t->p[u+1]; i++) {
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     if (t->data[i] == type) {
       return t->i[i];
     }

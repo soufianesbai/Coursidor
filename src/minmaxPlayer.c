@@ -32,7 +32,7 @@ struct journey_t {
 unsigned int player_id;
 struct state_t *state;
 
-const struct state_t *sentinel = (const struct state_t *) 0xdeadbeef;
+const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
 
 int is_sentinel(const struct state_t *state) { return (state == sentinel); }
 
@@ -193,11 +193,11 @@ int evaluate_state(struct state_t *s, int depth) {
   const int WEIGHT_DISTANCE = 100;
   const int WEIGHT_MOBILITY = 50;
   const int WEIGHT_WALLS = 80;
-  const int WEIGHT_PROGRESS = 300;  
+  const int WEIGHT_PROGRESS = 300;
 
   // Calculate weighted score with dynamic weighting
-  int score = WEIGHT_OBJECTIVES * objective_diff +
-              WEIGHT_DISTANCE * distance_diff;
+  int score =
+      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff;
 
   return score;
 }
@@ -268,7 +268,8 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
     return NULL; // Safety check
   }
 
-  struct accessibles_t *valid = accessibleFrom(statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
+  struct accessibles_t *valid = accessibleFrom(
+      statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
 
   struct move_t *result = malloc((valid->l + 1) * sizeof(struct move_t));
   if (result == NULL) {
@@ -278,9 +279,10 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   int count = 0;
 
   for (int i = 0; valid->v[i] != stateMatrix(s)->size2; i++) {
-    if (valid->d[i] == stateDir(id, s) || valid->d[i] == next_dir(stateDir(id, s)) 
-    || valid->d[i] == prev_dir(stateDir(id, s))) {
-    result[count++] = makeMove(id, valid->v[i]);
+    if (valid->d[i] == stateDir(id, s) ||
+        valid->d[i] == next_dir(stateDir(id, s)) ||
+        valid->d[i] == prev_dir(stateDir(id, s))) {
+      result[count++] = makeMove(id, valid->v[i]);
     }
   }
 
@@ -342,13 +344,18 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
 
   int count_moves = 0;
   int count_walls = 0;
-  for (int i = 0; moves[i].t != NO_TYPE; i++) count_moves++;
-  for (int i = 0; walls[i].t != NO_TYPE; i++) count_walls++;
+  for (int i = 0; moves[i].t != NO_TYPE; i++)
+    count_moves++;
+  for (int i = 0; walls[i].t != NO_TYPE; i++)
+    count_walls++;
 
-  struct move_t *all_moves = malloc((count_moves + count_walls + 1) * sizeof(struct move_t));
+  struct move_t *all_moves =
+      malloc((count_moves + count_walls + 1) * sizeof(struct move_t));
 
-  for (int i = 0; i < count_moves; i++) all_moves[i] = moves[i];
-  for (int i = 0; i < count_walls; i++) all_moves[count_moves + i] = walls[i];
+  for (int i = 0; i < count_moves; i++)
+    all_moves[i] = moves[i];
+  for (int i = 0; i < count_walls; i++)
+    all_moves[count_moves + i] = walls[i];
 
   all_moves[count_moves + count_walls].t = NO_TYPE;
 
@@ -405,13 +412,15 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
 // ======================================================================
 // Sort moves by initial evaluation for better alpha-beta pruning
 
-void sort_states_by_value(struct move_t *moves, struct state_t *s, unsigned int id, int depth) {
+void sort_states_by_value(struct move_t *moves, struct state_t *s,
+                          unsigned int id, int depth) {
   if (!moves)
     return;
 
   // Count moves
   int count = 0;
-  while (moves[count].t != NO_TYPE) count++;
+  while (moves[count].t != NO_TYPE)
+    count++;
 
   // Calculate initial values for each move
   int *values = malloc(sizeof(int) * count);
@@ -419,9 +428,9 @@ void sort_states_by_value(struct move_t *moves, struct state_t *s, unsigned int 
     return;
 
   for (int i = 0; i < count; i++) {
-    struct data_t *d = newState(moves[i], s); 
+    struct data_t *d = newState(moves[i], s);
     values[i] = evaluate_state(s, depth);
-    revertState(s,d);
+    revertState(s, d);
     freeData(d);
   }
 
@@ -475,9 +484,9 @@ int MinMax(struct state_t *s, int depth, unsigned int id, int alpha, int beta) {
   if (id == MAX) {
     // MAX player tries to maximize score
     for (int i = 0; children[i].t != NO_TYPE; i++) {
-      struct data_t *d = newState(children[i],s);
+      struct data_t *d = newState(children[i], s);
       int val = MinMax(s, depth - 1, MIN, alpha, beta);
-      revertState(s,d);
+      revertState(s, d);
       freeData(d);
       best_val = (val > best_val) ? val : best_val;
       alpha = (best_val > alpha) ? best_val : alpha;
@@ -489,9 +498,9 @@ int MinMax(struct state_t *s, int depth, unsigned int id, int alpha, int beta) {
   } else { // id == MIN
     // MIN player tries to minimize score
     for (int i = 0; children[i].t != NO_TYPE; i++) {
-      struct data_t *d = newState(children[i],s);
+      struct data_t *d = newState(children[i], s);
       int val = MinMax(s, depth - 1, MAX, alpha, beta);
-      revertState(s,d);
+      revertState(s, d);
       freeData(d);
       best_val = (val < best_val) ? val : best_val;
       beta = (best_val < beta) ? best_val : beta;
@@ -524,23 +533,21 @@ struct move_t find_best_move(struct state_t *s, int depth) {
     return (struct move_t){.t = NO_TYPE};
   }
 
-  sort_states_by_value(children,s,MAX,depth);
+  sort_states_by_value(children, s, MAX, depth);
 
   struct move_t best_move = {.t = NO_TYPE};
   best_move.e[0].fr = 0;
   best_move.e[0].to = 0;
   best_move.e[1].fr = 0;
   best_move.e[1].to = 0;
-  
+
   int best_val = INT_MIN;
-
-
 
   // Evaluate each potential move
   for (int i = 0; children[i].t != NO_TYPE; i++) {
-    struct data_t *d = newState(children[i],s);
+    struct data_t *d = newState(children[i], s);
     int val = MinMax(s, depth, MIN, INT_MIN, INT_MAX);
-    revertState(s,d);
+    revertState(s, d);
     freeData(d);
     if (val > best_val) {
       best_val = val;
@@ -572,15 +579,15 @@ struct move_t play(const struct move_t previous_move) {
   // Update our player's state with the previous move
   freeData(newState(previous_move, state));
 
-  // Use Minimax with a fixed search depth 
+  // Use Minimax with a fixed search depth
   struct move_t next_move = find_best_move(state, 6);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
     // Move toward closest objective
     vertex_t *path =
-        shortestPath(statePos(player_id,state), 
-        stateObj(player_id,state)[0], stateMatrix(state));
+        shortestPath(statePos(player_id, state), stateObj(player_id, state)[0],
+                     stateMatrix(state));
     if (path != NULL) {
       next_move.t = MOVE;
       next_move.c = player_id;
