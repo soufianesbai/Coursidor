@@ -184,9 +184,9 @@ int evaluate_state(struct state_t *s, int depth) {
   const int WEIGHT_EVOLUTION = 1000;
 
   // Calculate weighted score with dynamic weighting
-  int score =
-      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff
-      + obj_evolution * WEIGHT_EVOLUTION;
+  int score = WEIGHT_OBJECTIVES * objective_diff +
+              WEIGHT_DISTANCE * distance_diff +
+              obj_evolution * WEIGHT_EVOLUTION;
 
   return score;
 }
