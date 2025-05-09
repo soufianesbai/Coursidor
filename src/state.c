@@ -49,8 +49,7 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
   vertex_t to = nodes[1];
   enum dir_t d[6] = {NW, NE, E, SE, SW, W};
   int limit[6] = {1, 1, 1, 1, 1, 1};
-  vertex_t currentList[5] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX,UINT_MAX};
-
+  vertex_t currentList[5] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX};
 
   for (int i = 0; i < 6; i++) {
     if (d[i] == prevDir) {
@@ -88,8 +87,9 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
     count = 0;
   }
 
-  if(count == 0 && gsl_spmatrix_uint_get(t,nodes[2], to) != WALL_DIR &&
-     gsl_spmatrix_uint_get(t, nodes[2], to) != NO_EDGE) { // case of jumping over the adversary
+  if (count == 0 && gsl_spmatrix_uint_get(t, nodes[2], to) != WALL_DIR &&
+      gsl_spmatrix_uint_get(t, nodes[2], to) !=
+          NO_EDGE) { // case of jumping over the adversary
     currentList[count++] = to;
   }
 

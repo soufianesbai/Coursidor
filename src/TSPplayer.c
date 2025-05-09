@@ -247,8 +247,10 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       return next_dest;
     } else {
       vertex_t *n;
-      if (areNeighbors(statePos(id,s),statePos(!id,s),stateMatrix(s))) n = neighbors(statePos(!id, s), stateMatrix(s));
-      else n = neighbors(statePos(id, s), stateMatrix(s));
+      if (areNeighbors(statePos(id, s), statePos(!id, s), stateMatrix(s)))
+        n = neighbors(statePos(!id, s), stateMatrix(s));
+      else
+        n = neighbors(statePos(id, s), stateMatrix(s));
       if (n[1] == stateMatrix(s)->size1) {
         free(n);
         n = neighbors(statePos(id, s), stateMatrix(s));
