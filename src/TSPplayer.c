@@ -283,13 +283,18 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     free(path.dirs);
     return to;
   } else {
-    int limit = (dest_dir == stateDir(id, s)) ? 3 : (dest_dir == prev_dir(stateDir(id, s)) || (dest_dir == next_dir(stateDir(id, s)))) ?  2 : 1;
-    vertex_t *accInDir = accessiblesInDirection(st, dest_dir,limit, stateMatrix(s));
-  
+    int limit = (dest_dir == stateDir(id, s)) ? 3
+                : (dest_dir == prev_dir(stateDir(id, s)) ||
+                   (dest_dir == next_dir(stateDir(id, s))))
+                    ? 2
+                    : 1;
+    vertex_t *accInDir =
+        accessiblesInDirection(st, dest_dir, limit, stateMatrix(s));
+
     vertex_t to = dest;
     size_t min = SIZE_MAX;
     int start = 0;
-    for(int i = 0; accInDir[i]!=stateMatrix(s)->size1 ;i++){
+    for (int i = 0; accInDir[i] != stateMatrix(s)->size1; i++) {
       if (accInDir[i] == dest) {
         start = 1;
       }

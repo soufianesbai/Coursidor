@@ -384,11 +384,12 @@ vertex_t closestObjective(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
-vertex_t *accessiblesInDirection(vertex_t fr,enum dir_t d, int limit,gsl_spmatrix_uint *t){
+vertex_t *accessiblesInDirection(vertex_t fr, enum dir_t d, int limit,
+                                 gsl_spmatrix_uint *t) {
   assert(limit > 0 && limit < 4);
   assert(d > 0 && d <= 6);
-  
-  vertex_t *acc = (vertex_t *)malloc(4* sizeof(vertex_t));
+
+  vertex_t *acc = (vertex_t *)malloc(4 * sizeof(vertex_t));
   int count = 0;
   vertex_t current = fr;
   for (int depth = 0; depth < limit; depth++) {
@@ -476,9 +477,9 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
 
   // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
   // direction
-  enum dir_t sides[2] = {next_dir(prevDir),prev_dir(prevDir)};
-  for (int i = 0; i < 2; i ++) {
-    enum dir_t direction =sides[i];
+  enum dir_t sides[2] = {next_dir(prevDir), prev_dir(prevDir)};
+  for (int i = 0; i < 2; i++) {
+    enum dir_t direction = sides[i];
 
     current = fr;
     for (int depth = 0; depth < 2; depth++) {
@@ -661,7 +662,7 @@ struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
   struct path_t path = shortestPath_GameRules(nodes, start_dir, t);
   struct cost_t p;
 
-  p.l = path.length -1;
+  p.l = path.length - 1;
 
   if (path.dirs == NULL) {
     assert(path.length <= 1);
@@ -778,8 +779,6 @@ int is_valid_move(vertex_t u, unsigned int id, struct state_t *s) {
   free(acc_vertices);
   return 0;
 }
-
-
 
 pos nextPos(pos p, int m);
 

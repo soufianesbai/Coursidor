@@ -245,19 +245,18 @@ void test_objectives() {
   freeData(data);
 
   freeData(newState(move, s));
-  freeData(newState((struct move_t){.m = 43,.c =0, .t=MOVE},s));
-  data = newState((struct move_t){.m = 24,.c =0, .t=MOVE},s);
-  
+  freeData(newState((struct move_t){.m = 43, .c = 0, .t = MOVE}, s));
+  data = newState((struct move_t){.m = 24, .c = 0, .t = MOVE}, s);
+
   assert(statePos(0, s) == 24);
   assert(stateNumObj(0, s) == initial_objectives - 3);
 
   revertState(s, data);
   assert(statePos(0, s) == 43);
   assert(stateNumObj(0, s) == initial_objectives - 1);
-  
+
   freeData(data);
-  
-  
+
   freeState(s);
   free_graph(g);
 

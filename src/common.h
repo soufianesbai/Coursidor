@@ -50,7 +50,8 @@ struct path_t {
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
                                      gsl_spmatrix_uint *t);
-vertex_t *accessiblesInDirection(vertex_t fr,enum dir_t d, int limit,gsl_spmatrix_uint *t);
+vertex_t *accessiblesInDirection(vertex_t fr, enum dir_t d, int limit,
+                                 gsl_spmatrix_uint *t);
 struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
                              enum dir_t start_dir, gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);

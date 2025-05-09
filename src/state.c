@@ -42,8 +42,8 @@ int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
   return 0;
 }
 void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
-                   vertex_t *remaining_objectives, unsigned int *n,
-                   gsl_spmatrix_uint *t,struct data_t *x) {
+                    vertex_t *remaining_objectives, unsigned int *n,
+                    gsl_spmatrix_uint *t, struct data_t *x) {
   int count = 0;
   vertex_t fr = nodes[0];
   vertex_t to = nodes[1];
@@ -92,9 +92,10 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
   // printf("\n");
   x->checkedObj = 0;
   for (int i = 0; i < count; i++) {
-    if(currentList[i] == nodes[2]) continue; // we jumped over the adversary
+    if (currentList[i] == nodes[2])
+      continue; // we jumped over the adversary
     int k = removeObjective(currentList[i], remaining_objectives, n);
-    if(k){
+    if (k) {
       assert(x->checkedObj < 3);
       x->obj[x->checkedObj] = currentList[i];
       x->checkedObj++;
@@ -285,8 +286,9 @@ struct data_t *newState(struct move_t move, struct state_t *old) {
     x->dir = old->directions[move.c];
 
     checkObjective(
-        (vertex_t[3]){old->p[move.c], move.m,statePos(!(move.c),old)}, old->directions[move.c],
-        old->objectives[move.c], &(old->numObjectives[move.c]), old->t,x);
+        (vertex_t[3]){old->p[move.c], move.m, statePos(!(move.c), old)},
+        old->directions[move.c], old->objectives[move.c],
+        &(old->numObjectives[move.c]), old->t, x);
 
     old->directions[move.c] = findDirection(move.m, move.c, old);
     old->p[move.c] = move.m;
@@ -313,7 +315,7 @@ void revertState(struct state_t *s, struct data_t *oldData) {
   case MOVE:
     s->p[move.c] = oldData->p;
     s->directions[move.c] = oldData->dir;
-    for(int i = 0; i < oldData->checkedObj; i++){
+    for (int i = 0; i < oldData->checkedObj; i++) {
       s->objectives[move.c][s->numObjectives[move.c]] = oldData->obj[i];
       s->numObjectives[move.c]++;
     }
