@@ -436,7 +436,6 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   }
   int count = 0;
 
-
   vertex_t *accessible = (vertex_t *)malloc(16 * sizeof(vertex_t));
   enum dir_t *directions = (enum dir_t *)malloc(16 * sizeof(enum dir_t));
   struct accessibles_t *a = malloc(sizeof(struct accessibles_t));
@@ -449,12 +448,13 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
     added[i] = 0;
   }
 
-  vertex_t *forward = accessiblesInDirection(fr,prevDir, 3, t);
-  int k =0;
-  while(forward[k] != t->size1) k++;
-  for (int i = 0;forward[i] != t->size1;i++){  // copy
+  vertex_t *forward = accessiblesInDirection(fr, prevDir, 3, t);
+  int k = 0;
+  while (forward[k] != t->size1)
+    k++;
+  for (int i = 0; forward[i] != t->size1; i++) { // copy
     if (valid && forward[i] == jmp)
-        break;
+      break;
     accessible[count] = forward[i];
     directions[count] = prevDir;
     count++;
@@ -469,7 +469,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
     enum dir_t direction = sides[i];
 
     vertex_t *side = accessiblesInDirection(fr, direction, 2, t);
-    for (int i = 0;side[i] != t->size1;i++){ // copy
+    for (int i = 0; side[i] != t->size1; i++) { // copy
       if (valid && side[i] == jmp)
         break;
       accessible[count] = side[i];
