@@ -214,6 +214,81 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   s = initState(graph);
   free_graph(graph);
 }
+
+
+// on supposant que le numObjectives >= 2
+vertex_t optimalVertex(tsp_result_t result, unsigned int id,
+                            struct state_t *s) {
+  vertex_t dest = result.path[0];
+  if (statePos(!id, s) == dest && is_valid_move(dest, id, s)){
+    if (distance_GameRules(
+            (vertex_t[3]){statePos(id, s), result.path[1], statePos(!id, s)},
+            stateDir(id, s), stateMatrix(s)) == 1) {
+      return result.path[1];
+    } else {
+      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+      if(n[1]== stateMatrix(s)->size1){
+        free(n);
+        n = neighbors(statePos(id, s), stateMatrix(s));
+      }
+      size_t l = 0;
+      while (n[l] != stateMatrix(s)->size1) {
+        if (n[l] != statePos(id, s) && n[l] != statePos(!id, s)) {
+          vertex_t to = n[l];
+          free(n);
+          return to;
+        }
+        l++;
+      }
+    }
+    assert(0); //dead end , logically its impossible to get out of this if statement
+  }
+
+  vertex_t st = statePos(id, s);
+  struct accessibles_t *acc = accessibleFrom(statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
+  
+  int i = 0;
+  enum dir_t dest_dir;
+  int dest_is_acc = 0;
+
+  while(acc->v[i] != stateMatrix(s)->size1){
+    if(acc->v[i] == dest){
+      dest_is_acc = 1;
+      dest_dir = acc->d[i];
+      break;
+    }
+    i++;
+  }
+
+  if(!dest_is_acc){
+    free(acc->v);
+    free(acc->d);
+    free(acc);
+    vertex_t *path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
+                               stateDir(id, s), stateMatrix(s));
+    vertex_t to = path[1];
+    free(path);
+    return to;
+  }else {
+    vertex_t *path = shortestPath(dest, result.path[1], stateMatrix(s));
+    i = 1;
+    vertex_t to = UINT_MAX;
+    while(path[i-1] != result.path[1]){
+      if( path[i] == statePos(!id,s) ) break;
+      for(int j = 0 ; acc->v[j]!= stateMatrix(s)->size1 ; j++){
+        if(acc->v[j] == path[i] && acc->d[j] == dest_dir){
+          to = path[i];
+        }
+      }
+      i++;
+    }
+    free(path);
+    free(acc->v);
+    free(acc->d);
+    free(acc);
+    return to == UINT_MAX ? dest : to;
+  }
+}
 struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, s));
   tsp_result_t result = solve_tsp(stateObj(id, s), stateNumObj(id, s),
@@ -223,43 +298,9 @@ struct move_t play(const struct move_t previous_move) {
     printf("%u ", result.path[i]);
   }
   printf("\nCost: %d\n", result.cost);
-  vertex_t st = statePos(id, s);
-  vertex_t dest = result.path[0];
-  int i = 1;
-  vertex_t to;
-  while (dest != UINT_MAX && dest == statePos(!id, s)) {
-    dest = result.path[i++];
-  }
-  dest = (dest == UINT_MAX) ? stateStart(id, s) : dest;
+  
+  vertex_t to = optimalVertex(result,id,s);
 
-  if (dest == statePos(!id, s)) {
-    vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-    size_t l = 0;
-    while (n[l] != stateMatrix(s)->size1) {
-      if (n[l] != statePos(id, s)) {
-        to = n[l];
-        break;
-      }
-      l++;
-    }
-    free(n);
-  } else {
-    vertex_t *path =
-        shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
-                               stateDir(id, s), stateMatrix(s));
-    assert(path != NULL);
-    if (path[1] == dest && dest != statePos(id, s)) {
-      dest = result.path[i++];
-      while (dest != UINT_MAX && dest == statePos(!id, s)) {
-        dest = result.path[i++];
-      }
-      dest = (dest == UINT_MAX) ? stateStart(id, s) : dest;
-    } else {
-      to = path[1];
-    }
-
-    free(path);
-  }
   free(result.path);
 
   struct move_t next_move = makeMove(id, to);
