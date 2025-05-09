@@ -31,6 +31,8 @@ struct journey_t {
 
 unsigned int player_id;
 struct state_t *state;
+int num_obj;
+int depth = 7;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
 
@@ -170,6 +172,8 @@ int evaluate_state(struct state_t *s, int depth) {
   int objective_diff =
       (int)stateNumObj(!player_id, s) - (int)stateNumObj(player_id, s);
 
+  int obj_evolution = num_obj - (int)stateNumObj(player_id, s);
+
   // Clean up memory before calculating final score
   freeJourney(pj);
   freeJourney(aj);
@@ -177,10 +181,12 @@ int evaluate_state(struct state_t *s, int depth) {
   // Weights for evaluation (adjusted for improved balance)
   const int WEIGHT_OBJECTIVES = 15000;
   const int WEIGHT_DISTANCE = 500;
+  const int WEIGHT_EVOLUTION = 1000;
 
   // Calculate weighted score with dynamic weighting
-  int score =
-      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff;
+  int score = WEIGHT_OBJECTIVES * objective_diff +
+              WEIGHT_DISTANCE * distance_diff +
+              obj_evolution * WEIGHT_EVOLUTION;
 
   return score;
 }
@@ -268,6 +274,8 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   }
 
   result[count].t = NO_TYPE;
+
+  free(valid);
 
   return result;
 }
@@ -588,6 +596,8 @@ char const *get_player_name() { return "Soufiane"; }
 void initialize(unsigned int player_id, struct graph_t *graph) {
   player_id = player_id;
   state = initState(graph);
+  if (graph->num_vertices > 100)
+    depth = 5;
   free_graph(graph);
 }
 
@@ -597,7 +607,7 @@ struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, state));
 
   // Use Minimax with a fixed search depth
-  struct move_t next_move = find_best_move(state, 6);
+  struct move_t next_move = find_best_move(state, depth);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
@@ -620,6 +630,8 @@ struct move_t play(const struct move_t previous_move) {
 
   // Update our internal state with the move we're making
   freeData(newState(next_move, state));
+  num_obj = stateNumObj(player_id, state);
+  // printf("%d\n", num_obj);
   return next_move;
 }
 
