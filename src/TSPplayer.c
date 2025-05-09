@@ -216,15 +216,17 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 
-// on supposant que le numObjectives >= 2
-vertex_t optimalVertex(tsp_result_t result, unsigned int id,
+// on supposant que le numObjectives >= 1
+vertex_t bestObjective(tsp_result_t result, unsigned int id,
                             struct state_t *s) {
   vertex_t dest = result.path[0];
+  vertex_t next_dest = (stateNumObj(id,s) > 1 ) ? result.path[1] : stateStart(id, s);
+
   if (statePos(!id, s) == dest && is_valid_move(dest, id, s)){
     if (distance_GameRules(
-            (vertex_t[3]){statePos(id, s), result.path[1], statePos(!id, s)},
+            (vertex_t[3]){statePos(id, s), next_dest, statePos(!id, s)},
             stateDir(id, s), stateMatrix(s)) == 1) {
-      return result.path[1];
+      return next_dest;
     } else {
       vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
       if(n[1]== stateMatrix(s)->size1){
@@ -264,16 +266,18 @@ vertex_t optimalVertex(tsp_result_t result, unsigned int id,
     free(acc->v);
     free(acc->d);
     free(acc);
-    vertex_t *path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
+    struct path_t path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
                                stateDir(id, s), stateMatrix(s));
-    vertex_t to = path[1];
-    free(path);
+    assert(path.path && path.dirs && path.length);
+    vertex_t to = path.path[1];
+    free(path.path);
+    free(path.dirs);
     return to;
   }else {
-    vertex_t *path = shortestPath(dest, result.path[1], stateMatrix(s));
+    vertex_t *path = shortestPath(dest, next_dest, stateMatrix(s));
     i = 1;
     vertex_t to = UINT_MAX;
-    while(path[i-1] != result.path[1]){
+    while(path[i-1] != next_dest){
       if( path[i] == statePos(!id,s) ) break;
       for(int j = 0 ; acc->v[j]!= stateMatrix(s)->size1 ; j++){
         if(acc->v[j] == path[i] && acc->d[j] == dest_dir){
@@ -289,37 +293,42 @@ vertex_t optimalVertex(tsp_result_t result, unsigned int id,
     return to == UINT_MAX ? dest : to;
   }
 }
+
+vertex_t optimalVertex(unsigned int id,
+                            struct state_t *s) {
+    
+  vertex_t to;
+  if(stateNumObj(id, s) == 0) { // go home 
+    struct path_t path = shortestPath_GameRules(
+        (vertex_t[3]){statePos(id, s), stateStart(id, s), statePos(!id, s)},
+        stateDir(id, s), stateMatrix(s));
+    if(path.dirs != NULL) {
+      free(path.dirs);
+    }
+    to = path.path[1];
+    free(path.path);
+  } else { // find best move to check maximu amount of objectives in one move , and get closer to Start
+    tsp_result_t result = solve_tsp(stateObj(id, s), stateNumObj(id, s),
+                                    stateMatrix(s), stateDir(id, s));
+    printf("Optimal TSP path: ");
+    for (int i = 0; result.path[i] != UINT_MAX; i++) {
+      printf("%u ", result.path[i]);
+    }
+    printf("\nCost: %d\n", result.cost);
+    to = bestObjective(result, id, s);
+    free(result.path);
+  }
+  return to;
+}
 struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, s));
-  tsp_result_t result = solve_tsp(stateObj(id, s), stateNumObj(id, s),
-                                  stateMatrix(s), stateDir(id, s));
-  printf("Optimal TSP path: ");
-  for (int i = 0; result.path[i] != UINT_MAX; i++) {
-    printf("%u ", result.path[i]);
-  }
-  printf("\nCost: %d\n", result.cost);
   
-  vertex_t to = optimalVertex(result,id,s);
-
-  free(result.path);
+  vertex_t to = optimalVertex(id,s);
 
   struct move_t next_move = makeMove(id, to);
+  
   freeData(newState(next_move, s));
   return next_move;
 }
 
 void finalize() { freeState(s); }
-// int main() {
-//   struct graph_t *g = graph_create(TRIANGULAR, 6);
-//   initialize(0,g);
-//   printSubset(stateObj(id,s),stateNumObj(id,s));
-//   tsp_result_t result = solve_tsp(stateObj(id,s), stateNumObj(id,s),
-//   stateMatrix(s), distance); printf("Optimal TSP path: "); for (int i = 0;
-//   result.path[i] != UINT_MAX; i++) {
-//     printf("%u ", result.path[i]);
-//   }
-//   printf("\nCost: %d\n", result.cost);
-//   free(result.path);
-//   finalize();
-//   return 0;
-// }

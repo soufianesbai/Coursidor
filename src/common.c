@@ -515,24 +515,23 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   a->l = count;
   return a;
 }
-vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                                  gsl_spmatrix_uint *t) {
 
   for (int i = 0; i < 3; i++) {
-    if (nodes[i] >= t->size1) {
-      return NULL;
-    }
+    assert(nodes[i] <= t->size1);
   }
 
   if (nodes[1] == nodes[0]) {
     vertex_t *path = malloc(sizeof(vertex_t));
     path[0] = nodes[0];
-    return path;
+    return (struct path_t ){path, NULL, 1};
   }
 
   size_t n = t->size1;
   size_t *dist = malloc(n * sizeof(size_t));
   vertex_t *parent = malloc(n * sizeof(vertex_t));
+
   int *visited = calloc(n, sizeof(int));
   enum dir_t *dir_from =
       malloc(n * sizeof(enum dir_t)); // pour garder la direction d'arrivée
@@ -588,16 +587,21 @@ vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
     free(queue);
     free(visited);
     free(dir_from);
-    return NULL;
+    return (struct path_t){NULL, NULL, SIZE_MAX};
   }
 
   // Reconstruire le chemin
   size_t len = dist[to] + 1;
   vertex_t *path = malloc(len * sizeof(vertex_t));
+  enum dir_t * path_dir = malloc((len-1) * sizeof(enum dir_t));
   vertex_t temp = to;
+  enum dir_t temp_dir = dir_from[to];
   for (size_t i = len - 1; i > 0; i--) {
     path[i] = temp;
     temp = parent[temp];
+
+    path_dir[i-1] = temp_dir;
+    temp_dir = dir_from[temp];
   }
   path[0] = fr;
 
@@ -607,52 +611,55 @@ vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
   free(visited);
   free(dir_from);
 
-  return path;
+  return (struct path_t){path,path_dir,len};
 }
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
 size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                           gsl_spmatrix_uint *t) {
-  vertex_t *path = shortestPath_GameRules(nodes, start_dir, t);
-
-  if (path == NULL) {
-    return SIZE_MAX;
+  struct path_t path = shortestPath_GameRules(nodes, start_dir, t);
+  if(path.path != NULL) {
+    free(path.path);
+  }
+  if(path.dirs != NULL) {
+    free(path.dirs);
   }
 
-  size_t path_len = 0;
-  while (path[path_len] != nodes[1] && path_len < SIZE_MAX) {
-    path_len++;
-  }
-
-  free(path);
-  return path_len;
+  return path.length;
 }
 
 struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
                              enum dir_t start_dir, gsl_spmatrix_uint *t) {
-  vertex_t *path = shortestPath_GameRules(nodes, start_dir, t);
+  struct path_t path = shortestPath_GameRules(nodes, start_dir, t);
+  struct cost_t p;
+  
+  p.l = path.length;
 
-  assert(path);
+  if (path.dirs == NULL) {
+    assert(path.length <= 1);
+    p.mask = 0;
+    p.last_d = NO_EDGE;
+    free(path.path);
+    return p;
+  }
+
   int mask = 0;
-  vertex_t parent;
-  for (int j = 0; path[j] != nodes[1]; j++) {
+  for (int j = 0; path.path[j] != nodes[1]; j++) {
     for (int i = 0; i < n; i++) {
-      if (path[j] == obj[i]) {
+      if (path.path[j] == obj[i]) {
         mask |= (1 << i);
-        parent = i;
       }
     }
   }
 
-  int last_el = 1;
-  while (path[last_el] != nodes[1]) {
-    last_el++;
-  }
-  enum dir_t last_d = get_direction(path[last_el - 1], path[last_el], t);
-  struct cost_t p = {mask, parent, last_el, last_d};
-  free(path);
+  p.mask = mask;
+  p.last_d = path.dirs[path.length - 2];
 
+  free(path.path);
+  free(path.dirs);
+
+  
   return p;
 }
 

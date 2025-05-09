@@ -26,7 +26,6 @@ struct player_t {
 
 struct cost_t {
   int mask;
-  vertex_t parent;
   size_t l;
   enum dir_t last_d;
 };
@@ -35,6 +34,12 @@ struct accessibles_t {
   vertex_t *v;
   enum dir_t *d;
   size_t l;
+};
+
+struct path_t {
+  vertex_t *path;
+  enum dir_t *dirs;
+  size_t length;
 };
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
@@ -78,9 +83,8 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 
 vertex_t closestObjective(unsigned int id, struct state_t *s);
 
-vertex_t *shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                                  gsl_spmatrix_uint *t);
-
 size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                           gsl_spmatrix_uint *t);
 
