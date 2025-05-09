@@ -99,7 +99,7 @@ void game(int seed, int max, struct graph_t *g, struct state_t *state,
   struct move_t move = {.c = NO_COLOR, .t = NO_TYPE};
 
   int winner = 0;
-  int current = rand() % 2;
+  int current = seed % 2;
 
   printf("first player : %s%c%s\n", COLOR(current), LETTER(current),
          RESET_COLOR);
@@ -161,8 +161,8 @@ void game(int seed, int max, struct graph_t *g, struct state_t *state,
 }
 
 int main(int argc, char *argv[]) {
-  int seed = 7;
-  unsigned int m = 6;
+  int seed = 0;
+  unsigned int m = 7;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
   int max = 100;
@@ -193,7 +193,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "xrandom_onlyMoves.so";
+  char lib1[100] = "MinMax.so";
   char lib2[100] = "tspPlayer.so";
 
   // After parsing options, expect exactly two player libraries
