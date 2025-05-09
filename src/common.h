@@ -9,6 +9,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#define VALID 1
+#define WRONGID 2
+#define INVALIDMOVE 3
+#define INVALIDWALL 4
+#define WALLSRANOUT 5
+
 struct player_t {
   enum player_color_t color;
   vertex_t position;
@@ -36,6 +42,11 @@ struct accessibles_t {
   enum dir_t *d;
   size_t l;
 };
+
+struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
+                                     vertex_t jmp, int valid,
+                                     gsl_spmatrix_uint *t);
+
 struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
                              enum dir_t start_dir, gsl_spmatrix_uint *t);
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t);
@@ -99,11 +110,6 @@ pos point_to_pos(vertex_t v, int m);
 
 void finalizeCommon(struct player_t *p);
 
-#define VALID 1
-#define WRONGID 2
-#define INVALIDMOVE 3
-#define INVALIDWALL 4
-#define WALLSRANOUT 5
 int validAction(unsigned int id, struct move_t move, struct state_t *s);
 
 double heuristique(vertex_t start, vertex_t objective, int m);

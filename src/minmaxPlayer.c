@@ -189,10 +189,11 @@ int evaluate_state(struct state_t *s, int depth) {
   freeJourney(aj);
 
   // Weights for evaluation (adjusted for improved balance)
-  const int WEIGHT_OBJECTIVES = 1000;
+  const int WEIGHT_OBJECTIVES = 15000;
   const int WEIGHT_DISTANCE = 100;
   const int WEIGHT_MOBILITY = 50;
   const int WEIGHT_WALLS = 80;
+  const int WEIGHT_PROGRESS = 300;  
 
   // Calculate weighted score with dynamic weighting
   int score = WEIGHT_OBJECTIVES * objective_diff +
@@ -267,18 +268,20 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
     return NULL; // Safety check
   }
 
-  vertex_t *valid = valid_moves(id, s);
+  struct accessibles_t *valid = accessibleFrom(statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
 
-  int count = 0;
-  while (valid[count] != stateMatrix(s)->size1) count++;
-
-  struct move_t *result = malloc((count + 1) * sizeof(struct move_t));
+  struct move_t *result = malloc((valid->l + 1) * sizeof(struct move_t));
   if (result == NULL) {
     return NULL; // Safety check
   }
 
-  for (int i = 0; i < count; ++i) {
-    result[i] = makeMove(id, valid[i]);
+  int count = 0;
+
+  for (int i = 0; valid->v[i] != stateMatrix(s)->size2; i++) {
+    if (valid->d[i] == stateDir(id, s) || valid->d[i] == next_dir(stateDir(id, s)) 
+    || valid->d[i] == prev_dir(stateDir(id, s))) {
+    result[count++] = makeMove(id, valid->v[i]);
+    }
   }
 
   result[count].t = NO_TYPE;
@@ -569,8 +572,8 @@ struct move_t play(const struct move_t previous_move) {
   // Update our player's state with the previous move
   freeData(newState(previous_move, state));
 
-  // Use Minimax with a fixed search depth of 3
-  struct move_t next_move = find_best_move(state,5);
+  // Use Minimax with a fixed search depth 
+  struct move_t next_move = find_best_move(state, 6);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {

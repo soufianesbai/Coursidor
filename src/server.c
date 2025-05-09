@@ -193,7 +193,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "tspPlayer.so";
+  char lib1[100] = "MinMax.so";
   char lib2[100] = "xrandom_onlyMoves.so";
 
   // After parsing options, expect exactly two player libraries
