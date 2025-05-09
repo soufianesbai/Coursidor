@@ -168,7 +168,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
 // fonction qui retourne la liste des voisins d'un sommet
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   assert(u < t->size1);
-  vertex_t *neighbors = (vertex_t *)malloc(((t->size1) + 1) * sizeof(vertex_t));
+  vertex_t *neighbors = (vertex_t *)malloc(7 * sizeof(vertex_t));
   size_t count = 0;
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     if (t->data[i] == WALL_DIR)
@@ -199,9 +199,9 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
 }
 
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
-  for (size_t i = 0; i < t->size2; i++) {
-    if (gsl_spmatrix_uint_get(t, u, i) == type) {
-      return i;
+  for (int i = t->p[u]; i < t->p[u + 1]; i++) {
+    if (t->data[i] == type) {
+      return t->i[i];
     }
   }
   return t->size2;

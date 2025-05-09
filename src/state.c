@@ -81,10 +81,10 @@ int checkObjective(vertex_t fr, vertex_t to,enum dir_t prevDir,vertex_t *remaini
         break;
     }
   }
-  for (int i = 0; i < count; i++) {
-    printf("currentList[%d] = %u ", i, currentList[i]);
-  }
-  printf("\n");
+  // for (int i = 0; i < count; i++) {
+  //   printf("currentList[%d] = %u ", i, currentList[i]);
+  // }
+  // printf("\n");
   int found = 0;
   for (int i = 0; i < count; i++) {
     found += removeObjective(currentList[i], remaining_objectives, n);

@@ -9,6 +9,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#define VALID 1
+#define WRONGID 2
+#define INVALIDMOVE 3
+#define INVALIDWALL 4
+#define WALLSRANOUT 5
+
 struct player_t {
   enum player_color_t color;
   vertex_t position;
@@ -106,11 +112,6 @@ pos point_to_pos(vertex_t v, int m);
 
 void finalizeCommon(struct player_t *p);
 
-#define VALID 1
-#define WRONGID 2
-#define INVALIDMOVE 3
-#define INVALIDWALL 4
-#define WALLSRANOUT 5
 int validAction(unsigned int id, struct move_t move, struct state_t *s);
 
 double heuristique(vertex_t start, vertex_t objective, int m);
