@@ -193,7 +193,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  char lib1[100] = "strategy1_3.so";
+  char lib1[100] = "xrandom_onlyMoves.so";
   char lib2[100] = "tspPlayer.so";
 
   // After parsing options, expect exactly two player libraries

@@ -49,7 +49,8 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
   vertex_t to = nodes[1];
   enum dir_t d[6] = {NW, NE, E, SE, SW, W};
   int limit[6] = {1, 1, 1, 1, 1, 1};
-  vertex_t currentList[4] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX};
+  vertex_t currentList[5] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX,UINT_MAX};
+
 
   for (int i = 0; i < 6; i++) {
     if (d[i] == prevDir) {
@@ -60,7 +61,6 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
   }
   for (int i = 0; i < 6; i++) { // toute les directions
     vertex_t current = fr;
-    count = 0;
     for (int j = 0; j < limit[i]; j++) { // on s'arrete à la limite des moves
                                          // valides dans cette direction
       vertex_t next = t->size1;
@@ -85,7 +85,14 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
     if (current == to) { // if we reach the destination
       break;
     }
+    count = 0;
   }
+
+  if(count == 0 && gsl_spmatrix_uint_get(t,nodes[2], to) != WALL_DIR &&
+     gsl_spmatrix_uint_get(t, nodes[2], to) != NO_EDGE) { // case of jumping over the adversary
+    currentList[count++] = to;
+  }
+
   // for (int i = 0; i < count; i++) {
   //   printf("currentList[%d] = %u ", i, currentList[i]);
   // }

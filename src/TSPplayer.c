@@ -246,7 +246,9 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       free(acc);
       return next_dest;
     } else {
-      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+      vertex_t *n;
+      if (areNeighbors(statePos(id,s),statePos(!id,s),stateMatrix(s))) n = neighbors(statePos(!id, s), stateMatrix(s));
+      else n = neighbors(statePos(id, s), stateMatrix(s));
       if (n[1] == stateMatrix(s)->size1) {
         free(n);
         n = neighbors(statePos(id, s), stateMatrix(s));
@@ -302,7 +304,7 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
         size_t k = distance_GameRules(
             (vertex_t[3]){accInDir[i], next_dest, statePos(!id, s)}, dest_dir,
             stateMatrix(s));
-        if (min > k) {
+        if (min >= k) {
           min = k;
           to = accInDir[i];
         }

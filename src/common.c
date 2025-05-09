@@ -591,7 +591,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
     for (size_t i = 0; i < a->l; i++) {
       vertex_t next = accessibles[i];
 
-      if (!visited[next] && dist[next] > dist[current] + 1) {
+      if (!visited[next] && dist[next] > (dist[current] + 1)) {
         dist[next] = dist[current] + 1;
         parent[next] = current;
 
