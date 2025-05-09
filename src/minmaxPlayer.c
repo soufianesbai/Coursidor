@@ -163,26 +163,12 @@ int evaluate_state(struct state_t *s, int depth) {
     return 0;
   }
 
-  // Basic metrics
   int max_distance = (int)pj->distance;
   int min_distance = (int)aj->distance;
   int distance_diff = min_distance - max_distance;
 
-  // Calculate evaluation metrics
   int objective_diff =
       (int)stateNumObj(!player_id, s) - (int)stateNumObj(player_id, s);
-  int my_mobility = count_neighbors(stateMatrix(s), statePos(player_id, s));
-  int opp_mobility = count_neighbors(stateMatrix(s), statePos(!player_id, s));
-  int mobility_diff = my_mobility - opp_mobility;
-  int wall_diff =
-      (int)stateNumWalls(player_id, s) - (int)stateNumWalls(player_id, s);
-
-  // Endgame strategy - prioritize rushing home if all objectives completed
-  int endgame_bonus = 0;
-  if (stateNumObj(player_id, s) == 0) {
-    endgame_bonus =
-        5000 / (max_distance + 1); // Higher bonus for closer to home
-  }
 
   // Clean up memory before calculating final score
   freeJourney(pj);
@@ -193,9 +179,9 @@ int evaluate_state(struct state_t *s, int depth) {
   const int WEIGHT_DISTANCE = 500;
 
   // Calculate weighted score with dynamic weighting
-  int score = WEIGHT_OBJECTIVES * objective_diff +
-              WEIGHT_DISTANCE * distance_diff;
-              
+  int score =
+      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff;
+
   return score;
 }
 
@@ -262,22 +248,23 @@ int evaluate_state(struct state_t *s, int depth) {
 // Focuses on moves in the optimal direction toward nearest objective
 struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
-    
+
     return NULL; // Safety check
   }
 
   vertex_t *valid = valid_moves(id, s);
 
   int count = 0;
-  while (valid[count] != stateMatrix(s)->size1) count++;
+  while (valid[count] != stateMatrix(s)->size1)
+    count++;
 
   struct move_t *result = malloc((count + 1) * sizeof(struct move_t));
-  if (result == NULL) {  
+  if (result == NULL) {
     return NULL;
   }
 
   for (int i = 0; i < count; i++) {
-      result[i] = makeMove(id, valid[i]);
+    result[i] = makeMove(id, valid[i]);
   }
 
   result[count].t = NO_TYPE;
@@ -287,7 +274,7 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
 
 struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
-    
+
     return NULL; // Safety check
   }
 
@@ -296,9 +283,9 @@ struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
 
   struct move_t *result = malloc((valid->l + 1) * sizeof(struct move_t));
   if (result == NULL) {
-    free(valid->v); 
+    free(valid->v);
     free(valid->d);
-    free(valid);   
+    free(valid);
     return NULL;
   }
 
