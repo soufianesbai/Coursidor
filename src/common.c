@@ -450,8 +450,9 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
 
   // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
   // direction
-  for (int i = -1; i <= 1; i += 2) {
-    enum dir_t direction = (prevDir + i + NUM_DIRS) % NUM_DIRS;
+  enum dir_t sides[2] = {next_dir(prevDir),prev_dir(prevDir)};
+  for (int i = 0; i < 2; i ++) {
+    enum dir_t direction =sides[i];
 
     current = fr;
     for (int depth = 0; depth < 2; depth++) {
@@ -525,7 +526,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
   if (nodes[1] == nodes[0]) {
     vertex_t *path = malloc(sizeof(vertex_t));
     path[0] = nodes[0];
-    return (struct path_t){path, NULL, 1};
+    return (struct path_t){path, NULL, 0};
   }
 
   size_t n = t->size1;
@@ -634,7 +635,7 @@ struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
   struct path_t path = shortestPath_GameRules(nodes, start_dir, t);
   struct cost_t p;
 
-  p.l = path.length;
+  p.l = path.length -1;
 
   if (path.dirs == NULL) {
     assert(path.length <= 1);

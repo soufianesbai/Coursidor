@@ -277,20 +277,28 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     free(path.dirs);
     return to;
   } else {
-    vertex_t *path = shortestPath(dest, next_dest, stateMatrix(s));
-    i = 1;
-    vertex_t to = UINT_MAX;
-    while (path[i - 1] != next_dest) {
-      if (path[i] == statePos(!id, s))
-        break;
-      for (int j = 0; acc->v[j] != stateMatrix(s)->size1; j++) {
-        if (acc->v[j] == path[i] && acc->d[j] == dest_dir) {
-          to = path[i];
-        }
+    int count = 0;
+    vertex_t accessiblesInDirection[5];
+    i = 0;
+    int start = 0;
+    while (acc->v[i] != stateMatrix(s)->size1) {
+      if(acc->v[i] == dest) start = 1;
+      if (start && acc->d[i] == dest_dir) {
+        accessiblesInDirection[count++] = acc->v[i];
       }
       i++;
     }
-    free(path);
+    vertex_t to = dest;
+    size_t min = SIZE_MAX;
+    for(int i = 0; i<count ;i++){
+      size_t k = distance_GameRules(
+          (vertex_t[3]){accessiblesInDirection[i], next_dest, statePos(!id, s)},
+          dest_dir, stateMatrix(s));
+      if (min > k) {
+        min = k;
+        to = accessiblesInDirection[i];
+      }
+    }
     free(acc->v);
     free(acc->d);
     free(acc);
