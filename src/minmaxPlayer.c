@@ -265,6 +265,7 @@ int evaluate_state(struct state_t *s, int depth) {
 // Focuses on moves in the optimal direction toward nearest objective
 struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
+    
     return NULL; // Safety check
   }
 
@@ -273,7 +274,10 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
 
   struct move_t *result = malloc((valid->l + 1) * sizeof(struct move_t));
   if (result == NULL) {
-    return NULL; // Safety check
+    free(valid->v); 
+    free(valid->d);
+    free(valid);   
+    return NULL;
   }
 
   int count = 0;
@@ -287,6 +291,10 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   }
 
   result[count].t = NO_TYPE;
+
+  free(valid->v);
+  free(valid->d);
+  free(valid);
 
   return result;
 }
@@ -580,7 +588,7 @@ struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, state));
 
   // Use Minimax with a fixed search depth
-  struct move_t next_move = find_best_move(state, 6);
+  struct move_t next_move = find_best_move(state, 3);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
