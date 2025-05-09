@@ -26,7 +26,7 @@ struct data_t {
 };
 
 int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
-                   unsigned int *n) {
+                    unsigned int *n) {
   // checking if we are on one of the remaining objectives
   unsigned int k = *n;
   for (unsigned int i = 0; i < k; i++) {
@@ -40,45 +40,47 @@ int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
   }
   return 0;
 }
-int checkObjective(vertex_t fr, vertex_t to,enum dir_t prevDir,vertex_t *remaining_objectives,
-                   unsigned int *n,gsl_spmatrix_uint *t) {
+int checkObjective(vertex_t fr, vertex_t to, enum dir_t prevDir,
+                   vertex_t *remaining_objectives, unsigned int *n,
+                   gsl_spmatrix_uint *t) {
   int count = 0;
   enum dir_t d[6] = {NW, NE, E, SE, SW, W};
-  int limit[6] = {1,1,1,1,1,1};
+  int limit[6] = {1, 1, 1, 1, 1, 1};
   vertex_t currentList[4] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX};
-  
+
   for (int i = 0; i < 6; i++) {
     if (d[i] == prevDir) {
       limit[i] = 3;
-    }
-    else if(d[i]==prev_dir(prevDir) || d[i]==next_dir(prevDir)){
+    } else if (d[i] == prev_dir(prevDir) || d[i] == next_dir(prevDir)) {
       limit[i] = 2;
     }
   }
   for (int i = 0; i < 6; i++) { // toute les directions
     vertex_t current = fr;
     count = 0;
-    for (int j = 0; j < limit[i]; j++) { // on s'arrete à la limite des moves valides dans cette direction
+    for (int j = 0; j < limit[i]; j++) { // on s'arrete à la limite des moves
+                                         // valides dans cette direction
       vertex_t next = t->size1;
-      for (int k = t->p[current]; k < t->p[current + 1]; k++) { // find next neighbor in the same direction
+      for (int k = t->p[current]; k < t->p[current + 1];
+           k++) { // find next neighbor in the same direction
         if ((enum dir_t)t->data[k] == d[i]) {
           next = t->i[k];
           break;
         }
       }
-      if (next == t->size1) {  // if no neighbor found in this direction we quit
+      if (next == t->size1) { // if no neighbor found in this direction we quit
         break;
       } else {
         currentList[count] = next;
         count++;
         current = next;
       }
-      if(current == to){ // if we reach the destination
+      if (current == to) { // if we reach the destination
         break;
       }
     }
-    if(current == to){ // if we reach the destination
-        break;
+    if (current == to) { // if we reach the destination
+      break;
     }
   }
   // for (int i = 0; i < count; i++) {
@@ -273,9 +275,10 @@ struct data_t *newState(struct move_t move, struct state_t *old) {
   case MOVE:
     x->p = old->p[move.c];
     x->dir = old->directions[move.c];
-    
-    x->onObjective = checkObjective(old->p[move.c],move.m, old->directions[move.c],old->objectives[move.c],
-                                    &(old->numObjectives[move.c]),old->t);
+
+    x->onObjective = checkObjective(
+        old->p[move.c], move.m, old->directions[move.c],
+        old->objectives[move.c], &(old->numObjectives[move.c]), old->t);
 
     old->directions[move.c] = findDirection(move.m, move.c, old);
     old->p[move.c] = move.m;

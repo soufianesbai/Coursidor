@@ -215,21 +215,21 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
-
 // on supposant que le numObjectives >= 1
 vertex_t bestObjective(tsp_result_t result, unsigned int id,
-                            struct state_t *s) {
+                       struct state_t *s) {
   vertex_t dest = result.path[0];
-  vertex_t next_dest = (stateNumObj(id,s) > 1 ) ? result.path[1] : stateStart(id, s);
+  vertex_t next_dest =
+      (stateNumObj(id, s) > 1) ? result.path[1] : stateStart(id, s);
 
-  if (statePos(!id, s) == dest && is_valid_move(dest, id, s)){
+  if (statePos(!id, s) == dest && is_valid_move(dest, id, s)) {
     if (distance_GameRules(
             (vertex_t[3]){statePos(id, s), next_dest, statePos(!id, s)},
             stateDir(id, s), stateMatrix(s)) == 1) {
       return next_dest;
     } else {
       vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-      if(n[1]== stateMatrix(s)->size1){
+      if (n[1] == stateMatrix(s)->size1) {
         free(n);
         n = neighbors(statePos(id, s), stateMatrix(s));
       }
@@ -243,18 +243,20 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
         l++;
       }
     }
-    assert(0); //dead end , logically its impossible to get out of this if statement
+    assert(0); // dead end , logically its impossible to get out of this if
+               // statement
   }
 
   vertex_t st = statePos(id, s);
-  struct accessibles_t *acc = accessibleFrom(statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
-  
+  struct accessibles_t *acc = accessibleFrom(
+      statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
+
   int i = 0;
   enum dir_t dest_dir;
   int dest_is_acc = 0;
 
-  while(acc->v[i] != stateMatrix(s)->size1){
-    if(acc->v[i] == dest){
+  while (acc->v[i] != stateMatrix(s)->size1) {
+    if (acc->v[i] == dest) {
       dest_is_acc = 1;
       dest_dir = acc->d[i];
       break;
@@ -262,25 +264,27 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     i++;
   }
 
-  if(!dest_is_acc){
+  if (!dest_is_acc) {
     free(acc->v);
     free(acc->d);
     free(acc);
-    struct path_t path = shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
+    struct path_t path =
+        shortestPath_GameRules((vertex_t[3]){st, dest, statePos(!id, s)},
                                stateDir(id, s), stateMatrix(s));
     assert(path.path && path.dirs && path.length);
     vertex_t to = path.path[1];
     free(path.path);
     free(path.dirs);
     return to;
-  }else {
+  } else {
     vertex_t *path = shortestPath(dest, next_dest, stateMatrix(s));
     i = 1;
     vertex_t to = UINT_MAX;
-    while(path[i-1] != next_dest){
-      if( path[i] == statePos(!id,s) ) break;
-      for(int j = 0 ; acc->v[j]!= stateMatrix(s)->size1 ; j++){
-        if(acc->v[j] == path[i] && acc->d[j] == dest_dir){
+    while (path[i - 1] != next_dest) {
+      if (path[i] == statePos(!id, s))
+        break;
+      for (int j = 0; acc->v[j] != stateMatrix(s)->size1; j++) {
+        if (acc->v[j] == path[i] && acc->d[j] == dest_dir) {
           to = path[i];
         }
       }
@@ -294,20 +298,20 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
   }
 }
 
-vertex_t optimalVertex(unsigned int id,
-                            struct state_t *s) {
-    
+vertex_t optimalVertex(unsigned int id, struct state_t *s) {
+
   vertex_t to;
-  if(stateNumObj(id, s) == 0) { // go home 
+  if (stateNumObj(id, s) == 0) { // go home
     struct path_t path = shortestPath_GameRules(
         (vertex_t[3]){statePos(id, s), stateStart(id, s), statePos(!id, s)},
         stateDir(id, s), stateMatrix(s));
-    if(path.dirs != NULL) {
+    if (path.dirs != NULL) {
       free(path.dirs);
     }
     to = path.path[1];
     free(path.path);
-  } else { // find best move to check maximu amount of objectives in one move , and get closer to Start
+  } else { // find best move to check maximu amount of objectives in one move ,
+           // and get closer to Start
     tsp_result_t result = solve_tsp(stateObj(id, s), stateNumObj(id, s),
                                     stateMatrix(s), stateDir(id, s));
     printf("Optimal TSP path: ");
@@ -322,11 +326,11 @@ vertex_t optimalVertex(unsigned int id,
 }
 struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, s));
-  
-  vertex_t to = optimalVertex(id,s);
+
+  vertex_t to = optimalVertex(id, s);
 
   struct move_t next_move = makeMove(id, to);
-  
+
   freeData(newState(next_move, s));
   return next_move;
 }
