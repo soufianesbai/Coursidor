@@ -190,15 +190,12 @@ int evaluate_state(struct state_t *s, int depth) {
 
   // Weights for evaluation (adjusted for improved balance)
   const int WEIGHT_OBJECTIVES = 15000;
-  const int WEIGHT_DISTANCE = 100;
-  const int WEIGHT_MOBILITY = 50;
-  const int WEIGHT_WALLS = 80;
-  const int WEIGHT_PROGRESS = 300;
+  const int WEIGHT_DISTANCE = 500;
 
   // Calculate weighted score with dynamic weighting
-  int score =
-      WEIGHT_OBJECTIVES * objective_diff + WEIGHT_DISTANCE * distance_diff;
-
+  int score = WEIGHT_OBJECTIVES * objective_diff +
+              WEIGHT_DISTANCE * distance_diff;
+              
   return score;
 }
 
@@ -264,6 +261,31 @@ int evaluate_state(struct state_t *s, int depth) {
 // Generate possible move actions (no wall placement)
 // Focuses on moves in the optimal direction toward nearest objective
 struct move_t *Move_Children(unsigned int id, struct state_t *s) {
+  if (s == NULL) {
+    
+    return NULL; // Safety check
+  }
+
+  vertex_t *valid = valid_moves(id, s);
+
+  int count = 0;
+  while (valid[count] != stateMatrix(s)->size1) count++;
+
+  struct move_t *result = malloc((count + 1) * sizeof(struct move_t));
+  if (result == NULL) {  
+    return NULL;
+  }
+
+  for (int i = 0; i < count; i++) {
+      result[i] = makeMove(id, valid[i]);
+  }
+
+  result[count].t = NO_TYPE;
+
+  return result;
+}
+
+struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
     
     return NULL; // Safety check
@@ -347,7 +369,7 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
     return NULL; // Safety check
   }
 
-  struct move_t *moves = Move_Children(id, s);
+  struct move_t *moves = Smart_Move_Children(id, s);
   struct move_t *walls = Wall_Children(id, s);
 
   int count_moves = 0;
@@ -411,7 +433,7 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
-    return Move_Children(id, s);
+    return Smart_Move_Children(id, s);
   }
 }
 
@@ -588,7 +610,7 @@ struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, state));
 
   // Use Minimax with a fixed search depth
-  struct move_t next_move = find_best_move(state, 3);
+  struct move_t next_move = find_best_move(state, 6);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
