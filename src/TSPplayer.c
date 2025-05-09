@@ -221,35 +221,8 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
   vertex_t dest = result.path[0];
   vertex_t next_dest =
       (stateNumObj(id, s) > 1) ? result.path[1] : stateStart(id, s);
-
-  if (statePos(!id, s) == dest && is_valid_move(dest, id, s)) {
-    if (distance_GameRules(
-            (vertex_t[3]){statePos(id, s), next_dest, statePos(!id, s)},
-            stateDir(id, s), stateMatrix(s)) == 1) {
-      return next_dest;
-    } else {
-      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-      if (n[1] == stateMatrix(s)->size1) {
-        free(n);
-        n = neighbors(statePos(id, s), stateMatrix(s));
-      }
-      size_t l = 0;
-      while (n[l] != stateMatrix(s)->size1) {
-        if (n[l] != statePos(id, s) && n[l] != statePos(!id, s)) {
-          vertex_t to = n[l];
-          free(n);
-          return to;
-        }
-        l++;
-      }
-    }
-    assert(0); // dead end , logically its impossible to get out of this if
-               // statement
-  }
-
-  vertex_t st = statePos(id, s);
   struct accessibles_t *acc = accessibleFrom(
-      statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
+      statePos(id, s), stateDir(id, s), statePos(!id, s), 0, stateMatrix(s));
 
   int i = 0;
   enum dir_t dest_dir;
@@ -264,6 +237,39 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     i++;
   }
 
+  if (statePos(!id, s) == dest && dest_is_acc) {
+    if (distance_GameRules(
+            (vertex_t[3]){statePos(id, s), next_dest, statePos(!id, s)},
+            stateDir(id, s), stateMatrix(s)) == 1) {
+      free(acc->v);
+      free(acc->d);
+      free(acc);
+      return next_dest;
+    } else {
+      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+      if (n[1] == stateMatrix(s)->size1) {
+        free(n);
+        n = neighbors(statePos(id, s), stateMatrix(s));
+      }
+      size_t l = 0;
+      while (n[l] != stateMatrix(s)->size1) {
+        if (n[l] != statePos(id, s) && n[l] != statePos(!id, s)) {
+          vertex_t to = n[l];
+          free(n);
+          free(acc->v);
+          free(acc->d);
+          free(acc);
+          return to;
+        }
+        l++;
+      }
+    }
+    assert(0); // dead end , logically its impossible to get out of this if
+               // statement
+  }
+
+  vertex_t st = statePos(id, s);
+
   if (!dest_is_acc) {
     free(acc->v);
     free(acc->d);
@@ -277,28 +283,27 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     free(path.dirs);
     return to;
   } else {
-    int count = 0;
-    vertex_t accessiblesInDirection[5];
-    i = 0;
-    int start = 0;
-    while (acc->v[i] != stateMatrix(s)->size1) {
-      if(acc->v[i] == dest) start = 1;
-      if (start && acc->d[i] == dest_dir) {
-        accessiblesInDirection[count++] = acc->v[i];
-      }
-      i++;
-    }
+    int limit = (dest_dir == stateDir(id, s)) ? 3 : (dest_dir == prev_dir(stateDir(id, s)) || (dest_dir == next_dir(stateDir(id, s)))) ?  2 : 1;
+    vertex_t *accInDir = accessiblesInDirection(st, dest_dir,limit, stateMatrix(s));
+  
     vertex_t to = dest;
     size_t min = SIZE_MAX;
-    for(int i = 0; i<count ;i++){
-      size_t k = distance_GameRules(
-          (vertex_t[3]){accessiblesInDirection[i], next_dest, statePos(!id, s)},
-          dest_dir, stateMatrix(s));
-      if (min > k) {
-        min = k;
-        to = accessiblesInDirection[i];
+    int start = 0;
+    for(int i = 0; accInDir[i]!=stateMatrix(s)->size1 ;i++){
+      if (accInDir[i] == dest) {
+        start = 1;
+      }
+      if (start) {
+        size_t k = distance_GameRules(
+            (vertex_t[3]){accInDir[i], next_dest, statePos(!id, s)}, dest_dir,
+            stateMatrix(s));
+        if (min > k) {
+          min = k;
+          to = accInDir[i];
+        }
       }
     }
+    free(accInDir);
     free(acc->v);
     free(acc->d);
     free(acc);

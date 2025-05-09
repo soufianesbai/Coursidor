@@ -204,7 +204,7 @@ void test_wall_operations() {
 void test_objectives() {
   printf("Running test_objectives...\n");
 
-  struct graph_t *g = graph_create(TRIANGULAR, 3);
+  struct graph_t *g = graph_create(TRIANGULAR, 6);
   struct state_t *s = initState(g);
 
   // Get initial objective count
@@ -243,6 +243,21 @@ void test_objectives() {
 
   // Clean up
   freeData(data);
+
+  freeData(newState(move, s));
+  freeData(newState((struct move_t){.m = 43,.c =0, .t=MOVE},s));
+  data = newState((struct move_t){.m = 24,.c =0, .t=MOVE},s);
+  
+  assert(statePos(0, s) == 24);
+  assert(stateNumObj(0, s) == initial_objectives - 3);
+
+  revertState(s, data);
+  assert(statePos(0, s) == 43);
+  assert(stateNumObj(0, s) == initial_objectives - 1);
+  
+  freeData(data);
+  
+  
   freeState(s);
   free_graph(g);
 

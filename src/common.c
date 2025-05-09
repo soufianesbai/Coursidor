@@ -384,6 +384,32 @@ vertex_t closestObjective(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
+vertex_t *accessiblesInDirection(vertex_t fr,enum dir_t d, int limit,gsl_spmatrix_uint *t){
+  assert(limit > 0 && limit < 4);
+  assert(d > 0 && d <= 6);
+  
+  vertex_t *acc = (vertex_t *)malloc(4* sizeof(vertex_t));
+  int count = 0;
+  vertex_t current = fr;
+  for (int depth = 0; depth < limit; depth++) {
+    vertex_t next = t->size1;
+
+    for (int k = t->p[current]; k < t->p[current + 1]; k++) {
+      if ((enum dir_t)t->data[k] == d) {
+        next = t->i[k];
+        break;
+      }
+    }
+
+    if (next == t->size1) {
+      break;
+    }
+    acc[count++] = next;
+    current = next;
+  }
+  acc[count] = t->size1; // Indicate end of list
+  return acc;
+}
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
                                      gsl_spmatrix_uint *t) {
@@ -627,7 +653,7 @@ size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
     free(path.dirs);
   }
 
-  return path.length;
+  return path.length - 1;
 }
 
 struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
@@ -752,6 +778,8 @@ int is_valid_move(vertex_t u, unsigned int id, struct state_t *s) {
   free(acc_vertices);
   return 0;
 }
+
+
 
 pos nextPos(pos p, int m);
 

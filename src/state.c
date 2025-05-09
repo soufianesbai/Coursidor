@@ -22,7 +22,8 @@ struct data_t {
   enum dir_t dir;
   struct move_t oldMove;
   enum dir_t d[2];
-  int onObjective;
+  int checkedObj; // au max 3
+  vertex_t obj[3];
 };
 
 int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
@@ -40,10 +41,12 @@ int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
   }
   return 0;
 }
-int checkObjective(vertex_t fr, vertex_t to, enum dir_t prevDir,
+void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
                    vertex_t *remaining_objectives, unsigned int *n,
-                   gsl_spmatrix_uint *t) {
+                   gsl_spmatrix_uint *t,struct data_t *x) {
   int count = 0;
+  vertex_t fr = nodes[0];
+  vertex_t to = nodes[1];
   enum dir_t d[6] = {NW, NE, E, SE, SW, W};
   int limit[6] = {1, 1, 1, 1, 1, 1};
   vertex_t currentList[4] = {UINT_MAX, UINT_MAX, UINT_MAX, UINT_MAX};
@@ -87,11 +90,16 @@ int checkObjective(vertex_t fr, vertex_t to, enum dir_t prevDir,
   //   printf("currentList[%d] = %u ", i, currentList[i]);
   // }
   // printf("\n");
-  int found = 0;
+  x->checkedObj = 0;
   for (int i = 0; i < count; i++) {
-    found += removeObjective(currentList[i], remaining_objectives, n);
+    if(currentList[i] == nodes[2]) continue; // we jumped over the adversary
+    int k = removeObjective(currentList[i], remaining_objectives, n);
+    if(k){
+      assert(x->checkedObj < 3);
+      x->obj[x->checkedObj] = currentList[i];
+      x->checkedObj++;
+    }
   }
-  return found;
 }
 
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
@@ -276,9 +284,9 @@ struct data_t *newState(struct move_t move, struct state_t *old) {
     x->p = old->p[move.c];
     x->dir = old->directions[move.c];
 
-    x->onObjective = checkObjective(
-        old->p[move.c], move.m, old->directions[move.c],
-        old->objectives[move.c], &(old->numObjectives[move.c]), old->t);
+    checkObjective(
+        (vertex_t[3]){old->p[move.c], move.m,statePos(!(move.c),old)}, old->directions[move.c],
+        old->objectives[move.c], &(old->numObjectives[move.c]), old->t,x);
 
     old->directions[move.c] = findDirection(move.m, move.c, old);
     old->p[move.c] = move.m;
@@ -305,8 +313,9 @@ void revertState(struct state_t *s, struct data_t *oldData) {
   case MOVE:
     s->p[move.c] = oldData->p;
     s->directions[move.c] = oldData->dir;
-    if (oldData->onObjective) {
-      (s->objectives[move.c])[s->numObjectives[move.c]++] = move.m;
+    for(int i = 0; i < oldData->checkedObj; i++){
+      s->objectives[move.c][s->numObjectives[move.c]] = oldData->obj[i];
+      s->numObjectives[move.c]++;
     }
     break;
   case WALL:
