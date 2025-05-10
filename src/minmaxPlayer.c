@@ -193,61 +193,6 @@ int evaluate_state(struct state_t *s, int depth) {
 }
 
 // ======================================================================
-// Walls Validation
-// ======================================================================
-
-// Checks if a wall placement is valid
-// A wall is valid if it doesn't disconnect any player from their
-// objectives/origin
-// int validWall(struct state_t *s, struct edge_t e[2]) {
-//   if (s == NULL) {
-//     return 0; // Safety check
-//   }
-
-//   // Temporarily apply the wall
-//   enum dir_t a = set_csr(stateMatrix(s), e[0].fr, e[0].to, WALL_DIR);
-//   enum dir_t b = set_csr(stateMatrix(s), e[1].fr, e[1].to, WALL_DIR);
-
-//   // Check if both players can still reach their origin
-//   if (distance(statePos(player_id, s), stateStart(player_id, s),
-//   stateMatrix(s)) == SIZE_MAX ||
-//       distance(statePos(!player_id, s), stateStart(!player_id, s),
-//       stateMatrix(s)) == SIZE_MAX) {
-//     // Revert wall placement
-//     set_csr(stateMatrix(s), e[0].fr, e[0].to, a);
-//     set_csr(stateMatrix(s), e[1].fr, e[1].to, b);
-//     return 0; // Wall is invalid
-//   }
-
-//   // Check if MAX player can reach all objectives
-//   for (size_t i = 0; i < stateNumObj(player_id, s); i++) {
-//     if (distance(statePos(player_id, s), stateObj(player_id, s)[i],
-//     stateMatrix(s)) == SIZE_MAX) {
-//       // Revert wall placement
-//       set_csr(stateMatrix(s), e[0].fr, e[0].to, a);
-//       set_csr(stateMatrix(s), e[1].fr, e[1].to, b);
-//       return 0; // Wall is invalid
-//     }
-//   }
-
-//   // Check if MIN player can reach all objectives
-//   for (size_t i = 0; i < stateNumObj(!player_id, s); i++) {
-//     if (distance(statePos(!player_id, s), stateObj(player_id, s)[i],
-//     stateMatrix(s)) == SIZE_MAX) {
-//       // Revert wall placement
-//       set_csr(stateMatrix(s), e[0].fr, e[0].to, a);
-//       set_csr(stateMatrix(s), e[1].fr, e[1].to, b);
-//       return 0; // Wall is invalid
-//     }
-//   }
-
-//   // Restore the original board state
-//   set_csr(stateMatrix(s), e[0].fr, e[0].to, a);
-//   set_csr(stateMatrix(s), e[1].fr, e[1].to, b);
-//   return 1; // Wall is valid
-// }
-
-// ======================================================================
 // Generating possible moves
 // ======================================================================
 
@@ -270,9 +215,17 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
     return NULL;
   }
 
+  int valid_count = 0;
+
   for (int i = 0; i < count; i++) {
-    // if (statePos(id, s) != valid[i])
-    result[i] = makeMove(id, valid[i]);
+    if (valid[i] == statePos(!id, s)) {
+      continue;
+    }
+
+    struct move_t move = makeMove(id, valid[i]);
+    if (validAction(id, move, s) == VALID) {
+      result[valid_count++] = move;
+    }
   }
 
   result[count].t = NO_TYPE;
@@ -301,10 +254,17 @@ struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
   int count = 0;
 
   for (int i = 0; valid->v[i] != stateMatrix(s)->size2; i++) {
+    if (valid->v[i] == statePos(!id, s)) {
+      continue;
+    }
+
     if (valid->d[i] == stateDir(id, s) ||
         valid->d[i] == next_dir(stateDir(id, s)) ||
         valid->d[i] == prev_dir(stateDir(id, s))) {
-      result[count++] = makeMove(id, valid->v[i]);
+      struct move_t move = makeMove(id, valid->v[i]);
+      if (validAction(id, move, s) == VALID) {
+        result[count++] = move;
+      }
     }
   }
 
@@ -372,8 +332,7 @@ struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
     return no_walls;
   }
 
-  // Allocate memory for max 3 moves (2 wall moves + sentinel)
-  struct move_t *walls = malloc(sizeof(struct move_t) * 6);
+  struct move_t *walls = malloc(sizeof(struct move_t) * 7);
   if (walls == NULL) {
     return NULL;
   }
@@ -401,6 +360,7 @@ struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
   walls[count].t = NO_TYPE;
   return walls;
 }
+
 // struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
 //   if (s == NULL) {
 //     return NULL; // Safety check
@@ -512,6 +472,9 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
 
   all_moves[count_moves + count_walls].t = NO_TYPE;
 
+  free(moves);
+  free(walls);
+
   return all_moves;
 }
 
@@ -583,17 +546,23 @@ void sort_states_by_value(struct move_t *moves, struct state_t *s,
   while (moves[count].t != NO_TYPE)
     count++;
 
+  if (count == 0) {
+    return; // No moves to sort
+  }
+
   // Calculate initial values for each move
   int *values = malloc(sizeof(int) * count);
   if (!values)
     return;
 
   for (int i = 0; i < count; i++) {
-    if (moves[i].t == MOVE && moves[i].m == statePos(moves[i].c, s)) {
-      // Skip invalid move (player moving to their current position)
+    // Check for invalid move
+    if (moves[i].t == MOVE && moves[i].m == statePos(!moves[i].c, s)) {
+      // This is a move to the opponent's position, which should be invalid
       values[i] = (id == player_id) ? INT_MIN : INT_MAX;
       continue;
     }
+
     struct data_t *d = newState(moves[i], s);
     if (d == NULL) {
       // Handle invalid move
@@ -638,14 +607,20 @@ int MinMax(struct state_t *s, int depth, unsigned int id, int alpha, int beta) {
 
   // Base cases: reached leaf node or game over
   if (depth == 0 ||
-      (stateNumObj(id, s) == 0 && statePos(id, s) == stateStart(id, s)) ||
-      (stateNumObj(!id, s) == 0 && statePos(!id, s) == stateStart(!id, s))) {
+      (stateNumObj(player_id, s) == 0 &&
+       statePos(player_id, s) == stateStart(player_id, s)) ||
+      (stateNumObj(!player_id, s) == 0 &&
+       statePos(!player_id, s) == stateStart(!player_id, s))) {
     return evaluate_state(s, depth);
   }
 
   // Generate possible moves from current state
   struct move_t *children = Children(id, s);
-  assert(children);
+  if (children == NULL || children[0].t == NO_TYPE) {
+    free(children);
+    // If no valid moves, return a value based on the current player
+    return (id == player_id) ? INT_MIN : INT_MAX;
+  }
 
   // Sort moves for better alpha-beta pruning
   sort_states_by_value(children, s, id, depth);
@@ -656,9 +631,15 @@ int MinMax(struct state_t *s, int depth, unsigned int id, int alpha, int beta) {
     // MAX player tries to maximize score
     for (int i = 0; children[i].t != NO_TYPE; i++) {
       struct data_t *d = newState(children[i], s);
+      if (d == NULL) {
+        // Skip invalid moves
+        continue;
+      }
+
       int val = MinMax(s, depth - 1, MIN, alpha, beta);
       revertState(s, d);
       freeData(d);
+
       best_val = (val > best_val) ? val : best_val;
       alpha = (best_val > alpha) ? best_val : alpha;
 
@@ -670,9 +651,15 @@ int MinMax(struct state_t *s, int depth, unsigned int id, int alpha, int beta) {
     // MIN player tries to minimize score
     for (int i = 0; children[i].t != NO_TYPE; i++) {
       struct data_t *d = newState(children[i], s);
+      if (d == NULL) {
+        // Skip invalid moves
+        continue;
+      }
+
       int val = MinMax(s, depth - 1, MAX, alpha, beta);
       revertState(s, d);
       freeData(d);
+
       best_val = (val < best_val) ? val : best_val;
       beta = (best_val < beta) ? best_val : beta;
 
@@ -700,7 +687,9 @@ struct move_t find_best_move(struct state_t *s, int depth) {
 
   // Generate possible moves
   struct move_t *children = Children(MAX, s);
-  if (children == NULL) {
+  if (children == NULL || children[0].t == NO_TYPE) {
+    // No valid moves, handle this case
+    free(children);
     return (struct move_t){.t = NO_TYPE};
   }
 
@@ -713,21 +702,40 @@ struct move_t find_best_move(struct state_t *s, int depth) {
   best_move.e[1].to = 0;
 
   int best_val = INT_MIN;
+  int best_move_found = 0; // Flag to track if we found at least one valid move
 
   // Evaluate each potential move
   for (int i = 0; children[i].t != NO_TYPE; i++) {
+    // Verify that move is not trying to move to opponent's position
+    if (children[i].t == MOVE && children[i].m == statePos(!children[i].c, s)) {
+      continue; // Skip this invalid move
+    }
+
     struct data_t *d = newState(children[i], s);
-    int val = MinMax(s, depth, MIN, INT_MIN, INT_MAX);
+    if (d == NULL) {
+      // Skip invalid moves
+      continue;
+    }
+
+    int val = MinMax(s, depth - 1, MIN, INT_MIN, INT_MAX);
     revertState(s, d);
     freeData(d);
+
     if (val > best_val) {
       best_val = val;
       // Copy the move from this child state
       best_move = children[i];
+      best_move_found = 1;
     }
   }
 
   free(children);
+
+  // If no valid move was found through minimax, return NO_TYPE
+  if (!best_move_found) {
+    return (struct move_t){.t = NO_TYPE};
+  }
+
   return best_move;
 }
 
@@ -758,8 +766,6 @@ struct move_t play(const struct move_t previous_move) {
   // Use Minimax with a fixed search depth
   struct move_t next_move = find_best_move(state, depth);
 
-  printf("%d\n", next_move.t);
-
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
     // Move toward closest objective
@@ -778,6 +784,41 @@ struct move_t play(const struct move_t previous_move) {
     printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
            COLOR(player_id), LETTER(player_id), RESET_COLOR, next_move.e[0].fr,
            next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
+
+  // Debug output
+  if (next_move.t == MOVE) {
+    printf("\nPlayer %s%c%s is moving to vertex %u\n", COLOR(player_id),
+           LETTER(player_id), RESET_COLOR, next_move.m);
+
+    // Verify move is not to opponent's position
+    if (next_move.m == statePos(!player_id, state)) {
+      printf("ERROR: Trying to move to opponent's position! Choosing another "
+             "move.\n");
+
+      // Emergency fallback
+      vertex_t *valid = valid_moves(player_id, state);
+      int found_valid = 0;
+      for (int i = 0; valid[i] != stateMatrix(state)->size1; i++) {
+        if (valid[i] != statePos(!player_id, state)) {
+          next_move.m = valid[i];
+          found_valid = 1;
+          break;
+        }
+      }
+      free(valid);
+
+      if (!found_valid) {
+        printf("No valid moves found! This should not happen.\n");
+      }
+    }
+  } else if (next_move.t == WALL) {
+    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
+           COLOR(player_id), LETTER(player_id), RESET_COLOR, next_move.e[0].fr,
+           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
+  } else {
+    printf("\nPlayer %s%c%s is making a NO_TYPE move (ERROR)\n",
+           COLOR(player_id), LETTER(player_id), RESET_COLOR);
+  }
 
   // Update our internal state with the move we're making
   freeData(newState(next_move, state));
