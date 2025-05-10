@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client:  tspPlayer.so strategy1_3.so #MinMax.so xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1.so 
+client:  tspPlayer.so MinMax.so # strategy1_3.so xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1.so 
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
