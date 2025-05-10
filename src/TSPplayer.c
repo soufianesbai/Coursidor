@@ -246,26 +246,60 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       free(acc);
       return next_dest;
     } else {
-      vertex_t *n;
-      if (areNeighbors(statePos(id, s), statePos(!id, s), stateMatrix(s)))
-        n = neighbors(statePos(!id, s), stateMatrix(s));
-      else
-        n = neighbors(statePos(id, s), stateMatrix(s));
-      if (n[1] == stateMatrix(s)->size1) {
-        free(n);
-        n = neighbors(statePos(id, s), stateMatrix(s));
+      vertex_t *acc_1 = accessiblesInDirection(
+          statePos(id, s), dest_dir, 3, stateMatrix(s));
+      vertex_t to = UINT_MAX;
+      int i = 0;
+      while(acc_1[i] != stateMatrix(s)->size1) {
+        if(acc_1[i] == statePos(!id, s)) break;
+        to = acc_1[i];
+        i++;
       }
-      size_t l = 0;
-      while (n[l] != stateMatrix(s)->size1) {
-        if (n[l] != statePos(id, s) && n[l] != statePos(!id, s)) {
-          vertex_t to = n[l];
+      free(acc_1);
+      if(to != UINT_MAX) { // we can go in the direction dest_dir without reaching the adversary
+        free(acc->v);
+        free(acc->d);
+        free(acc);
+        return to;
+      }
+      // here means that the player and adversary are adjacent 
+      // we try to go in the two 30° directions of dest_dir :
+      vertex_t *acc_2 = accessiblesInDirection(statePos(id,s),next_dir(dest_dir), 1, stateMatrix(s));
+      if(acc_2[0] != stateMatrix(s)->size1) {
+        to = acc_2[0];
+        free(acc_2);
+        free(acc->v);
+        free(acc->d);
+        free(acc);
+        return to;
+      }
+      free(acc_2);
+      vertex_t *acc_3 = accessiblesInDirection(
+          statePos(id, s), prev_dir(dest_dir), 1, stateMatrix(s));
+
+      if (acc_3[0] != stateMatrix(s)->size1) {
+        to = acc_3[0];
+        free(acc_3);
+        free(acc->v);
+        free(acc->d);
+        free(acc);
+        return to;
+      }
+      // here we cant go in the directions 30 ° of dest_dir
+      // we try a nieghbor of the adversary
+      vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+      if(n[1] == stateMatrix(s)->size1) {free(n); n = neighbors(statePos(id, s), stateMatrix(s));} // if the adversary has only one neighbor , it has to be the player
+      int j = 0;
+      while(n[j] != stateMatrix(s)->size1) {
+        if(n[j] != statePos(id, s) && n[j] != statePos(!id,s)){
+          to = n[j];
           free(n);
           free(acc->v);
           free(acc->d);
           free(acc);
           return to;
         }
-        l++;
+        j++;
       }
     }
     assert(0); // dead end , logically its impossible to get out of this if

@@ -162,7 +162,7 @@ void game(int seed, int max, struct graph_t *g, struct state_t *state,
 
 int main(int argc, char *argv[]) {
   int seed = 0;
-  unsigned int m = 7;
+  unsigned int m = 6;
   enum graph_type_t type = TRIANGULAR; // Default graph type
   int opt;
   int max = 100;
