@@ -593,8 +593,8 @@ struct move_t find_best_move(struct state_t *s, int depth) {
 char const *get_player_name() { return "Soufiane"; }
 
 // Initialize player data
-void initialize(unsigned int player_id, struct graph_t *graph) {
-  player_id = player_id;
+void initialize(unsigned int id, struct graph_t *graph) {
+  player_id = id;
   state = initState(graph);
   if (graph->num_vertices > 100)
     depth = 5;
