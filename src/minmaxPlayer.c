@@ -180,9 +180,9 @@ int evaluate_state(struct state_t *s, int depth) {
   freeJourney(aj);
 
   // Weights for evaluation (adjusted for improved balance)
-  const int WEIGHT_OBJECTIVES = 15000;
+  const int WEIGHT_OBJECTIVES = 20000;
   const int WEIGHT_DISTANCE = 500;
-  const int WEIGHT_EVOLUTION = 1000;
+  const int WEIGHT_EVOLUTION = 2000;
 
   // Calculate weighted score with dynamic weighting
   int score = WEIGHT_OBJECTIVES * objective_diff +
@@ -751,7 +751,7 @@ void initialize(unsigned int id, struct graph_t *graph) {
   player_id = id;
   state = initState(graph);
   if (graph->num_vertices > 100)
-    depth = 5;
+    depth = 4;
   free_graph(graph);
 }
 
