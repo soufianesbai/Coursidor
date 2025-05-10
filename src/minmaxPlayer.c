@@ -33,6 +33,7 @@ unsigned int player_id;
 struct state_t *state;
 int num_obj;
 int depth = 7;
+int player_placed_a_wall = 0;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
 
@@ -282,7 +283,6 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
 
 struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
-
     return NULL; // Safety check
   }
 
@@ -320,37 +320,112 @@ struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
 // Generating possible wall moves
 // ======================================================================
 
+// Find possible second endpoints for a wall starting at vertex s and crossing
+// edge (s,f)
+vertex_t *possibleWalls(vertex_t s, vertex_t f, gsl_spmatrix_uint *t) {
+  if (t == NULL || s >= t->size1 || f >= t->size1) {
+    return NULL; // Safety check
+  }
+
+  size_t count = 0;
+  // Allocate array for potential second endpoints (max 2 + sentinel)
+  vertex_t *seconds = malloc(sizeof(vertex_t) * 3);
+  if (seconds == NULL) {
+    return NULL;
+  }
+
+  // Get all neighbors of s
+  vertex_t *n = neighbors(s, t);
+  if (n == NULL) {
+    free(seconds);
+    return NULL;
+  }
+
+  size_t i = 0;
+
+  // For each neighbor of s, check if it's also a neighbor of f
+  // This finds vertices that form an L-shape with s and f
+  while (n[i] != t->size1 && count < 2) {
+    if (areNeighbors(n[i], f, t)) {
+      seconds[count++] = n[i];
+    }
+    i++;
+  }
+  seconds[count] = t->size1; // Sentinel value to mark end of array
+  free(n);
+  return seconds;
+}
+
 struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
   if (s == NULL) {
     return NULL; // Safety check
   }
 
-  struct move_t *walls = malloc(sizeof(struct move_t) * 7);
-  if (walls == NULL) {
-    return NULL;
+  // Check if player has walls left
+  if (stateNumWalls(id, s) <= 0) {
+    struct move_t *no_walls = malloc(sizeof(struct move_t));
+    if (no_walls == NULL) {
+      return NULL;
+    }
+    no_walls[0].t = NO_TYPE;
+    return no_walls;
   }
 
-  // Get all neighbors of s
-  vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-  if (n == NULL) {
-    free(walls);
+  // Allocate memory for max 3 moves (2 wall moves + sentinel)
+  struct move_t *walls = malloc(sizeof(struct move_t) * 3);
+  if (walls == NULL) {
     return NULL;
   }
 
   int count = 0;
 
-  for (size_t i = 0; n[i] != stateMatrix(s)->size1; i++) {
-    for (size_t j = i + 1; n[j] != stateMatrix(s)->size1; j++) {
-      struct move_t wall = makeWall(id, statePos(!id, s), n[i], n[j]);
-      if (validAction(id, wall, s) == VALID) {
-        walls[count++] = wall;
+  // Get the vertex in the direction the opponent is facing
+  vertex_t neighbor_in_direction =
+      get_neighbor(statePos(!id, s), stateMatrix(s), stateDir(!id, s));
+
+  // If neighbor exists
+  if (neighbor_in_direction != stateMatrix(s)->size1) {
+    // Find possible wall placements that involve this edge
+    vertex_t *second_endpoints =
+        possibleWalls(statePos(!id, s), neighbor_in_direction, stateMatrix(s));
+
+    // Create wall moves from these endpoints
+    if (second_endpoints != NULL) {
+      for (int i = 0; second_endpoints[i] != stateMatrix(s)->size1 && count < 2;
+           i++) {
+        struct move_t wall = makeWall(
+            id, statePos(!id, s), neighbor_in_direction, second_endpoints[i]);
+
+        // Check if the wall is valid
+        if (validAction(id, wall, s) == VALID) {
+          walls[count++] = wall;
+        }
+      }
+      free(second_endpoints);
+    }
+  } else {
+    // Get all neighbors of s
+    vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+    if (n == NULL) {
+      free(walls);
+      return NULL;
+    }
+
+    int count = 0;
+
+    for (size_t i = 0; n[i] != stateMatrix(s)->size1; i++) {
+      for (size_t j = i + 1; n[j] != stateMatrix(s)->size1; j++) {
+        struct move_t wall = makeWall(id, statePos(!id, s), n[i], n[j]);
+        if (validAction(id, wall, s) == VALID) {
+          walls[count++] = wall;
+        }
       }
     }
+    free(n);
   }
 
+  // Add sentinel value
   walls[count].t = NO_TYPE;
-  free(n);
-
   return walls;
 }
 
@@ -364,7 +439,12 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
     return NULL; // Safety check
   }
 
-  struct move_t *moves = Smart_Move_Children(id, s);
+  struct move_t *moves;
+  if (player_placed_a_wall == 1) {
+    moves = Move_Children(id, s);
+  } else {
+    moves = Smart_Move_Children(id, s);
+  }
   struct move_t *walls = Wall_Children(id, s);
 
   int count_moves = 0;
@@ -420,15 +500,23 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
   if (player_remaining_objs == 0) {
     // All objectives completed - focus on movement to origin
     return Move_Children(id, s);
-  } else if ((opp_remaining_objs <= player_remaining_objs ||
-              (opp_remaining_objs == player_remaining_objs &&
-               opp_distance <= player_distance)) &&
-             player_walls > 0) {
+    // } else if ((opp_remaining_objs <= player_remaining_objs ||
+    //             (opp_remaining_objs <= player_remaining_objs &&
+    //              opp_distance <= player_distance)) &&
+    //            player_walls > 0) {
+  } else if (opp_remaining_objs < player_remaining_objs ||
+             (opp_distance < player_distance - 1) ||
+             (player_walls > 0 &&
+              (unsigned int)player_walls >= stateNumWalls(!id, s))) {
     // Opponent is ahead or equal - consider walls
     return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
-    return Smart_Move_Children(id, s);
+    if (player_placed_a_wall == 1) {
+      return Move_Children(id, s);
+    } else {
+      return Smart_Move_Children(id, s);
+    }
   }
 }
 
@@ -453,10 +541,20 @@ void sort_states_by_value(struct move_t *moves, struct state_t *s,
     return;
 
   for (int i = 0; i < count; i++) {
+    if (moves[i].t == MOVE && moves[i].m == statePos(moves[i].c, s)) {
+      // Skip invalid move (player moving to their current position)
+      values[i] = (id == player_id) ? INT_MIN : INT_MAX;
+      continue;
+    }
     struct data_t *d = newState(moves[i], s);
-    values[i] = evaluate_state(s, depth);
-    revertState(s, d);
-    freeData(d);
+    if (d == NULL) {
+      // Handle invalid move
+      values[i] = (id == player_id) ? INT_MIN : INT_MAX;
+    } else {
+      values[i] = evaluate_state(s, depth);
+      revertState(s, d);
+      freeData(d);
+    }
   }
 
   // Bubble sort moves based on their values (better moves first)
@@ -606,8 +704,13 @@ struct move_t play(const struct move_t previous_move) {
   // Update our player's state with the previous move
   freeData(newState(previous_move, state));
 
+  if (previous_move.t == WALL)
+    player_placed_a_wall = 1;
+
   // Use Minimax with a fixed search depth
   struct move_t next_move = find_best_move(state, depth);
+
+  printf("%d\n", next_move.t);
 
   // Fallback strategy if minimax fails to find a move
   if (next_move.t == NO_TYPE) {
