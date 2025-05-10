@@ -38,11 +38,11 @@ enum move_type_t optimalChoice() {
   size_t player_closestObjective_distance = distance_GameRules(
       (vertex_t[3]){statePos(id, s), closestObjective_GameRules(id, s),
                     statePos(!id, s)},
-      stateDir(id, s), stateMatrix(s));
+      stateDir(id, s), 1, stateMatrix(s));
   size_t adversary_closestObjective_distance = distance_GameRules(
       (vertex_t[3]){statePos(!id, s), closestObjective_GameRules(!id, s),
                     statePos(id, s)},
-      stateDir(!id, s), stateMatrix(s));
+      stateDir(!id, s), 1, stateMatrix(s));
 
   if (player_closestObjective_distance > adversary_closestObjective_distance) {
     return WALL;

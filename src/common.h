@@ -93,8 +93,8 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t);
 vertex_t closestObjective(unsigned int id, struct state_t *s);
 
 struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
-                                     gsl_spmatrix_uint *t);
-size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                                     int valid, gsl_spmatrix_uint *t);
+size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir, int valid,
                           gsl_spmatrix_uint *t);
 
 vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s);
