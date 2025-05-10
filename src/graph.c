@@ -306,8 +306,8 @@ vertex_t *objectivesT(int m) {
     vertex_t *obj = NULL;
     if (m == 6) {
       vertex_t *obj = malloc(8 * sizeof(vertex_t));
-      obj[0] = 41;
-      obj[1] = 49;
+      obj[0] = 53;
+      obj[1] = 37;
       obj[2] = 33;
       obj[3] = 24;
       obj[4] = 57;
