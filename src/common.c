@@ -515,8 +515,8 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   a->l = count;
   return a;
 }
-struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,int valid,
-                                     gsl_spmatrix_uint *t) {
+struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
+                                     int valid, gsl_spmatrix_uint *t) {
 
   for (int i = 0; i < 3; i++) {
     assert(nodes[i] <= t->size1);
@@ -556,8 +556,8 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,int
     vertex_t current = queue[front++];
     visited[current] = 1;
 
-    struct accessibles_t *a = accessibleFrom(current, dir_from[current], jmp,
-                                             valid, t);
+    struct accessibles_t *a =
+        accessibleFrom(current, dir_from[current], jmp, valid, t);
     vertex_t *accessibles = a->v;
     enum dir_t *directions = a->d;
     for (size_t i = 0; i < a->l; i++) {
@@ -625,9 +625,9 @@ void freePathContent(struct path_t path) {
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
 
-size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
-                          int valid,gsl_spmatrix_uint *t) {
-  struct path_t path = shortestPath_GameRules(nodes, start_dir, valid,t);
+size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir, int valid,
+                          gsl_spmatrix_uint *t) {
+  struct path_t path = shortestPath_GameRules(nodes, start_dir, valid, t);
   if (path.path != NULL) {
     free(path.path);
   }
@@ -640,7 +640,7 @@ size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir,
 
 struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
                              enum dir_t start_dir, gsl_spmatrix_uint *t) {
-  struct path_t path = shortestPath_GameRules(nodes, start_dir,0,t);
+  struct path_t path = shortestPath_GameRules(nodes, start_dir, 0, t);
   struct cost_t p;
 
   p.l = path.length - 1;
@@ -681,13 +681,13 @@ vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
     return stateStart(id, s);
   size_t min_distance =
       distance_GameRules((vertex_t[3]){pos, obj[0], statePos(!id, s)},
-                         stateDir(id, s),1, stateMatrix(s));
+                         stateDir(id, s), 1, stateMatrix(s));
   vertex_t closest_objective = obj[0];
 
   for (size_t i = 1; i < numObj; i++) {
     size_t current_distance =
         distance_GameRules((vertex_t[3]){pos, obj[i], statePos(!id, s)},
-                           stateDir(id, s),1, stateMatrix(s));
+                           stateDir(id, s), 1, stateMatrix(s));
     if (current_distance < min_distance) {
       min_distance = current_distance;
       closest_objective = obj[i];

@@ -201,26 +201,27 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
   size_t min0_1 = UINT_MAX;
   size_t min1_2 = UINT_MAX;
   size_t min2_3 = UINT_MAX;
-  
+
   int valid = 0;
   for (int i = 0; acc->v[i] != t->size1; i++) {
     if (acc->v[i] == jmp)
       continue; // skip the jump vertex
     struct path_t path0_1 = shortestPath_GameRules(
-        (vertex_t[3]){acc->v[i], dests[0], jmp}, acc->d[i],valid, t);
+        (vertex_t[3]){acc->v[i], dests[0], jmp}, acc->d[i], valid, t);
 
     struct path_t path1_2;
     if (twoDests) {
       enum dir_t d =
           (path0_1.length) ? path0_1.dirs[path0_1.length - 2] : acc->d[i];
-      path1_2 =
-          shortestPath_GameRules((vertex_t[3]){dests[0], dests[1], jmp}, d,valid, t);
+      path1_2 = shortestPath_GameRules((vertex_t[3]){dests[0], dests[1], jmp},
+                                       d, valid, t);
     }
 
     struct path_t path2_3;
     if (threeDests)
-      path2_3 = shortestPath_GameRules((vertex_t[3]){dests[1], dests[2], jmp},
-                                       path1_2.dirs[path1_2.length - 2],valid, t);
+      path2_3 =
+          shortestPath_GameRules((vertex_t[3]){dests[1], dests[2], jmp},
+                                 path1_2.dirs[path1_2.length - 2], valid, t);
 
     // check if acc->v[i] is a better choice
     int change =
@@ -255,7 +256,7 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       (stateNumObj(id, s) > 2) ? result.path[2] : stateStart(id, s);
   struct accessibles_t *acc = accessibleFrom(
       statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
-  
+
   int i = 0;
   enum dir_t dest_dir; // direction to the destination
   int dest_is_acc = 0;
@@ -269,7 +270,7 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     if (acc->v[i] == dest1) {
       dest1_is_acc = 1;
     }
-    if(dest_is_acc && dest1_is_acc) {
+    if (dest_is_acc && dest1_is_acc) {
       break;
     }
     i++;
@@ -283,12 +284,14 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       free(acc);
       return dest1;
     }
-    vertex_t to = bestChoice(statePos(!id, s), (vertex_t[3]){dest,dest1,dest2},
-                    acc, stateMatrix(s)); // best choice
+    vertex_t to =
+        bestChoice(statePos(!id, s), (vertex_t[3]){dest, dest1, dest2}, acc,
+                   stateMatrix(s)); // best choice
     free(acc->v);
     free(acc->d);
     free(acc);
-    assert(to != UINT_MAX); // dead end , logically its impossible to end up here !!
+    assert(to !=
+           UINT_MAX); // dead end , logically its impossible to end up here !!
     return to;
   }
 
@@ -324,8 +327,8 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
             accessiblesInDirection(prev, dest_dir, newLimit, stateMatrix(s));
         struct accessibles_t *acc2 = malloc(sizeof(*acc2));
         int p = 0;
-        while(accInDir[p] != stateMatrix(s)->size1) {
-          if(accInDir[p] == statePos(!id,s)) {
+        while (accInDir[p] != stateMatrix(s)->size1) {
+          if (accInDir[p] == statePos(!id, s)) {
             accInDir[p] = stateMatrix(s)->size1;
             break;
           }
