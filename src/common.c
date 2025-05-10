@@ -436,8 +436,6 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   }
   int count = 0;
 
-  vertex_t current = fr;
-
   vertex_t *accessible = (vertex_t *)malloc(16 * sizeof(vertex_t));
   enum dir_t *directions = (enum dir_t *)malloc(16 * sizeof(enum dir_t));
   struct accessibles_t *a = malloc(sizeof(struct accessibles_t));
@@ -450,30 +448,19 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
     added[i] = 0;
   }
 
-  // 1. Recherche dans la même direction jusqu'à 3 sommets
-  for (int depth = 0; depth < 3; depth++) {
-    vertex_t next = t->size1;
-
-    for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-      if (valid && (vertex_t)t->i[k] == jmp)
-        continue;
-      if ((enum dir_t)t->data[k] == prevDir) {
-        next = t->i[k];
-        break;
-      }
-    }
-
-    if (next == t->size1) {
+  vertex_t *forward = accessiblesInDirection(fr, prevDir, 3, t);
+  int k = 0;
+  while (forward[k] != t->size1)
+    k++;
+  for (int i = 0; forward[i] != t->size1; i++) { // copy
+    if (valid && forward[i] == jmp)
       break;
-    } else {
-      accessible[count] = next;
-      directions[count] = prevDir;
-      count++;
-      added[next] = 1;
-    }
-
-    current = next;
+    accessible[count] = forward[i];
+    directions[count] = prevDir;
+    count++;
+    added[forward[i]] = 1;
   }
+  free(forward);
 
   // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
   // direction
@@ -481,31 +468,16 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   for (int i = 0; i < 2; i++) {
     enum dir_t direction = sides[i];
 
-    current = fr;
-    for (int depth = 0; depth < 2; depth++) {
-      vertex_t next = t->size1;
-
-      for (int k = t->p[current]; k < t->p[current + 1]; k++) {
-        if (valid && (vertex_t)t->i[k] == jmp)
-          continue;
-        if ((enum dir_t)t->data[k] == direction) {
-          next = t->i[k];
-          break;
-        }
-      }
-
-      if (next == t->size1) {
+    vertex_t *side = accessiblesInDirection(fr, direction, 2, t);
+    for (int i = 0; side[i] != t->size1; i++) { // copy
+      if (valid && side[i] == jmp)
         break;
-      } else {
-        accessible[count] = next;
-        directions[count] = direction;
-        count++;
-
-        added[next] = 1;
-      }
-
-      current = next;
+      accessible[count] = side[i];
+      directions[count] = direction;
+      count++;
+      added[side[i]] = 1;
     }
+    free(side);
   }
 
   // 3. Ajouter tous les voisins voisins restants non pris en compte

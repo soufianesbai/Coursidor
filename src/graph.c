@@ -304,7 +304,7 @@ vertex_t *objectivesT(int m) {
     return objectives;
   } else {
     vertex_t *obj = NULL;
-    if (m >= 6) {
+    if (m == 6) {
       vertex_t *obj = malloc(8 * sizeof(vertex_t));
       obj[0] = 53;
       obj[1] = 37;
@@ -379,7 +379,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   case TRIANGULAR:
     graph->start[0] = posToIndex((pos){-m + 1, m - 1}, m);
     graph->start[1] = posToIndex((pos){m - 1, m - 1}, m);
-    graph->num_objectives = (m == 2) ? 2 : (m >= 6) ? 8 : 4;
+    graph->num_objectives = (m == 2) ? 2 : (m == 6) ? 8 : 4;
     pos current = {0, 0};
     graph->objectives = objectivesT(m);
     for (vertex_t i = 0; i < graph->num_vertices; i++) {
