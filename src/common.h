@@ -47,6 +47,7 @@ struct path_t {
   enum dir_t *dirs;
   size_t length;
 };
+void freePathContent(struct path_t path);
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
                                      gsl_spmatrix_uint *t);

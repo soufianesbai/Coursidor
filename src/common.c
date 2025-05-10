@@ -386,7 +386,7 @@ vertex_t closestObjective(unsigned int id, struct state_t *s) {
 
 vertex_t *accessiblesInDirection(vertex_t fr, enum dir_t d, int limit,
                                  gsl_spmatrix_uint *t) {
-  assert(limit > 0 && limit < 4);
+  assert(limit >= 0 && limit < 4);
   assert(d > 0 && d <= 6);
 
   vertex_t *acc = (vertex_t *)malloc(4 * sizeof(vertex_t));
@@ -612,6 +612,15 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
   free(dir_from);
 
   return (struct path_t){path, path_dir, len};
+}
+
+void freePathContent(struct path_t path) {
+  if (path.path != NULL) {
+    free(path.path);
+  }
+  if (path.dirs != NULL) {
+    free(path.dirs);
+  }
 }
 
 // retourne la longeur du plus court chemin entre u et v "La Distance".
