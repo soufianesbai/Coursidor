@@ -77,9 +77,9 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
     tsp_result_t result;
     result.path = malloc(3 * sizeof(vertex_t));
     result.path[0] = objectives[0];
-    result.path[1] = stateStart(id,s); // Terminator
-    result.path[2] = UINT_MAX; // Terminator
-    result.cost = 0; // c pas utilisé dans ce cas
+    result.path[1] = stateStart(id, s); // Terminator
+    result.path[2] = UINT_MAX;          // Terminator
+    result.cost = 0;                    // c pas utilisé dans ce cas
     return result;
   }
 
@@ -124,8 +124,8 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
         if (prev == curr || !(mask_without_curr & (1 << prev)))
           continue;
 
-        int dis = dp[mask_without_curr][prev] + distance(
-            objectives[prev], objectives[curr], t);
+        int dis = dp[mask_without_curr][prev] +
+                  distance(objectives[prev], objectives[curr], t);
 
         if (dis < dp[mask][curr]) {
           dp[mask][curr] = dis;
@@ -141,8 +141,7 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
   int last_vertex = -1;
 
   for (int i = 0; i < n; i++) {
-    int dis = dp[final_mask][i] +
-              distance(objectives[i], stateStart(id, s),t);
+    int dis = dp[final_mask][i] + distance(objectives[i], stateStart(id, s), t);
     if (dis < min_cost) {
       min_cost = dis;
       last_vertex = i;
@@ -173,7 +172,7 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
   for (int i = 0; i < path_idx; i++) {
     result.path[i] = temp_path[path_idx - 1 - i];
   }
-  result.path[path_idx++] = stateStart(id,s);
+  result.path[path_idx++] = stateStart(id, s);
   result.path[path_idx] = UINT_MAX; // Terminator
 
   // Free memory
@@ -194,8 +193,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
-vertex_t bestChoice(vertex_t jmp, vertex_t dests[3],
-                    struct accessibles_t *acc,
+vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
                     gsl_spmatrix_uint *t) {
   int twoDests = (dests[0] != dests[1]);
   int threeDests = (dests[1] != dests[2]);
@@ -203,23 +201,25 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3],
   size_t min0_1 = UINT_MAX;
   size_t min1_2 = UINT_MAX;
   size_t min2_3 = UINT_MAX;
-  
-  for(int i = 0; acc->v[i] != t->size1; i++) {
-    if(acc->v[i] == jmp) continue; // skip the jump vertex
-    struct path_t path0_1 = shortestPath_GameRules(
-        (vertex_t[3]){acc->v[i],dests[0], jmp}, acc->d[i], t);
-    
-    struct path_t path1_2;
-    if(twoDests){ 
-      enum dir_t d = (path0_1.length) ? path0_1.dirs[path0_1.length-2] : acc->d[i];
-      path1_2 = shortestPath_GameRules(
-        (vertex_t[3]){dests[0],dests[1], jmp}, d, t);
 
+  for (int i = 0; acc->v[i] != t->size1; i++) {
+    if (acc->v[i] == jmp)
+      continue; // skip the jump vertex
+    struct path_t path0_1 = shortestPath_GameRules(
+        (vertex_t[3]){acc->v[i], dests[0], jmp}, acc->d[i], t);
+
+    struct path_t path1_2;
+    if (twoDests) {
+      enum dir_t d =
+          (path0_1.length) ? path0_1.dirs[path0_1.length - 2] : acc->d[i];
+      path1_2 =
+          shortestPath_GameRules((vertex_t[3]){dests[0], dests[1], jmp}, d, t);
     }
 
     struct path_t path2_3;
-    if(threeDests) path2_3 = shortestPath_GameRules(
-        (vertex_t[3]){dests[1],dests[2], jmp}, path1_2.dirs[path1_2.length-2], t);
+    if (threeDests)
+      path2_3 = shortestPath_GameRules((vertex_t[3]){dests[1], dests[2], jmp},
+                                       path1_2.dirs[path1_2.length - 2], t);
 
     // check if acc->v[i] is a better choice
     int change =
@@ -232,13 +232,16 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3],
       best = acc->v[i];
       min0_1 = path0_1.length;
       min1_2 = path1_2.length;
-      if (threeDests) min2_3 = path2_3.length;
+      if (threeDests)
+        min2_3 = path2_3.length;
     }
     freePathContent(path0_1);
-    if (twoDests) freePathContent(path1_2);
-    if (threeDests) freePathContent(path2_3);
+    if (twoDests)
+      freePathContent(path1_2);
+    if (threeDests)
+      freePathContent(path2_3);
   }
-  return best; 
+  return best;
 }
 
 // on supposant que le numObjectives >= 1
@@ -247,7 +250,8 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
   vertex_t dest = result.path[0];
   vertex_t dest1 =
       (stateNumObj(id, s) > 1) ? result.path[1] : stateStart(id, s);
-  vertex_t dest2 = (stateNumObj(id, s) > 2) ? result.path[2] : stateStart(id, s);
+  vertex_t dest2 =
+      (stateNumObj(id, s) > 2) ? result.path[2] : stateStart(id, s);
   struct accessibles_t *acc = accessibleFrom(
       statePos(id, s), stateDir(id, s), statePos(!id, s), 0, stateMatrix(s));
 
@@ -273,26 +277,29 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
       free(acc);
       return dest1;
     }
-    vertex_t *acc_1 = accessiblesInDirection(
-        statePos(id, s), dest_dir, 3, stateMatrix(s));
+    vertex_t *acc_1 =
+        accessiblesInDirection(statePos(id, s), dest_dir, 3, stateMatrix(s));
     vertex_t to = UINT_MAX;
     int i = 0;
-    while(acc_1[i] != stateMatrix(s)->size1) {
-      if(acc_1[i] == statePos(!id, s)) break;
+    while (acc_1[i] != stateMatrix(s)->size1) {
+      if (acc_1[i] == statePos(!id, s))
+        break;
       to = acc_1[i];
       i++;
     }
     free(acc_1);
-    if(to != UINT_MAX) { // we can go in the direction dest_dir without reaching the adversary
+    if (to != UINT_MAX) { // we can go in the direction dest_dir without
+                          // reaching the adversary
       free(acc->v);
       free(acc->d);
       free(acc);
       return to;
     }
-    // here means that the player and adversary are adjacent 
+    // here means that the player and adversary are adjacent
     // we try to go in the two 30° directions of dest_dir :
-    vertex_t *acc_2 = accessiblesInDirection(statePos(id,s),next_dir(dest_dir), 1, stateMatrix(s));
-    if(acc_2[0] != stateMatrix(s)->size1) {
+    vertex_t *acc_2 = accessiblesInDirection(
+        statePos(id, s), next_dir(dest_dir), 1, stateMatrix(s));
+    if (acc_2[0] != stateMatrix(s)->size1) {
       to = acc_2[0];
       free(acc_2);
       free(acc->v);
@@ -315,10 +322,13 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
     // here we cant go in the directions 30 ° of dest_dir
     // we try a nieghbor of the adversary
     vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-    if(n[1] == stateMatrix(s)->size1) {free(n); n = neighbors(statePos(id, s), stateMatrix(s));} // if the adversary has only one neighbor , it has to be the player
+    if (n[1] == stateMatrix(s)->size1) {
+      free(n);
+      n = neighbors(statePos(id, s), stateMatrix(s));
+    } // if the adversary has only one neighbor , it has to be the player
     int j = 0;
-    while(n[j] != stateMatrix(s)->size1) {
-      if(n[j] != statePos(id, s) && n[j] != statePos(!id,s)){
+    while (n[j] != stateMatrix(s)->size1) {
+      if (n[j] != statePos(id, s) && n[j] != statePos(!id, s)) {
         to = n[j];
         free(n);
         free(acc->v);
@@ -334,14 +344,13 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
   vertex_t st = statePos(id, s);
   vertex_t to;
   if (!dest_is_acc) {
-    to = bestChoice(
-        statePos(!id, s),(vertex_t[3]){dest, dest1, dest2}, acc, stateMatrix(s));
+    to = bestChoice(statePos(!id, s), (vertex_t[3]){dest, dest1, dest2}, acc,
+                    stateMatrix(s));
     free(acc->v);
     free(acc->d);
     free(acc);
     return to;
-  } 
-  else {
+  } else {
     int limit = (dest_dir == stateDir(id, s)) ? 3
                 : (dest_dir == prev_dir(stateDir(id, s)) ||
                    (dest_dir == next_dir(stateDir(id, s))))
@@ -351,25 +360,26 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
         accessiblesInDirection(st, dest_dir, limit, stateMatrix(s));
 
     vertex_t to = dest;
-    vertex_t dest3 = stateNumObj(id,s)>3 ? result.path[3] : stateStart(id,s);
+    vertex_t dest3 =
+        stateNumObj(id, s) > 3 ? result.path[3] : stateStart(id, s);
     vertex_t prev = st;
     for (int i = 0; accInDir[i] != stateMatrix(s)->size1; i++) {
       if (accInDir[i] == dest) {
         free(accInDir);
-        int newLimit = limit-i;
-        if(!newLimit) break;
-        accInDir = accessiblesInDirection(
-            prev, dest_dir, newLimit, stateMatrix(s));
+        int newLimit = limit - i;
+        if (!newLimit)
+          break;
+        accInDir =
+            accessiblesInDirection(prev, dest_dir, newLimit, stateMatrix(s));
         struct accessibles_t *acc2 = malloc(sizeof(*acc2));
         acc2->v = accInDir;
         acc2->d = (enum dir_t *)malloc(newLimit * sizeof(enum dir_t));
-        for(int j = 0; j < newLimit; j++) {
+        for (int j = 0; j < newLimit; j++) {
           acc2->d[j] = dest_dir;
         }
-        to = bestChoice(
-            statePos(!id, s), (vertex_t[3]){dest1, dest2, dest3}, acc2,
-            stateMatrix(s));
-        
+        to = bestChoice(statePos(!id, s), (vertex_t[3]){dest1, dest2, dest3},
+                        acc2, stateMatrix(s));
+
         free(acc2->v);
         free(acc2->d);
         free(acc2);
