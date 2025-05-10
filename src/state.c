@@ -303,7 +303,9 @@ struct data_t *newState(struct move_t move, struct state_t *old) {
   case WALL:
     old->numWalls[move.c]--;
     x->d[0] = set_csr(old->t, move.e[0].fr, move.e[0].to, WALL_DIR);
+    set_csr(old->t, move.e[0].to, move.e[0].fr, WALL_DIR);
     x->d[1] = set_csr(old->t, move.e[1].fr, move.e[1].to, WALL_DIR);
+    set_csr(old->t,  move.e[1].to, move.e[1].fr, WALL_DIR);
     break;
   case NO_TYPE:
     break;
@@ -330,7 +332,10 @@ void revertState(struct state_t *s, struct data_t *oldData) {
   case WALL:
     s->numWalls[move.c]++;
     set_csr(s->t, move.e[0].fr, move.e[0].to, oldData->d[0]);
+    set_csr(s->t, move.e[0].to, move.e[0].fr,opposite_dir(oldData->d[0]));
+
     set_csr(s->t, move.e[1].fr, move.e[1].to, oldData->d[1]);
+    set_csr(s->t, move.e[1].to, move.e[1].fr, opposite_dir(oldData->d[1]));
     break;
   case NO_TYPE:
     break;

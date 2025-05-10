@@ -33,7 +33,7 @@ unsigned int player_id;
 struct state_t *state;
 int num_obj;
 int depth = 7;
-int player_placed_a_wall = 0;
+int advers_placed_a_wall = 0;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
 
@@ -271,7 +271,8 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
   }
 
   for (int i = 0; i < count; i++) {
-    result[i] = makeMove(id, valid[i]);
+    // if (statePos(id, s) != valid[i])
+      result[i] = makeMove(id, valid[i]);
   }
 
   result[count].t = NO_TYPE;
@@ -372,7 +373,7 @@ struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
   }
 
   // Allocate memory for max 3 moves (2 wall moves + sentinel)
-  struct move_t *walls = malloc(sizeof(struct move_t) * 3);
+  struct move_t *walls = malloc(sizeof(struct move_t) * 6);
   if (walls == NULL) {
     return NULL;
   }
@@ -440,7 +441,7 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
   }
 
   struct move_t *moves;
-  if (player_placed_a_wall == 1) {
+  if (advers_placed_a_wall == 1) {
     moves = Move_Children(id, s);
   } else {
     moves = Smart_Move_Children(id, s);
@@ -512,7 +513,7 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
-    if (player_placed_a_wall == 1) {
+    if (advers_placed_a_wall == 1) {
       return Move_Children(id, s);
     } else {
       return Smart_Move_Children(id, s);
@@ -705,7 +706,7 @@ struct move_t play(const struct move_t previous_move) {
   freeData(newState(previous_move, state));
 
   if (previous_move.t == WALL)
-    player_placed_a_wall = 1;
+    advers_placed_a_wall = 1;
 
   // Use Minimax with a fixed search depth
   struct move_t next_move = find_best_move(state, depth);
