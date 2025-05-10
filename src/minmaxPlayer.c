@@ -32,7 +32,7 @@ struct journey_t {
 unsigned int player_id;
 struct state_t *state;
 int num_obj;
-int depth = 7;
+int depth = 5;
 int advers_placed_a_wall = 0;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
@@ -272,7 +272,7 @@ struct move_t *Move_Children(unsigned int id, struct state_t *s) {
 
   for (int i = 0; i < count; i++) {
     // if (statePos(id, s) != valid[i])
-      result[i] = makeMove(id, valid[i]);
+    result[i] = makeMove(id, valid[i]);
   }
 
   result[count].t = NO_TYPE;
@@ -378,57 +378,104 @@ struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
     return NULL;
   }
 
+  // Get all neighbors of s
+  vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+  if (n == NULL) {
+    free(walls);
+    return NULL;
+  }
+
   int count = 0;
 
-  // Get the vertex in the direction the opponent is facing
-  vertex_t neighbor_in_direction =
-      get_neighbor(statePos(!id, s), stateMatrix(s), stateDir(!id, s));
-
-  // If neighbor exists
-  if (neighbor_in_direction != stateMatrix(s)->size1) {
-    // Find possible wall placements that involve this edge
-    vertex_t *second_endpoints =
-        possibleWalls(statePos(!id, s), neighbor_in_direction, stateMatrix(s));
-
-    // Create wall moves from these endpoints
-    if (second_endpoints != NULL) {
-      for (int i = 0; second_endpoints[i] != stateMatrix(s)->size1 && count < 2;
-           i++) {
-        struct move_t wall = makeWall(
-            id, statePos(!id, s), neighbor_in_direction, second_endpoints[i]);
-
-        // Check if the wall is valid
-        if (validAction(id, wall, s) == VALID) {
-          walls[count++] = wall;
-        }
-      }
-      free(second_endpoints);
-    }
-  } else {
-    // Get all neighbors of s
-    vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
-    if (n == NULL) {
-      free(walls);
-      return NULL;
-    }
-
-    int count = 0;
-
-    for (size_t i = 0; n[i] != stateMatrix(s)->size1; i++) {
-      for (size_t j = i + 1; n[j] != stateMatrix(s)->size1; j++) {
-        struct move_t wall = makeWall(id, statePos(!id, s), n[i], n[j]);
-        if (validAction(id, wall, s) == VALID) {
-          walls[count++] = wall;
-        }
+  for (size_t i = 0; n[i] != stateMatrix(s)->size1; i++) {
+    for (size_t j = i + 1; n[j] != stateMatrix(s)->size1; j++) {
+      struct move_t wall = makeWall(id, statePos(!id, s), n[i], n[j]);
+      if (validAction(id, wall, s) == VALID) {
+        walls[count++] = wall;
       }
     }
-    free(n);
   }
+  free(n);
 
   // Add sentinel value
   walls[count].t = NO_TYPE;
   return walls;
 }
+// struct move_t *Wall_Children(unsigned int id, struct state_t *s) {
+//   if (s == NULL) {
+//     return NULL; // Safety check
+//   }
+
+//   // Check if player has walls left
+//   if (stateNumWalls(id, s) <= 0) {
+//     struct move_t *no_walls = malloc(sizeof(struct move_t));
+//     if (no_walls == NULL) {
+//       return NULL;
+//     }
+//     no_walls[0].t = NO_TYPE;
+//     return no_walls;
+//   }
+
+//   // Allocate memory for max 3 moves (2 wall moves + sentinel)
+//   struct move_t *walls = malloc(sizeof(struct move_t) * 6);
+//   if (walls == NULL) {
+//     return NULL;
+//   }
+
+//   int count = 0;
+
+//   // Get the vertex in the direction the opponent is facing
+//   vertex_t neighbor_in_direction =
+//       get_neighbor(statePos(!id, s), stateMatrix(s), stateDir(!id, s));
+
+//   // If neighbor exists
+//   if (neighbor_in_direction != stateMatrix(s)->size1) {
+//     // Find possible wall placements that involve this edge
+//     vertex_t *second_endpoints =
+//         possibleWalls(statePos(!id, s), neighbor_in_direction,
+//         stateMatrix(s));
+
+//     // Create wall moves from these endpoints
+//     if (second_endpoints != NULL) {
+//       for (int i = 0; second_endpoints[i] != stateMatrix(s)->size1 && count <
+//       2;
+//            i++) {
+//         struct move_t wall = makeWall(
+//             id, statePos(!id, s), neighbor_in_direction,
+//             second_endpoints[i]);
+
+//         // Check if the wall is valid
+//         if (validAction(id, wall, s) == VALID) {
+//           walls[count++] = wall;
+//         }
+//       }
+//       free(second_endpoints);
+//     }
+//   } else {
+//     // Get all neighbors of s
+//     vertex_t *n = neighbors(statePos(!id, s), stateMatrix(s));
+//     if (n == NULL) {
+//       free(walls);
+//       return NULL;
+//     }
+
+//     int count = 0;
+
+//     for (size_t i = 0; n[i] != stateMatrix(s)->size1; i++) {
+//       for (size_t j = i + 1; n[j] != stateMatrix(s)->size1; j++) {
+//         struct move_t wall = makeWall(id, statePos(!id, s), n[i], n[j]);
+//         if (validAction(id, wall, s) == VALID) {
+//           walls[count++] = wall;
+//         }
+//       }
+//     }
+//     free(n);
+//   }
+
+//   // Add sentinel value
+//   walls[count].t = NO_TYPE;
+//   return walls;
+// }
 
 // ======================================================================
 // Generating all moves

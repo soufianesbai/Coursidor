@@ -123,7 +123,6 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
         mat->data[k] != val) { // Found the edge (i, j)
       unsigned int old_val = mat->data[k];
       mat->data[k] = val;
-      set_csr(mat, j, i, val);
       return old_val;
     }
   }
