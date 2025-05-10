@@ -296,6 +296,98 @@ void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
   gsl_spmatrix_uint_set(t, k, 12 * m - 19, SW);
 }
 
+// void holey_graph(gsl_spmatrix_uint *t, unsigned int m){
+
+//   for (unsigned int i = 0; i < m - 1; i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   unsigned int k = m;
+
+//   for (unsigned int i = 0; i < m ; i++) {
+//     gsl_spmatrix_uint_set(t, i + k , k + i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + k + 1, i + k , W);
+//   }
+
+//   k+=m+1;
+
+//   for (unsigned int i=0 ; i<m/3 - 1 ; i++)
+//   {
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+
+//     for (unsigned int j=0 ; j<m/3 - 1 - i ; j++) {
+//       gsl_spmatrix_uint_set(t, k + j , k + j + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + j + 1 , k + j , W);
+//     }
+
+//     k+=m/3 - i;
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+//   }
+
+//   for (unsigned int i = 0 ; i<m/3 - 2 ; i++){
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+//   }
+
+//   for (unsigned int i = 0; i < m + 2*(m/3 - 1) - 1; i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   k+=m + 2*(m/3 - 1);
+
+//   for (unsigned int i = 0; i < m + 2*(m/3 - 1); i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   k+=m + 2*(m/3 - 1) + 1;
+
+//   // Hna f rass dyal les 2èmes trous
+
+//   for (unsigned int i=0 ; i<m/3 - 1 ; i++)
+//   {
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+
+//     for (unsigned int j=0 ; j<m/3 - 1 - i ; j++) {
+//       gsl_spmatrix_uint_set(t, k + j , k + j + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + j + 1 , k + j , W);
+//     }
+
+//     k+=m/3 - i;
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+//   }
+//    // Hna exactement milieu dyal graphe
+// }
+
 vertex_t *objectivesT(int m) {
   if (m == 2) {
     vertex_t *objectives = malloc(2 * sizeof(vertex_t));
