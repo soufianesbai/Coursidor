@@ -780,12 +780,6 @@ struct move_t play(const struct move_t previous_move) {
     }
   }
 
-  if (next_move.t == WALL)
-    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-           COLOR(player_id), LETTER(player_id), RESET_COLOR, next_move.e[0].fr,
-           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
-
-  // Debug output
   if (next_move.t == MOVE) {
     printf("\nPlayer %s%c%s is moving to vertex %u\n", COLOR(player_id),
            LETTER(player_id), RESET_COLOR, next_move.m);
