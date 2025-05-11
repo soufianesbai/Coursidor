@@ -821,6 +821,40 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
   free(arretes);
 }
 
+void dotfile_holey(char *name, gsl_spmatrix_uint *t) {
+  FILE *file = fopen(name, "w");
+  if (!file) {
+    perror("Erreur lors de l'ouverture du fichier DOT");
+    return;
+  }
+
+  fprintf(file, "graph G {\n");
+  fprintf(file, "  layout=neato;\n");            // permet une disposition libre
+  fprintf(file, "  overlap=false;\n");           // évite que les nœuds se chevauchent
+  fprintf(file, "  node [shape=circle, fixedsize=true, width=0.3, fontsize=8, style=filled, fillcolor=gray];\n");
+  fprintf(file, "  edge [color=red, penwidth=0.5];\n");
+
+  size_t n = t->size1;
+
+  // Ajout des sommets sans coordonnées
+  for (vertex_t i = 0; i < n; i++) {
+    fprintf(file, "  %u;\n", i);
+  }
+
+  // Ajout des arêtes (suppose edgesCompressed retourne des arêtes valides)
+  struct edge_t *edges = edgesCompressed(t);
+  for (size_t i = 0; i < n * n; i++) {
+    if (edges[i].to == n) break;
+    if (edges[i].fr < edges[i].to) {
+      fprintf(file, "  %u -- %u;\n", edges[i].fr, edges[i].to);
+    }
+  }
+
+  fprintf(file, "}\n");
+  fclose(file);
+  free(edges);
+}
+
 unsigned int sum(int fr, int to) {
   if (fr > to)
     return 0;
