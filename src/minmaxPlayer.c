@@ -515,12 +515,12 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     //             (opp_remaining_objs <= player_remaining_objs &&
     //              opp_distance <= player_distance)) &&
     //            player_walls > 0) {
-  // } else if (opp_remaining_objs < player_remaining_objs ||
-  //            (opp_distance < player_distance - 1) ||
-  //            (player_walls > 0 &&
-  //             (unsigned int)player_walls >= stateNumWalls(!id, s))) {
-  //   // Opponent is ahead or equal - consider walls
-  //   return all_Children(id, s);
+    // } else if (opp_remaining_objs < player_remaining_objs ||
+    //            (opp_distance < player_distance - 1) ||
+    //            (player_walls > 0 &&
+    //             (unsigned int)player_walls >= stateNumWalls(!id, s))) {
+    //   // Opponent is ahead or equal - consider walls
+    //   return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
     if (advers_placed_a_wall == 1) {
