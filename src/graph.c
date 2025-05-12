@@ -4,6 +4,8 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "common.h"
+
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
   if (A == NULL)
     return NULL;
@@ -296,6 +298,98 @@ void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
   gsl_spmatrix_uint_set(t, k, 12 * m - 19, SW);
 }
 
+// void holey_graph(gsl_spmatrix_uint *t, unsigned int m){
+
+//   for (unsigned int i = 0; i < m - 1; i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   unsigned int k = m;
+
+//   for (unsigned int i = 0; i < m ; i++) {
+//     gsl_spmatrix_uint_set(t, i + k , k + i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + k + 1, i + k , W);
+//   }
+
+//   k+=m+1;
+
+//   for (unsigned int i=0 ; i<m/3 - 1 ; i++)
+//   {
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+
+//     for (unsigned int j=0 ; j<m/3 - 1 - i ; j++) {
+//       gsl_spmatrix_uint_set(t, k + j , k + j + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + j + 1 , k + j , W);
+//     }
+
+//     k+=m/3 - i;
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+//   }
+
+//   for (unsigned int i = 0 ; i<m/3 - 2 ; i++){
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+
+//     for (unsigned int j=0 ; j<2+i ; j++){
+//       gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     }
+
+//     k+=2+i+1;
+//   }
+
+//   for (unsigned int i = 0; i < m + 2*(m/3 - 1) - 1; i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   k+=m + 2*(m/3 - 1);
+
+//   for (unsigned int i = 0; i < m + 2*(m/3 - 1); i++) {
+//     gsl_spmatrix_uint_set(t, i , i + 1, E);
+//     gsl_spmatrix_uint_set(t, i + 1, i , W);
+//   }
+
+//   k+=m + 2*(m/3 - 1) + 1;
+
+//   // Hna f rass dyal les 2èmes trous
+
+//   for (unsigned int i=0 ; i<m/3 - 1 ; i++)
+//   {
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+
+//     for (unsigned int j=0 ; j<m/3 - 1 - i ; j++) {
+//       gsl_spmatrix_uint_set(t, k + j , k + j + 1 , E);
+//       gsl_spmatrix_uint_set(t, k + j + 1 , k + j , W);
+//     }
+
+//     k+=m/3 - i;
+//     gsl_spmatrix_uint_set(t, k , k + 1 , E);
+//     gsl_spmatrix_uint_set(t, k + 1 , k , W);
+//     k+=2;
+//   }
+//    // Hna exactement milieu dyal graphe
+// }
+
 vertex_t *objectivesT(int m) {
   if (m == 2) {
     vertex_t *objectives = malloc(2 * sizeof(vertex_t));
@@ -450,6 +544,7 @@ int isObjectuve(vertex_t v, vertex_t *objectives, unsigned int num_objectives) {
   }
   return 0;
 }
+
 void visualize_graph(struct graph_t *g, unsigned int obj[2],
                      vertex_t *players) {
   int m;
@@ -464,46 +559,93 @@ void visualize_graph(struct graph_t *g, unsigned int obj[2],
          COLOR(1), LETTER(1), RESET_COLOR, obj[1], g->start[1], players[1]);
 
   if (m == -1) {
-    printf("this graph type visualiser not implemented yet\n");
+    printf("This graph type visualizer not implemented yet\n");
     return;
   }
-  /*
-  print the graphe in the shape :
-  V0 -- V1
-  V2 -- V3 -- V4
-  V5 -- V6
-  for m = 2 for example
-  */
 
-  pos pos = {0, 0};
-  int space;
-  for (unsigned int i = 0; i < g->t->size1; i++) {
-    if ((pos.r <= m - 1 && pos.q != -pos.r) ||
-        (pos.r > (m - 1) && pos.q != -m + 1)) {
-      space = 0;
-    } else if (pos.r <= (m - 1)) {
-      if (pos.r)
-        printf("\n\n");
-      space = m - 1 - pos.r;
-    } else {
-      printf("\n\n");
-      space = pos.r - m + 1;
+  gsl_spmatrix_uint *normal_t = csrToNormal(g->t);
+
+  int max_width = 1;
+  for (unsigned int i = 0; i < g->num_vertices; i++) {
+    int width = 1;
+    unsigned int temp = i;
+    while (temp >= 10) {
+      temp /= 10;
+      width++;
     }
-    while (space--) {
-      printf("  ");
+    if (width > max_width) {
+      max_width = width;
+    }
+  }
+
+  char format[20];
+  sprintf(format, "%%%dd", max_width);
+
+  pos current = {0, 0};
+  int prev_row = -1;
+
+  int cell_width = max_width + 4;
+
+  for (unsigned int i = 0; i < g->num_vertices; i++) {
+    if (current.r != prev_row) {
+      if (prev_row != -1) {
+        printf("\n\n");
+      }
+
+      int space;
+      if (current.r <= m - 1) {
+        space = (m - 1 - current.r) * (cell_width / 2);
+      } else {
+        space = (current.r - m + 1) * (cell_width / 2);
+      }
+
+      for (int s = 0; s < space; s++) {
+        printf(" ");
+      }
+
+      prev_row = current.r;
     }
 
     if (i == players[0]) {
-      printf(" %s%c%s ", COLOR(0), LETTER(0), RESET_COLOR);
+      printf(" %s%c%s", COLOR(0), LETTER(0), RESET_COLOR);
+      for (int s = 0; s < max_width - 1; s++) {
+        printf(" ");
+      }
     } else if (i == players[1]) {
-      printf(" %s%c%s ", COLOR(1), LETTER(1), RESET_COLOR);
+      printf(" %s%c%s", COLOR(1), LETTER(1), RESET_COLOR);
+      for (int s = 0; s < max_width - 1; s++) {
+        printf(" ");
+      }
     } else if (isObjectuve(i, g->objectives, g->num_objectives)) {
       printf(" %sO%s ", COLOR(2), RESET_COLOR);
+      for (int s = 0; s < max_width - 1; s++) {
+        printf(" ");
+      }
     } else {
-      printf(" %u ", i);
+      printf(" ");
+      printf(format, i);
+      printf(" ");
     }
 
-    pos = nextPos(pos, m);
+    pos next = nextPos(current, m);
+    if (next.r == current.r) {
+      vertex_t next_vertex = posToIndex(next, m);
+      if (i < g->num_vertices - 1 &&
+          gsl_spmatrix_uint_get(normal_t, i, next_vertex) == WALL_DIR) {
+        printf(" %s|%s ", COLOR(3), RESET_COLOR);
+      } else if (i < g->num_vertices - 1 &&
+                 gsl_spmatrix_uint_get(normal_t, i, next_vertex) != NO_EDGE) {
+        printf(" -- ");
+      } else {
+        printf("    ");
+      }
+    } else {
+      printf("    ");
+    }
+
+    current = next;
   }
+
   printf("\n");
+  gsl_spmatrix_uint_free(normal_t);
 }
