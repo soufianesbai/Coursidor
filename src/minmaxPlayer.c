@@ -32,7 +32,7 @@ struct journey_t {
 unsigned int player_id;
 struct state_t *state;
 int num_obj;
-int depth = 5;
+int depth = 6;
 int advers_placed_a_wall = 0;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
@@ -180,7 +180,7 @@ int evaluate_state(struct state_t *s, int depth) {
   freeJourney(aj);
 
   // Weights for evaluation (adjusted for improved balance)
-  const int WEIGHT_OBJECTIVES = 20000;
+  const int WEIGHT_OBJECTIVES = 25000;
   const int WEIGHT_DISTANCE = 500;
   const int WEIGHT_EVOLUTION = 2000;
 
@@ -499,10 +499,10 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
 
   // Strategic decision factors
   int player_remaining_objs = stateNumObj(id, s);
-  int opp_remaining_objs = stateNumObj(!id, s);
-  int player_distance = my_path->distance;
-  int opp_distance = opp_path->distance;
-  int player_walls = stateNumWalls(id, s);
+  // int opp_remaining_objs = stateNumObj(!id, s);
+  // int player_distance = my_path->distance;
+  // int opp_distance = opp_path->distance;
+  // int player_walls = stateNumWalls(id, s);
 
   // Clean up paths
   freeJourney(my_path);
@@ -515,12 +515,12 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     //             (opp_remaining_objs <= player_remaining_objs &&
     //              opp_distance <= player_distance)) &&
     //            player_walls > 0) {
-  } else if (opp_remaining_objs < player_remaining_objs ||
-             (opp_distance < player_distance - 1) ||
-             (player_walls > 0 &&
-              (unsigned int)player_walls >= stateNumWalls(!id, s))) {
-    // Opponent is ahead or equal - consider walls
-    return all_Children(id, s);
+  // } else if (opp_remaining_objs < player_remaining_objs ||
+  //            (opp_distance < player_distance - 1) ||
+  //            (player_walls > 0 &&
+  //             (unsigned int)player_walls >= stateNumWalls(!id, s))) {
+  //   // Opponent is ahead or equal - consider walls
+  //   return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
     if (advers_placed_a_wall == 1) {
