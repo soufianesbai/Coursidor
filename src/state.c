@@ -243,8 +243,8 @@ struct state_t *initState(struct graph_t *g) {
 
   s->t = gsl_spmatrix_uint_clone(g->t);
 
-  s->numWalls[0] = UINT_MAX;
-  s->numWalls[1] = UINT_MAX;
+  s->numWalls[0] = 10;
+  s->numWalls[1] = 10;
 
   s->move.t = NO_TYPE;
 
