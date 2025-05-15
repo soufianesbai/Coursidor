@@ -32,7 +32,7 @@ struct journey_t {
 unsigned int player_id;
 struct state_t *state;
 int num_obj;
-int depth = 5;
+int depth = 7;
 int advers_placed_a_wall = 0;
 
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
@@ -146,11 +146,11 @@ int evaluate_state(struct state_t *s, int depth) {
   // Win conditions (highest priority)
   if (stateNumObj(player_id, s) == 0 &&
       statePos(player_id, s) == stateStart(player_id, s)) {
-    return 150000 * depth; // MAX player wins
+    return 200000 * depth; // MAX player wins - increased reward
   }
   if (stateNumObj(!player_id, s) == 0 &&
       statePos(!player_id, s) == stateStart(!player_id, s)) {
-    return -150000 * depth; // MIN player wins
+    return -200000 * depth; // MIN player wins - increased penalty
   }
 
   // Calculate shortest paths for both players
@@ -170,24 +170,51 @@ int evaluate_state(struct state_t *s, int depth) {
   int min_distance = (int)aj->distance;
   int distance_diff = min_distance - max_distance;
 
-  int objective_diff =
-      (int)stateNumObj(!player_id, s) - (int)stateNumObj(player_id, s);
-
-  int obj_evolution = num_obj - (int)stateNumObj(player_id, s);
+  // Count remaining objectives
+  int player_objectives = (int)stateNumObj(player_id, s);
+  int opponent_objectives = (int)stateNumObj(!player_id, s);
+  int objective_diff = opponent_objectives - player_objectives;
+  
+  // Calculate progress on objectives
+  int obj_progress = num_obj - player_objectives;
+  
+  // Evaluate mobility/freedom of movement
+  int player_mobility = count_neighbors(stateMatrix(s), statePos(player_id, s));
+  int opponent_mobility = count_neighbors(stateMatrix(s), statePos(!player_id, s));
+  int mobility_diff = player_mobility - opponent_mobility;
+  
+  // Count remaining walls
+  int player_walls = stateNumWalls(player_id, s);
+  int opponent_walls = stateNumWalls(!player_id, s);
+  int wall_diff = player_walls - opponent_walls;
 
   // Clean up memory before calculating final score
   freeJourney(pj);
   freeJourney(aj);
 
   // Weights for evaluation (adjusted for improved balance)
-  const int WEIGHT_OBJECTIVES = 20000;
-  const int WEIGHT_DISTANCE = 500;
-  const int WEIGHT_EVOLUTION = 2000;
-
-  // Calculate weighted score with dynamic weighting
+  const int WEIGHT_OBJECTIVES = 25000;
+  const int WEIGHT_DISTANCE = 1000;
+  const int WEIGHT_PROGRESS = 3000;
+  const int WEIGHT_MOBILITY = 500;
+  const int WEIGHT_WALLS = 300;
+  
+  // Calculate weighted score with improved factors
   int score = WEIGHT_OBJECTIVES * objective_diff +
               WEIGHT_DISTANCE * distance_diff +
-              obj_evolution * WEIGHT_EVOLUTION;
+              WEIGHT_PROGRESS * obj_progress +
+              WEIGHT_MOBILITY * mobility_diff +
+              WEIGHT_WALLS * wall_diff;
+              
+  // Boost score if close to winning (few objectives left)
+  if (player_objectives <= 1) {
+    score += 10000;
+  }
+  
+  // Extra penalty if opponent is close to winning
+  if (opponent_objectives <= 1) {
+    score -= 12000;
+  }
 
   return score;
 }
@@ -499,10 +526,10 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
 
   // Strategic decision factors
   int player_remaining_objs = stateNumObj(id, s);
-  int opp_remaining_objs = stateNumObj(!id, s);
-  int player_distance = my_path->distance;
-  int opp_distance = opp_path->distance;
-  int player_walls = stateNumWalls(id, s);
+  // int opp_remaining_objs = stateNumObj(!id, s);
+  // int player_distance = my_path->distance;
+  // int opp_distance = opp_path->distance;
+  // int player_walls = stateNumWalls(id, s);
 
   // Clean up paths
   freeJourney(my_path);
@@ -515,19 +542,15 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     //             (opp_remaining_objs <= player_remaining_objs &&
     //              opp_distance <= player_distance)) &&
     //            player_walls > 0) {
-  } else if (opp_remaining_objs < player_remaining_objs ||
-             (opp_distance < player_distance - 1) ||
-             (player_walls > 0 &&
-              (unsigned int)player_walls >= stateNumWalls(!id, s))) {
-    // Opponent is ahead or equal - consider walls
-    return all_Children(id, s);
+    // } else if (opp_remaining_objs < player_remaining_objs ||
+    //            (opp_distance < player_distance - 1) ||
+    //            (player_walls > 0 &&
+    //             (unsigned int)player_walls >= stateNumWalls(!id, s))) {
+    //   // Opponent is ahead or equal - consider walls
+      // return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
-    if (advers_placed_a_wall == 1) {
-      return Move_Children(id, s);
-    } else {
-      return Smart_Move_Children(id, s);
-    }
+    return Smart_Move_Children(id, s);
   }
 }
 
@@ -744,14 +767,14 @@ struct move_t find_best_move(struct state_t *s, int depth) {
 // ======================================================================
 
 // Return player name
-char const *get_player_name() { return "Soufiane"; }
+char const *get_player_name() { return "MinMaxPlayer"; }
 
 // Initialize player data
 void initialize(unsigned int id, struct graph_t *graph) {
   player_id = id;
   state = initState(graph);
   if (graph->num_vertices > 100)
-    depth = 4;
+    depth = 6;
   free_graph(graph);
 }
 
