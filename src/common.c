@@ -288,6 +288,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   size_t *dist = malloc(n * sizeof(size_t));
   vertex_t *parent = malloc(n * sizeof(vertex_t));
   vertex_t *queue = malloc(n * sizeof(vertex_t));
+  int *visited = calloc(n, sizeof(int));
   size_t front = 0, rear = 0;
 
   for (size_t i = 0; i < n; i++) {
@@ -300,6 +301,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
   while (front < rear) {
     vertex_t current = queue[front++];
+    visited[current] = 1;
 
     for (int i = t->p[current]; i < t->p[current + 1]; i++) {
       if (t->data[i] == WALL_DIR)
@@ -307,7 +309,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
       vertex_t neighbor = t->i[i];
 
-      if (dist[neighbor] == SIZE_MAX) {
+      if (!visited[neighbor] && dist[neighbor] > dist[current] + 1) {
         dist[neighbor] = dist[current] + 1;
         parent[neighbor] = current;
         queue[rear++] = neighbor;
@@ -323,6 +325,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     free(dist);
     free(parent);
     free(queue);
+    free(visited);
     return NULL;
   }
 
@@ -339,6 +342,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   free(dist);
   free(parent);
   free(queue);
+  free(visited);
   return path;
 }
 
