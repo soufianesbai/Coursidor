@@ -49,7 +49,8 @@ enum move_type_t optimalChoice() {
   return MOVE;
 }
 
-// Returns the best next cell to move to by following the shortest path to the objective, moving only one step.
+// Returns the best next cell to move to by following the shortest path to the
+// objective, moving only one step.
 vertex_t optimalVertex() {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t obj = closestObjective(id, s);
@@ -67,7 +68,6 @@ vertex_t optimalVertex() {
   free(player_shortestPath);
   return choice;
 };
-
 
 // Find a pair of edges to place a wall that would slow down
 // the opponent without blocking all possible paths.

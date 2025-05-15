@@ -47,8 +47,8 @@ enum move_type_t optimalChoice() {
   return MOVE;
 }
 
-// Returns the best cell to move to by following the shortest path to the objective,
-// considering all possible moves allowed by the game rules.
+// Returns the best cell to move to by following the shortest path to the
+// objective, considering all possible moves allowed by the game rules.
 vertex_t optimalVertex() {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t obj = closestObjective(id, s);

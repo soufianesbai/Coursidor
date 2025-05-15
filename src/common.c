@@ -363,7 +363,7 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return path_len;
 }
 
-// Function that returns the closest objective (among those not yet checked) 
+// Function that returns the closest objective (among those not yet checked)
 // from the player's current position.
 vertex_t closestObjective(unsigned int id, struct state_t *s) {
   unsigned int numObj = stateNumObj(id, s);
@@ -523,7 +523,8 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   return a;
 }
 
-// Returns the shortest path between two vertices u and v considering all possible moves allowed by the game rules.
+// Returns the shortest path between two vertices u and v considering all
+// possible moves allowed by the game rules.
 struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                                      int valid, gsl_spmatrix_uint *t) {
 
@@ -632,7 +633,8 @@ void freePathContent(struct path_t path) {
   }
 }
 
-// Returns the length of the shortest path between u and v considering all possible moves allowed by the game rules..
+// Returns the length of the shortest path between u and v considering all
+// possible moves allowed by the game rules..
 size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir, int valid,
                           gsl_spmatrix_uint *t) {
   struct path_t path = shortestPath_GameRules(nodes, start_dir, valid, t);
@@ -679,7 +681,7 @@ struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
   return p;
 }
 
-// Function to return the closest objective (among those not yet checked) 
+// Function to return the closest objective (among those not yet checked)
 // from the player's current position using all valid moves.
 vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
   unsigned int numObj = stateNumObj(id, s);
@@ -704,7 +706,7 @@ vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
-// Function that checks for both players that there is at least one valid path 
+// Function that checks for both players that there is at least one valid path
 // to each of their objectives from their current positions.
 int hasValidPathToAllObjectives(struct state_t *s) {
   vertex_t p = statePos(0, s);
