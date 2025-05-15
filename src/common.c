@@ -165,7 +165,7 @@ struct edge_t *edgesCompressed(gsl_spmatrix_uint *t) {
   return edges;
 }
 
-// fonction qui retourne la liste des voisins d'un sommet
+// Function that returns the list of neighbors of a given vertex.
 vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   assert(u < t->size1);
   vertex_t *neighbors = (vertex_t *)malloc(7 * sizeof(vertex_t));
@@ -270,7 +270,7 @@ int validAction(unsigned int id, struct move_t move, struct state_t *s) {
   return VALID;
 }
 
-//  retourne le plus court chemin entre deux sommets u et v.
+// Returns the shortest path between two vertices u and v. Moving only one step.
 vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   // assert(u < t->size1);
   // assert(v < t->size1);
@@ -346,8 +346,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return path;
 }
 
-// retourne la longeur du plus court chemin entre u et v "La Distance".
-
+// Returns the length of the shortest path between vertices u and v.
 size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   vertex_t *path = shortestPath(u, v, t);
 
@@ -364,8 +363,8 @@ size_t distance(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return path_len;
 }
 
-// fonction pour retourner l'objective le plus proche (parmi ceux non encore
-// checked) de la position actuel du joueur
+// Function that returns the closest objective (among those not yet checked) 
+// from the player's current position.
 vertex_t closestObjective(unsigned int id, struct state_t *s) {
   unsigned int numObj = stateNumObj(id, s);
   if (numObj == 0)
@@ -415,6 +414,10 @@ vertex_t *accessiblesInDirection(vertex_t fr, enum dir_t d, int limit,
   acc[count] = t->size1; // Indicate end of list
   return acc;
 }
+
+// Function to find neighbors in the same direction, or at +30° and -30° angles,
+// up to 2 vertices away, then add the remaining neighbors not yet considered
+// (also checks for walls).
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
                                      gsl_spmatrix_uint *t) {
@@ -519,6 +522,8 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   a->l = count;
   return a;
 }
+
+// Returns the shortest path between two vertices u and v considering all possible moves allowed by the game rules.
 struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
                                      int valid, gsl_spmatrix_uint *t) {
 
@@ -627,8 +632,7 @@ void freePathContent(struct path_t path) {
   }
 }
 
-// retourne la longeur du plus court chemin entre u et v "La Distance".
-
+// Returns the length of the shortest path between u and v considering all possible moves allowed by the game rules..
 size_t distance_GameRules(vertex_t nodes[3], enum dir_t start_dir, int valid,
                           gsl_spmatrix_uint *t) {
   struct path_t path = shortestPath_GameRules(nodes, start_dir, valid, t);
@@ -675,8 +679,8 @@ struct cost_t cost_GameRules(vertex_t nodes[3], vertex_t *obj, int n,
   return p;
 }
 
-// fonction pour retourner l'objective le plus proche (parmi ceux non encore
-// checked) de la position actuel du joueur
+// Function to return the closest objective (among those not yet checked) 
+// from the player's current position using all valid moves.
 vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
   unsigned int numObj = stateNumObj(id, s);
   vertex_t pos = statePos(id, s);
@@ -700,8 +704,8 @@ vertex_t closestObjective_GameRules(unsigned int id, struct state_t *s) {
   return closest_objective;
 }
 
-// fonction qui vérifie pour les deux players qu'il existe au moins un chemin
-// pour chacun de ses objectibes à partir de sa position actuel
+// Function that checks for both players that there is at least one valid path 
+// to each of their objectives from their current positions.
 int hasValidPathToAllObjectives(struct state_t *s) {
   vertex_t p = statePos(0, s);
   vertex_t a = statePos(1, s);
@@ -723,7 +727,7 @@ int hasValidPathToAllObjectives(struct state_t *s) {
   return 1;
 }
 
-// Fonction pour vérifier si un saut est possible
+// Function to check if a jump move is possible.
 int can_jump(struct state_t *s) {
   if (!areNeighbors(statePos(0, s), statePos(1, s), stateMatrix(s))) {
     return 0;
@@ -731,9 +735,9 @@ int can_jump(struct state_t *s) {
   return 1;
 }
 
-// Fonction pour trouver les voisins dans la même direction, ou à +30° et -30°
-// jusqu'à 2 sommets, puis ajouter les voisins restants non pris en compte(en
-// verifie aussi les murs(donc si accessible ou pas))4
+// Function to find neighbors in the same direction, or at +30° and -30°
+// up to 2 vertices away, then add the remaining neighbors not yet considered
+// (also checks for walls)
 vertex_t *valid_moves(unsigned int id, struct state_t *s) {
   struct accessibles_t *a = accessibleFrom(statePos(id, s), stateDir(id, s),
                                            statePos(!id, s), 1, stateMatrix(s));
@@ -746,7 +750,7 @@ vertex_t *valid_moves(unsigned int id, struct state_t *s) {
   return acc_vertices;
 }
 
-// fonction pour vérifier si le move vers le sommets donée est valide
+// Function to check if the move to the given vertex is valid
 int is_valid_move(vertex_t u, unsigned int id, struct state_t *s) {
   if (u == statePos(id, s) || u == statePos(!id, s)) {
     return 0;
