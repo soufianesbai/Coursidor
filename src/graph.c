@@ -1,11 +1,10 @@
 #include "graph.h"
+#include "common.h"
 #include "move.h"
 #include "player.h"
-#include "common.h"
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
-#include <assert.h>
-
 
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
   if (A == NULL)
@@ -163,10 +162,10 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
     gsl_spmatrix_uint_set(t, i, i + m + 1, SE);
     gsl_spmatrix_uint_set(t, i + m + 1, i, NW);
   }
-  gsl_spmatrix_uint_set(t, m-1, 2*m - 1, SW);
-  gsl_spmatrix_uint_set(t, 2*m - 1, m - 1, NE);
-  gsl_spmatrix_uint_set(t, m - 1, 2*m, SE);
-  gsl_spmatrix_uint_set(t, 2*m, m - 1, NW);
+  gsl_spmatrix_uint_set(t, m - 1, 2 * m - 1, SW);
+  gsl_spmatrix_uint_set(t, 2 * m - 1, m - 1, NE);
+  gsl_spmatrix_uint_set(t, m - 1, 2 * m, SE);
+  gsl_spmatrix_uint_set(t, 2 * m, m - 1, NW);
   printf("\n");
   unsigned int k = m;
 
@@ -178,48 +177,85 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
 
   k += m + 1;
   // printf("%u\n" , k);
-  //noss trous luwl lfoqani
+  // noss trous luwl lfoqani
+
+  // A revoir!!!!!!!!!!!!!
   for (unsigned int i = 0; i < m / 3 - 1; i++) {
-    gsl_spmatrix_uint_set(t, k + i, k + i + 1, E);
-    gsl_spmatrix_uint_set(t, k + i + 1, k + i, W);
-    gsl_spmatrix_uint_set(t, k + i - m - 1, k + i, SW);
-    gsl_spmatrix_uint_set(t, k + i, k + i - m - 1 , NE);
-    gsl_spmatrix_uint_set(t, k + i - m - 1, k + i + 1, SE);
-    gsl_spmatrix_uint_set(t, k + i + 1, k + i - m - 1 , NW);
-    gsl_spmatrix_uint_set(t, k + i - m, k + i + 1, SW);
-    gsl_spmatrix_uint_set(t, k + i + 1, k + i - m , NE);
+    gsl_spmatrix_uint_set(t, k , k + 1, E);
+    gsl_spmatrix_uint_set(t, k + 1, k, W);
+    if (i == 0) {
+      gsl_spmatrix_uint_set(t, k - m - 1, k, SW);
+      gsl_spmatrix_uint_set(t, k, k - m - 1, NE);
+      gsl_spmatrix_uint_set(t, k - m - 1, k + 1, SE);
+      gsl_spmatrix_uint_set(t, k + 1, k - m - 1, NW);
+      gsl_spmatrix_uint_set(t, k - m, k + 1, SW);
+      gsl_spmatrix_uint_set(t, k + 1, k - m, NE);
+    } else {
+      gsl_spmatrix_uint_set(t, k - m - 3 - i + 2 * (m / 3 - 1 + i), k, SW);
+      gsl_spmatrix_uint_set(t, k, k - m - 3 - i + 2 * (m / 3 - 1 + i), NE);
+      gsl_spmatrix_uint_set(t, k - m - 3 - i + 2 * (m / 3 - 1 + i), k + 1, SE);
+      gsl_spmatrix_uint_set(t, k + 1, k - m - 3 - i + 2 * (m / 3 - 1 + i), NW);
+      gsl_spmatrix_uint_set(t, k - m - 2 - i + 2 * (m / 3 - 1 + i), k + 1, SW);
+      gsl_spmatrix_uint_set(t, k + 1, k - m - 2 - i + 2 * (m / 3 - 1 + i), NE);
+    }
     k += 2;
 
     for (unsigned int j = 0; j < m / 3 - 1 - i; j++) {
       gsl_spmatrix_uint_set(t, k + j, k + j + 1, E);
       gsl_spmatrix_uint_set(t, k + j + 1, k + j, W);
-      gsl_spmatrix_uint_set(t, k + j - m - i - 1, k + j, SE);
-      gsl_spmatrix_uint_set(t, k + j , k + j - m - i - 1, NW);
-      gsl_spmatrix_uint_set(t, k + j - m - i , k + j, SW);
-      gsl_spmatrix_uint_set(t, k + j , k + j - m - i , NE);
-      gsl_spmatrix_uint_set(t, k + j - m - i , k + j + 1, SE);
-      gsl_spmatrix_uint_set(t, k + j + 1 , k + j - m - i , NW);
-      gsl_spmatrix_uint_set(t, k + j - m - i + 1, k + j + 1, SW);
-      gsl_spmatrix_uint_set(t, k + j + 1 , k + j - m - i + 1, NE);
+      if (i == 0) {
+        int a = m/3 - 3;
+        gsl_spmatrix_uint_set(t, k + j - m + a, k + j, SE);
+        gsl_spmatrix_uint_set(t, k + j, k + j - m + a, NW);
+        gsl_spmatrix_uint_set(t, k + j - m + a + 1, k + j, SW);
+        gsl_spmatrix_uint_set(t, k + j, k + j - m + a + 1, NE);
+        gsl_spmatrix_uint_set(t, k + j - m + a + 1, k + j + 1, SE);
+        gsl_spmatrix_uint_set(t, k + j + 1, k + j - m + a + 1, NW);
+        gsl_spmatrix_uint_set(t, k + j - m + a + 2, k + j + 1, SW);
+        gsl_spmatrix_uint_set(t, k + j + 1, k + j - m + a + 2, NE);
+      } else {
+        gsl_spmatrix_uint_set(t, k - m - 3 - i + 2 * (m / 3 - 1 + i), k + j , SE);
+        gsl_spmatrix_uint_set(t, k + j, k - m - 3 - i + 2 * (m / 3 - 1 + i) , NW);
+        gsl_spmatrix_uint_set(t, k - m - 2 - i + 2 * (m / 3 - 1 + i), k + j , SW);
+        gsl_spmatrix_uint_set(t, k + j, k - m - 2 - i + 2 * (m / 3 - 1 + i) , NE);
+        gsl_spmatrix_uint_set(t, k - m - 2 - i + 2 * (m / 3 - 1 + i) , k + j + 1 , SE);
+        gsl_spmatrix_uint_set(t, k + j + 1 , k - m - 2 - i + 2 * (m / 3 - 1 + i) , NW);
+        gsl_spmatrix_uint_set(t, k - m - 1 - i + 2 * (m / 3 - 1 + i) , k + j + 1, SW);
+        gsl_spmatrix_uint_set(t, k + j + 1,  k - m - 1 - i + 2 * (m / 3 - 1 + i), NE);
+      }
     }
 
     k += m / 3 - i;
-    gsl_spmatrix_uint_set(t, k , k + 1, E);
-    gsl_spmatrix_uint_set(t, k + 1, k , W);
-    gsl_spmatrix_uint_set(t, k + i - m - 1, k + i, SE);
-    gsl_spmatrix_uint_set(t, k + i, k + i - m - 1 , NW);
-    gsl_spmatrix_uint_set(t, k + i - m, k + i, SW);
-    gsl_spmatrix_uint_set(t, k + i, k + i - m , NE);
-    gsl_spmatrix_uint_set(t, k + i - m, k + i + 1, SE);
-    gsl_spmatrix_uint_set(t, k + i + 1, k + i - m , NW);
+    gsl_spmatrix_uint_set(t, k, k + 1, E);
+    gsl_spmatrix_uint_set(t, k + 1, k, W);
+    int a = m/3 + 4;
+    if (i == 0) {
+      gsl_spmatrix_uint_set(t, k - a, k , SE);
+      gsl_spmatrix_uint_set(t, k , k - a, NW);
+      gsl_spmatrix_uint_set(t, k - a + 1, k , SW);
+      gsl_spmatrix_uint_set(t, k , k - a + 1, NE);
+      gsl_spmatrix_uint_set(t, k - a + 1, k + 1, SE);
+      gsl_spmatrix_uint_set(t, k + 1, k - a + 1, NW);
+    } else {
+      gsl_spmatrix_uint_set(t, k - a + i, k, SE);
+      gsl_spmatrix_uint_set(t, k, k - a + i, NW);
+      gsl_spmatrix_uint_set(t, k - a + i + 1, k, SW);
+      gsl_spmatrix_uint_set(t, k, k - a + i + 1, NE);
+      gsl_spmatrix_uint_set(t, k - a + i + 1, k + 1, SE);
+      gsl_spmatrix_uint_set(t, k + 1, k - a + i + 1, NW);
+    }
     k += 2;
   }
-  printf("%u\n" , k);
+  // printf("%u\n" , k);
   // Noss trous luwl t7tani
   for (unsigned int i = 0; i < m / 3 - 2; i++) {
     for (unsigned int j = 0; j < 2 + i; j++) {
       gsl_spmatrix_uint_set(t, k + j, k + j + 1, E);
       gsl_spmatrix_uint_set(t, k + j + 1, k + j, W);
+      gsl_spmatrix_uint_set(t, k + j, k + j - (2+i)*3, NE);
+      gsl_spmatrix_uint_set(t, k + j - (2+i)*3, k + j, SW);
+      gsl_spmatrix_uint_set(t, k + j + 1, k + j - (2+i)*3, NW);
+      gsl_spmatrix_uint_set(t, k + j - (2+i)*3, k + j + 1, SE);
     }
 
     k += 3 + i;
@@ -227,25 +263,46 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
     for (unsigned int j = 0; j < 2 + i; j++) {
       gsl_spmatrix_uint_set(t, k + j, k + j + 1, E);
       gsl_spmatrix_uint_set(t, k + j + 1, k + j, W);
+      gsl_spmatrix_uint_set(t, k + j, k + j - 7 - 3 * i , NE);
+      gsl_spmatrix_uint_set(t, k + j - 7 - 3 * i, k + j, SW);
+      gsl_spmatrix_uint_set(t, k + j + 1, k + j - 7 - 3 * i, NW);
+      gsl_spmatrix_uint_set(t, k + j - 7 - 3 * i, k + j + 1, SE);
     }
 
     k += 3 + i;
     for (unsigned int j = 0; j < 2 + i; j++) {
       gsl_spmatrix_uint_set(t, k + j, k + j + 1, E);
       gsl_spmatrix_uint_set(t, k + j + 1, k + j, W);
+      gsl_spmatrix_uint_set(t, k + j, k + j - 8 - 3*i, NE);//- 8 - 2i
+      gsl_spmatrix_uint_set(t, k + j - 8 - 3*i, k + j, SW);
+      gsl_spmatrix_uint_set(t, k + j + 1, k + j - 8 - 3*i, NW);
+      gsl_spmatrix_uint_set(t, k + j - 8 - 3*i, k + j + 1, SE);
     }
-
     k += 3 + i;
   }
-  printf("%u\n" , k);
   // Ligne li taht trous luwlani
   for (unsigned int i = 0; i < m + 2 * (m / 3 - 1); i++) {
     gsl_spmatrix_uint_set(t, k + i, k + i + 1, E);
     gsl_spmatrix_uint_set(t, k + i + 1, k + i, W);
   }
 
+  for (unsigned int i = 0; i < m/3; i++){
+    gsl_spmatrix_uint_set(t, k + i, k - m, NE);
+    gsl_spmatrix_uint_set(t, k - m, k + i, SW);
+    gsl_spmatrix_uint_set(t, k + i + 1, k - m, NW);
+    gsl_spmatrix_uint_set(t, k - m, k + i + 1, SE);
+  }
+
+  for (unsigned int i = 0; i < m/3; i++){
+    int a = 2*m/3 - 1;
+    gsl_spmatrix_uint_set(t, k + a + i, k - m - m/3 + 1 , NE);
+    gsl_spmatrix_uint_set(t, k - m - m/3 + 1, k + a + i, SW);
+    gsl_spmatrix_uint_set(t, k + a + i + 1, k - m - m/3 + 1, NW);
+    gsl_spmatrix_uint_set(t, k - m - m/3 + 1, k + a + i + 1, SE);
+  }
+
   k += m + 2 * (m / 3 - 1) + 1;
-  printf("%u\n" , k);
+  printf("%u\n", k);
   for (unsigned int i = 0; i < m + 2 * (m / 3 - 1) + 1; i++) {
     gsl_spmatrix_uint_set(t, k + i, k + i + 1, E);
     gsl_spmatrix_uint_set(t, k + i + 1, k + i, W);
@@ -254,7 +311,7 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
   k += m + 2 * (m / 3 - 1) + 2;
 
   // Hna f rass dyal les 2èmes trous
-  printf("%u\n" , k);
+  printf("%u\n", k);
   for (unsigned int i = 0; i < m / 3 - 1; i++) {
     gsl_spmatrix_uint_set(t, k, k + 1, E);
     gsl_spmatrix_uint_set(t, k + 1, k, W);
@@ -277,7 +334,7 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
     gsl_spmatrix_uint_set(t, k + 1, k, W);
     k += 2;
   }
-  printf("%u\n" , k);
+  printf("%u\n", k);
   // Hna exactement milieu dyal graphe k=46
 
   for (unsigned int i = 0; i < m / 3 - 2; i++) {
@@ -295,7 +352,7 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
     gsl_spmatrix_uint_set(t, k + 1, k, W);
     k += 2;
   }
-  printf("%u\n" , k);
+  printf("%u\n", k);
   // Ta7t trous tani
 
   for (unsigned int i = 0; i < m + 2 * (m / 3 - 1) + 1; i++) {
@@ -304,67 +361,66 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
   }
 
   k += m + 2 * (m / 3 - 1) + 2;
-  printf("%u\n" , k);
-  
+  printf("%u\n", k);
+
   for (unsigned int i = 0; i < m + 2 * (m / 3 - 1); i++) {
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
   }
 
   k += m + 2 * (m / 3 - 1) + 1;
-  printf("%u\n" , k);
+  printf("%u\n", k);
 
   // Hna f rass dyal les 3èmes trous
 
-  for (unsigned int i=0 ; i<m/3 - 1 ; i++){
-    for (unsigned int j=0 ; j<m/3 - 1 - i ; j++){
+  for (unsigned int i = 0; i < m / 3 - 1; i++) {
+    for (unsigned int j = 0; j < m / 3 - 1 - i; j++) {
       gsl_spmatrix_uint_set(t, j + k, j + k + 1, E);
       gsl_spmatrix_uint_set(t, j + k + 1, j + k, W);
     }
-    k+= m/3 - i;
+    k += m / 3 - i;
 
-    for (unsigned int j=0 ; j<m/3 - 1 - i ; j++){
+    for (unsigned int j = 0; j < m / 3 - 1 - i; j++) {
       gsl_spmatrix_uint_set(t, j + k, j + k + 1, E);
       gsl_spmatrix_uint_set(t, j + k + 1, j + k, W);
     }
-    k+= m/3 - i;
+    k += m / 3 - i;
 
-    for (unsigned int j=0 ; j<m/3 - 1 - i ; j++){
+    for (unsigned int j = 0; j < m / 3 - 1 - i; j++) {
       gsl_spmatrix_uint_set(t, j + k, j + k + 1, E);
       gsl_spmatrix_uint_set(t, j + k + 1, j + k, W);
     }
-    k+= m/3 - i;
+    k += m / 3 - i;
   }
-  printf("%u\n" , k);
+  printf("%u\n", k);
 
-  
   // milieu dyal 3éme trous
-  for (unsigned int i=0 ; i<m/3 - 2 ; i++){
+  for (unsigned int i = 0; i < m / 3 - 2; i++) {
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
-    k+=2;
-    for (unsigned int j=0 ; j<2+i ; j++){
+    k += 2;
+    for (unsigned int j = 0; j < 2 + i; j++) {
       gsl_spmatrix_uint_set(t, j + k, j + k + 1, E);
       gsl_spmatrix_uint_set(t, j + k + 1, j + k, W);
     }
-    k+=3+i;
+    k += 3 + i;
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
-    k+=2;
+    k += 2;
   }
-  
-  for (unsigned int i=0 ; i<m ; i++){
-    gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
-    gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
-  }
-  k+=m+1;
-  printf("%u\n" , k);
-  for (unsigned int i=0 ; i<m-1 ; i++){
+
+  for (unsigned int i = 0; i < m; i++) {
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
   }
-  k+=m;
-  printf("%u\n" , k);
+  k += m + 1;
+  printf("%u\n", k);
+  for (unsigned int i = 0; i < m - 1; i++) {
+    gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
+    gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
+  }
+  k += m;
+  printf("%u\n", k);
 }
 
 //----------
@@ -715,7 +771,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
     break;
 
   case HOLEY:
-    holey_graph(graph->t , m);
+    holey_graph(graph->t, m);
     graph->objectives = NULL;
     break;
 

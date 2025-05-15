@@ -65,7 +65,7 @@ void test_cyclic() {
 void test_holey(){
   printf("%s\t", __func__);
 
-  struct graph_t *graph1 = graph_create(2 , 6);
+  struct graph_t *graph1 = graph_create(2 , 9);
   assert(graph1 != NULL);
   dotfile_holey("holey.dot", graph1->t);
   free_graph(graph1);
