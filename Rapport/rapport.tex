@@ -207,3 +207,235 @@ Pour tout (i, j) voisins dans [0, 3] :
     gsl_spmatrix_uint_set(t, i, j, 1);
     gsl_spmatrix_uint_set(t, j, i, 1);
 \end{verbatim}
+
+\subsection*{Compression CSR}
+
+Pour rendre l’accès aux données encore plus efficace, cette matrice creuse peut être compressée au format CSR (Compressed Sparse Row) avec la fonction \verb|gsl_spmatrix_uint_compress.|\\
+Cette compression utilise trois tableaux :
+
+\begin{itemize}
+    \item \textbf{values} : contient les valeurs des arêtes présentes (toutes égales à 1 ici).
+    \item \textbf{col\_indices} : les indices des colonnes correspondants aux arêtes.
+    \item \textbf{row\_ptr} : indique, pour chaque sommet, à partir de quel indice dans les deux tableaux précédents commencent ses arêtes.
+\end{itemize}
+
+Par exemple, pour notre graphe carré :
+
+\begin{itemize}
+    \item Le sommet 0 a des arêtes vers 1 et 3, donc \texttt{row\_ptr[0]} pointe au début de ces arêtes.
+    \item Le sommet 1 a des arêtes vers 0 et 2, etc.
+\end{itemize}
+
+\medskip
+
+Cela permet d’accéder très rapidement aux voisins de chaque sommet, en parcourant simplement les éléments compris entre \texttt{row\_ptr[i]} et \texttt{row\_ptr[i+1]}.\\
+
+Ainsi, la combinaison de la matrice creuse et de sa compression CSR permet de gérer efficacement des graphes même très grands, en économisant mémoire et en accélérant les opérations, ce qui est essentiel pour la fluidité du moteur de jeu.
+
+
+
+\subsection{Graphe triangulaire}
+\subsubsection{Système de coordonnées \texttt{(q, r)}}
+
+L’implémentation du graphe triangulaire repose sur un système de coordonnées adapté à la structure hexagonale du plateau de jeu. Pour cela, nous avons défini une structure \verb|pos| contenant deux entiers, \verb|q| et \verb|r|, représentant respectivement la colonne et la ligne d’un sommet dans le graphe.\\
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{img/coord.png}
+\caption{Représentation des coordonnées dans un graphe triangulaire de taille \texttt{m = 5}}
+\label{fig:coord}
+\end{figure}
+
+La figure~\ref{fig:coord} ci-dessus illustre le système de coordonnées adopté pour un graphe de taille \verb|m = 5|. Le sommet situé en haut à gauche du graphe correspond à la position \verb|(r: 0, q: 0)|. Sur chaque ligne, la coordonnée \verb|r| reste constante, tandis que \verb|q| varie et désigne la position \verb|quasi-horizontale| du sommet. Cette organisation permet de modéliser de manière régulière la disposition triangulaire du plateau.\\
+
+Les coordonnées \verb|q| s’étendent de \verb|-m + 1| à \verb|m - 1|, tandis que les valeurs possibles de \verb|r| vont de \verb|0| à \verb|2m - 2|. Cette plage permet de représenter tous les sommets valides dans une grille triangulaire de taille donnée, tout en facilitant la génération automatique des voisins et des connexions dans le graphe.
+
+\subsubsection{Pseudo-code de l'initialisation du graphe}
+\begin{algorithm}[H]
+\SetAlgoLined
+\KwIn{Une taille $m$ (entier), représentant la demi-largeur du graphe triangulaire et un pointeur vers la matrice}
+\KwOut{Un graphe initialisé avec ses sommets et connexions}
+
+\texttt{start[0]} $\leftarrow$ \texttt{posToIndex}((-m + 1, m - 1), m)\;
+\texttt{start[1]} $\leftarrow$ \texttt{posToIndex}((m - 1, m - 1), m)\;
+
+\eIf{$m = 2$}{
+    \texttt{num\_objectives} $\leftarrow$ 2\;
+}{
+    \eIf{$m = 6$}{
+        \texttt{num\_objectives} $\leftarrow$ 8\;
+    }{
+        \texttt{num\_objectives} $\leftarrow$ 4\;
+    }
+}
+
+\texttt{current} $\leftarrow$ (0, 0)\;
+\texttt{objectives} $\leftarrow$ \texttt{objectivesT}(m)\;
+
+\For{$i \leftarrow 0$ \KwTo \texttt{num\_vertices - 1}}{
+    \texttt{voisins[]} $\leftarrow$ \texttt{sommetVoisins(current)}\;
+    \For{$j \leftarrow 0$ \KwTo $5$}{
+        \If{\texttt{isValid(voisins[j], m)}}{
+            \texttt{neighbor} $\leftarrow$ \texttt{posToIndex(voisins[j], m)}\;
+            \texttt{graph.t[i][neighbor]} $\leftarrow j + 1$\;
+        }
+    }
+    Libérer mémoire de \texttt{voisins}\;
+    \texttt{current} $\leftarrow$ \texttt{nextPos(current, m)}\;
+}
+
+\caption{Initialisation du graphe triangulaire}
+\label{alg:init-graphe}
+\end{algorithm}
+
+
+\subsubsection{Explication du fonctionnement}
+
+L’algorithme commence par l’initialisation des positions de départ des joueurs, en les plaçant sur deux cases opposées aux extrémités du graphe. Ensuite, il détermine dynamiquement le nombre d’objectifs à placer en fonction de la taille du graphe, représentée par la variable \verb|m|. La position centrale \verb|(q: 0, r: 0)| est affectée à la variable \verb|current|, qui représente le sommet en cours de traitement.\\
+
+L’algorithme entre alors dans une boucle qui s’exécute sur l’ensemble des sommets du graphe. À chaque itération, il calcule les voisins immédiats du sommet courant à l’aide de la fonction \verb|sommetVoisins|. Pour chaque voisin, il vérifie s’il est valide grâce à la fonction \verb|isValid|. Si tel est le cas, l’indice du voisin est calculé via \verb|posToIndex|, puis un lien est enregistré dans la matrice creuse \verb|graph->t|. Ce lien encode à la fois l’existence d’une arête et sa direction (\verb|NW, SE, NE...|).\\
+
+Une fois tous les voisins traités, la mémoire temporaire est libérée et la prochaine position est calculée à l’aide de la fonction \verb|nextPos|, ce qui permet de parcourir systématiquement tous les sommets du graphe selon une structure ordonnée.\\
+
+Ce processus permet ainsi de construire efficacement la topologie complète du graphe hexagonal, en prenant en compte toutes les connexions valides entre les sommets.\\
+
+\subsection{Graphes cyclique et triangulaire-troué}
+
+Le système de coordonnées du graphe triangulaire n’a pas pu être réutilisé pour les graphes \verb|CYCLIC| et \verb|HOLEY|, car leur numérotation des sommets ne suit pas un modèle régulier, rendant la construction des coordonnées plus complexe. Une autre approche a donc été nécessaire.
+
+\subsubsection{Graphe cyclique}
+
+L’implémentation du graphe \verb|CYCLIC| repose sur des boucles \verb|for| imbriquées : d’abord pour relier chaque sommet à ses voisins directs et assurer la circularité, puis grâce à une relation mathématique, pour connecter les sommets internes aux sommets externes et structurer les couches concentriques.\\
+
+La figure ci-dessous illustre cette structure ainsi que les connexions établies entre les différentes couches de sommets.
+
+\begin{figure}[H]
+\centering
+
+\begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{img/cyclic.jpg}
+    \caption{Détermination d’une relation mathématique entre les 3 sommets}
+    \label{fig:cyclic}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{img/relation.jpg} % Remplace par le nom réel
+    \caption{Relation liant les sommets dans un graphe \textit{cyclique}}
+    \label{fig:relation}
+\end{minipage}
+
+\end{figure}
+
+La figure~\ref{fig:cyclic} met en évidence une configuration particulière entre trois sommets numérotés \verb|1|, \verb|2| et \verb|3|. Soit \verb|(i, j, k)| les indices réels de ces sommets dans le graphe, correspondant respectivement aux positions représentées par \verb|1|, \verb|2| et \verb|3| sur la figure. L'analyse géométrique de la structure, explicitée par la figure~\ref{fig:relation}, nous a permis d’identifier une première égalité reliant le nombre total de sommets à un niveau donné. En s’appuyant sur cette relation, nous avons ensuite déduit deux formules précises exprimant les positions des sommets \verb|j| et \verb|k| en fonction de \verb|i| et du niveau \verb|m| :
+
+\[
+\left\{
+\begin{array}{l}
+3m + 3(m - 2) = 6(m - 1) \\[0.5em]
+j = i - 6 \times (m - 1) \\[0.5em]
+k = i - 6 \times (m - 1) + 1
+\end{array}
+\right.
+\]
+
+Ces relations ont permis d’identifier plus facilement la liaison reliant les trois sommets et construire l'orientation de la liaison (\verb|NW, SE, NE...|).
+
+\subsubsection{Graphe triangulaire-troué}
+
+L’implémentation du graphe \verb|HOLEY| repose sur une logique similaire à celle du graphe \verb|CYCLIC| : des boucles imbriquées sont utilisées pour relier les sommets de chaque ligne à ceux de la ligne précédente. Toutefois, dans le cas de ce deuxième graphe, les relations sont beaucoup plus complexes, car le nombre de sommets par ligne varie selon des règles parfois difficiles à identifier.\\
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{img/holey.jpg}
+\caption{Détermination d’une relation mathématique entre les 2 sommets \textit{HOLEY} \texttt{m = 6}}
+\label{fig:holey}
+\end{figure}
+
+La mise en évidence d’une relation mathématique entre les deux sommets \verb|vert| et \verb|bleu| s’est révélée non triviale. En effet, pour créer correctement une arête entre ces deux sommets, il a fallu identifier une relation implicite fondée sur la structure concentrique du graphe. Cette relation s’écrit comme suit :
+
+\[
+j = i - \frac{m}{3} - 6
+\]
+
+où $i$ désigne le numéro du sommet \verb|vert| et $j$ celui du sommet \verb|bleu|. Cette équation résulte d’une analyse fine du positionnement des sommets à différents niveaux et permet de garantir la cohérence des connexions internes du graphe.
+
+\subsection{Améliorations possible}
+En se basant sur notre implémentation des coordonnées hexagonale représentant le graphe,
+on a pu trouver une autre solution (plus facile et élagante) pour déduire les deux types de graphes \texttt{CYCLIC} et \texttt{HOLEY} à partir du graphe \texttt{TRIANGULAR}, mais par souci de temps on a pas pu la mettre en place. En effet, dans notre implémentation actuelle, l'origine de notre repère représentant ces coordonnées est pris en haut à gauche du graphe où (q, r) = (0, 0) comme expliqué précedemment, mais le decalage de cet origine au milieu du graphe nous permettera de déduire facilement les deux autres graphes en se basant sur le graphe \texttt{TRIANGULAR} et en ajoutant des conditions spécifiques simples à trouver sur les sommets. Par exemple dans ce cas pour passer du graphe \texttt{TRIANGULAR} au graphe \texttt{CYCLIC}, il suffit d'imposer en plus lors de la création du graphe la condition sur les sommets \textbf{(|q| > m - 2 et |r| > m - 2)}
+
+\section{Abstraction de l'état du jeu}
+\label{sec:state}
+
+Au départ, l’état du jeu était simplement représenté par une structure \texttt{player\_t} contenant quelques informations que nous jugions suffisantes.  
+Mais à mesure que les stratégies devenaient plus complexes, il est vite apparu que le joueur avait besoin d’accéder à davantage d’informations — comme les positions, objectifs, murs ou directions — et surtout qu’il fallait les maintenir à jour à chaque tour.\\
+
+Pour éviter d’alourdir le code des clients avec cette gestion manuelle et répétitive, nous avons introduit le TAD \texttt{state}.  
+Celui-ci centralise toutes les données nécessaires à la description complète d’un état du jeu, et s’occupe automatiquement des mises à jour après chaque coup.  
+Cela permet de clarifier le code des clients, de séparer les responsabilités, et de garantir une cohérence globale entre les différentes composantes du jeu.
+
+
+\subsection{Objectifs de l’abstraction}
+
+L’objectif principal de cette abstraction est triple :
+\begin{itemize}
+  \item \textbf{Unification} : fournir une interface cohérente permettant au serveur et aux stratégies d’accéder et de modifier l’état du jeu sans duplication de logique.
+  \item \textbf{Encapsulation} : cacher la représentation interne (pointeurs, formats de matrice, etc.) pour permettre une évolution indépendante de l’interface.
+  \item \textbf{Optimisation} : faciliter la mise en place de techniques efficaces de simulation (exploration d’états futurs, annulation de coups, etc.) avec un minimum de copies mémoire.
+\end{itemize}
+
+\subsection{Définition de la structure \texttt{state\_t}}
+
+Le TAD \texttt{state} repose sur la structure suivante (listing~\ref{lst:state}) :
+
+\begin{figure}[H]
+\captionsetup{type=listing}
+\begin{lstlisting}[caption={Définition du type \texttt{state\_t} en C}, label={lst:state}]
+struct state_t {
+  vertex_t p[NUM_PLAYERS];
+  enum dir_t directions[NUM_PLAYERS];
+  
+  vertex_t *objectives[NUM_PLAYERS];
+  unsigned int numObjectives[NUM_PLAYERS];
+
+  vertex_t start[NUM_PLAYERS];
+  unsigned int numWalls[NUM_PLAYERS];
+
+  gsl_spmatrix_uint *t;
+
+  struct move_t move;
+};
+\end{lstlisting}
+\end{figure}
+
+Cette structure contient :
+\begin{itemize}
+  \item \textbf{Les positions courantes des joueurs} : \texttt{p[i]} indique la case actuelle du joueur $i$.
+  \item \textbf{Les directions du dernier mouvement} :
+  \texttt{directions[i]} indique la direction du dernier coup du joueur $i$.
+  \item \textbf{Les objectifs restants} : tableau dynamique \texttt{objectives[i]} pour chaque joueur, accompagné d’un compteur \texttt{numObjectives[i]}.
+  \item \textbf{Les positions de départ} : stockées pour le calcul des cycles optimaux (voir section~\ref{algo:tsp}).
+  \item \textbf{Les murs disponibles} : \texttt{numWalls[i]} représente le nombre de murs restants pour chaque joueur.
+  \item \textbf{La matrice d’adjacence du plateau} : encodée sous forme creuse (CSR) avec GSL pour une efficacité mémoire et calculatoire.
+  \item \textbf{Le dernier coup joué} : permet de stocker le coup qui a amené à cet état du jeu.
+\end{itemize}
+
+\subsection{Primitives associées}
+
+L’interface du module \texttt{state.h} propose les fonctions suivantes :
+
+\subsubsection*{Création et libération}
+\begin{itemize}
+  \item \texttt{state\_t *initState(graph\_t *g);} : initialise un nouvel état à partir du graphe du plateau.
+  \item \texttt{void freeState(state\_t *s);} : libère la mémoire associée à un état.
+\end{itemize}
+
+\subsubsection*{Application et annulation de coup}
+\begin{itemize}
+  \item \texttt{data\_t *newState(move\_t move, state\_t *old);} : applique un coup à l’état donné.
+  \item \texttt{void revertState(state\_t *s, data\_t *d);} : annule l’effet du dernier coup.
+  \item \texttt{void freeData(data\_t *d);} : libère la mémoire.
+\end{itemize}
+
+Cette approche basée sur le motif \textit{undo/redo} est cruciale pour l’efficacité des algorithmes d’exploration comme Minmax (qui sera abordé dans la section \ref{minmax}).
