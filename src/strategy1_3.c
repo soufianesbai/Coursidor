@@ -31,6 +31,9 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
+// Determines whether the player should move or place a wall based on the
+// distance to their closest objective compared to that of their opponent. Here
+// the distance is calculated using the valid moves according to the game rules.
 enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   if (!stateNumWalls(id, s) || stateNumObj(!id, s) > stateNumObj(id, s))
     return MOVE;
@@ -50,6 +53,8 @@ enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   return MOVE;
 }
 
+// Returns the best cell to move to by following the shortest path to the
+// objective, considering all possible moves allowed by the game rules.
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t obj = closestObjective(id, s);
@@ -105,6 +110,8 @@ vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   return choice;
 };
 
+// Find a pair of edges to place a wall that would slow down the opponent
+// without blocking all possible paths.
 struct edge_t *optimalEdge(unsigned int id, struct state_t *s) {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t objective = closestObjective(!id, s);

@@ -1,8 +1,6 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include "graph.h"
-#include "move.h"
 #include "state.h"
 
 #include <assert.h>

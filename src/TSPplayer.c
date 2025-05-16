@@ -47,6 +47,7 @@ int getMask(vertex_t *subset, vertex_t *objectives, int n) {
   return mask;
 }
 
+// Prints the subset of vertices
 void printSubset(vertex_t *subset, int n) {
   printf("{ ");
   for (int i = 0; i < n && subset[i] != UINT_MAX; i++) {
@@ -71,6 +72,8 @@ typedef struct {
  * @param dist Function to calculate dist between vertices
  * @return The optimal TSP tour
  */
+
+// Solves the Traveling Salesman Problem using Held-Karp algorithm
 tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
   // Special case: if n == 1, just return the single vertex
   if (n == 1) {
@@ -187,12 +190,14 @@ tsp_result_t solve_tsp(vertex_t *objectives, int n, gsl_spmatrix_uint *t) {
   return result;
 }
 
+// Initializes player state with the given graph
 void initialize(unsigned int player_id, struct graph_t *graph) {
   id = player_id;
   s = initState(graph);
   free_graph(graph);
 }
 
+// Finds the best next vertex to move to among given destinations
 vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
                     gsl_spmatrix_uint *t) {
   int twoDests = (dests[0] != dests[1]);
@@ -246,7 +251,7 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
   return best;
 }
 
-// on supposant que le numObjectives >= 1
+// Chooses the best objective vertex to target next
 vertex_t bestObjective(tsp_result_t result, unsigned int id,
                        struct state_t *s) {
   vertex_t dest = result.path[0];
@@ -356,6 +361,7 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
   }
 }
 
+// Computes the optimal next vertex to move to
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   tsp_result_t result =
       solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s));
@@ -364,6 +370,7 @@ vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   return to;
 }
 
+// Returns the optimal move type
 enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   id = id;
   s = s;

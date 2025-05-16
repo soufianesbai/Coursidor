@@ -1,11 +1,15 @@
 #include "graph.h"
+#include "common.h"
 #include "move.h"
 #include "player.h"
+
+#include <assert.h>
 #include <math.h>
 #include <stdio.h>
 
-#include "common.h"
-
+// Clone a sparse unsigned integer matrix A.
+// Returns a new matrix that is a copy of A or NULL if A is NULL or allocation
+// fails.
 gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
   if (A == NULL)
     return NULL;
@@ -23,6 +27,8 @@ gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A) {
   return B;
 }
 
+// Check if a position p is valid within a hexagonal grid of size m.
+// Returns 1 if valid, 0 otherwise.
 int isValid(pos p, int m) {
   int limit_l = -p.r;
   int limit_r = (p.r < (m - 1)) ? (m - 1) : (m - 1) - (p.r - (m - 1));
@@ -35,13 +41,16 @@ int isValid(pos p, int m) {
   return 1;
 }
 
+// Convert a hex grid position p to a linear index (vertex_t).
 vertex_t posToIndex(pos p, int m) {
   if (p.r <= m - 1)
     return (vertex_t)((m * p.r + ((p.r - 1) * p.r) / 2) + p.q + p.r);
   return (vertex_t)(m * m + (m * (m - 1)) / 2 + (p.r - m) * (3 * m - 2) -
                     ((p.r - m) * (p.r + m - 1)) / 2 + p.q + m - 1);
 }
-#include <assert.h>
+
+// Get the next position in a hex grid in row-major order.
+// If p is invalid, it returns an error position (-m, -m).
 pos nextPos(pos p, int m) {
   pos next;
   int limit_q;
@@ -77,6 +86,7 @@ pos nextPos(pos p, int m) {
   }
 }
 
+// Convert a linear index k back to a hex grid position by iterating nextPos.
 pos indexToPos(vertex_t k, int m) {
   pos p = {0, 0};
   for (vertex_t i = 0; i < k; i++) {
@@ -128,6 +138,8 @@ pos indexToPos(vertex_t k, int m) {
 //   }
 // }
 
+// Returns an array of 6 neighboring hex positions around p (NW, NE, E, SE, SW,
+// W).
 pos *sommetVoisins(pos p) {
   pos *n = malloc(6 * sizeof(pos));
 
@@ -152,7 +164,8 @@ pos *sommetVoisins(pos p) {
   return n;
 }
 
-//----------
+// Builds a cyclic graph (likely a hexagonal lattice) by setting directional
+// edges in matrix t.
 void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
   int k = 0;
   for (unsigned int i = 0; i < m - 1; i++) {
@@ -390,6 +403,8 @@ void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
 //    // Hna exactement milieu dyal graphe
 // }
 
+// Returns an array of vertex_t representing the objective nodes in the graph
+// based on m.
 vertex_t *objectivesT(int m) {
   if (m == 2) {
     vertex_t *objectives = malloc(2 * sizeof(vertex_t));
@@ -430,6 +445,7 @@ vertex_t *objectivesT(int m) {
   }
 }
 
+// Creates a graph of the specified type and size parameter m
 struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   if ((type == HOLEY && (m < 6 || m % 3 != 0)) || (type == CYCLIC && m < 3) ||
       (type == TRIANGULAR && m < 2)) {
@@ -524,6 +540,7 @@ struct graph_t *graph_create(enum graph_type_t type, unsigned int m) {
   return graph;
 }
 
+// Frees all memory associated with the graph
 void free_graph(struct graph_t *graph) {
   if (graph) {
     if (graph->t) {
@@ -537,6 +554,7 @@ void free_graph(struct graph_t *graph) {
   }
 }
 
+// Checks if a vertex is one of the objectives
 int isObjectuve(vertex_t v, vertex_t *objectives, unsigned int num_objectives) {
   for (unsigned int i = 0; i < num_objectives; i++) {
     if (v == objectives[i])
@@ -545,6 +563,7 @@ int isObjectuve(vertex_t v, vertex_t *objectives, unsigned int num_objectives) {
   return 0;
 }
 
+// Visualizes the graph and highlights players and objectives
 void visualize_graph(struct graph_t *g, unsigned int obj[2],
                      vertex_t *players) {
   int m;

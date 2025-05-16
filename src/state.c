@@ -26,6 +26,8 @@ struct data_t {
   vertex_t obj[3];
 };
 
+// Removes a vertex from the list of remaining objectives if it matches pos.
+// Returns 1 if removed, 0 otherwise.
 int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
                     unsigned int *n) {
   // checking if we are on one of the remaining objectives
@@ -41,6 +43,9 @@ int removeObjective(vertex_t pos, vertex_t *remaining_objectives,
   }
   return 0;
 }
+
+// Checks if the movement from nodes[0] to nodes[1] is valid according to game
+// rules, and updates remaining objectives accordingly.
 void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
                     vertex_t *remaining_objectives, unsigned int *n,
                     gsl_spmatrix_uint *t, struct data_t *x) {
@@ -110,6 +115,8 @@ void checkObjective(vertex_t nodes[3], enum dir_t prevDir,
   }
 }
 
+// Sets the value at position (i, j) in a CSR sparse matrix and returns the old
+// value. Returns NUM_DIRS on invalid input.
 enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
                    enum dir_t val) {
   if (!mat || i >= mat->size1 || (unsigned int)j >= mat->size1) {
@@ -129,6 +136,8 @@ enum dir_t set_csr(gsl_spmatrix_uint *mat, unsigned int i, unsigned int j,
   return val;
 }
 
+// Finds the direction to move to reach 'to' vertex from the current position
+// using up to two steps.
 enum dir_t findDirectionTwice(vertex_t to, unsigned int id, struct state_t *s) {
 
   enum dir_t d0 = s->directions[id];
@@ -167,6 +176,8 @@ enum dir_t findDirectionTwice(vertex_t to, unsigned int id, struct state_t *s) {
   return NO_EDGE;
 }
 
+// Finds the direction to reach 'to' vertex using exactly three consecutive
+// steps.
 enum dir_t findDirectionThree(vertex_t to, unsigned int id, struct state_t *s) {
   enum dir_t d0 = s->directions[id];
   vertex_t fr = s->p[id];
@@ -195,6 +206,7 @@ enum dir_t findDirectionThree(vertex_t to, unsigned int id, struct state_t *s) {
   return NO_EDGE;
 }
 
+// Finds the direction related to jumping over the adversary to reach 'to'.
 enum dir_t findDirectionJump(vertex_t to, unsigned int id, struct state_t *s) {
   // vertex_t fr = s->p[id];
   vertex_t adv = s->p[!id];
@@ -203,7 +215,8 @@ enum dir_t findDirectionJump(vertex_t to, unsigned int id, struct state_t *s) {
   return gsl_spmatrix_uint_get(s->t, adv, to);
 }
 
-// still needs to be checked
+// Determines the direction from the current position to 'to', trying multiple
+// methods. Asserts that the direction is valid and not a wall.
 enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
   assert(s->p[id] != to);
 
@@ -222,6 +235,7 @@ enum dir_t findDirection(vertex_t to, unsigned int id, struct state_t *s) {
   return d;
 }
 
+// Initializes a new game state from the given graph structure.
 struct state_t *initState(struct graph_t *g) {
 
   struct state_t *s = malloc(sizeof(*s));
@@ -251,37 +265,48 @@ struct state_t *initState(struct graph_t *g) {
   return s;
 }
 
-// function for getting basic infos
-
+// Returns the sparse matrix representing the state graph.
 gsl_spmatrix_uint *stateMatrix(struct state_t *s) { return s->t; }
+
+// Returns the position of the player with the given id in the state.
 vertex_t statePos(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->p[id];
 }
 
+// Returns the current direction of the player with the given id.
 enum dir_t stateDir(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->directions[id];
 }
+
+// Returns a pointer to the list of objectives for the player with the given id.
 vertex_t *stateObj(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->objectives[id];
 }
+
+// Returns the starting position of the player with the given id.
 vertex_t stateStart(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->start[id];
 }
+
+// Returns the number of remaining objectives for the player with the given id.
 unsigned int stateNumObj(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->numObjectives[id];
 }
+
+// Returns the number of walls remaining for the player with the given id.
 unsigned int stateNumWalls(unsigned int id, struct state_t *s) {
   assert(id <= 1);
   return s->numWalls[id];
 }
 /////////////////////////////////////////////////////////////////////////////
 
-// assumes the move respects the gamerules
+// Creates a new state based on a move applied to an old state, updating
+// positions and objectives.
 struct data_t *newState(struct move_t move, struct state_t *old) {
   struct data_t *x = malloc(sizeof(*x));
   x->oldMove = old->move;
@@ -314,6 +339,7 @@ struct data_t *newState(struct move_t move, struct state_t *old) {
   return x;
 }
 
+// Reverts the given state to a previous one using saved data from oldData.
 void revertState(struct state_t *s, struct data_t *oldData) {
   if (s->move.t == NO_TYPE) {
     return;
@@ -342,11 +368,13 @@ void revertState(struct state_t *s, struct data_t *oldData) {
   s->move = oldData->oldMove;
 }
 
+// Sets the direction of the player with the given id in the state.
 void setDir(unsigned int id, struct state_t *s, enum dir_t d) {
   assert(id <= 1);
   s->directions[id] = d;
 }
-// Free memory allocated for a state
+
+// Frees memory associated with a state, including objectives and sparse matrix.
 void freeState(struct state_t *s) {
   if (s) {
     free(s->objectives[0]);
@@ -356,4 +384,5 @@ void freeState(struct state_t *s) {
   }
 }
 
+// Frees memory allocated for a data_t structure.
 void freeData(struct data_t *d) { free(d); }
