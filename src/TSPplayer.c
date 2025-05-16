@@ -247,7 +247,7 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
 }
 
 // on supposant que le numObjectives >= 1
-vertex_t bestObjective(tsp_result_t result, unsigned int id,
+vertex_t bestMove(tsp_result_t result, unsigned int id,
                        struct state_t *s) {
   vertex_t dest = result.path[0];
   vertex_t dest1 =
@@ -359,7 +359,7 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   tsp_result_t result =
       solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s));
-  vertex_t to = bestObjective(result, id, s);
+  vertex_t to = bestMove(result, id, s);
   free(result.path);
   return to;
 }
