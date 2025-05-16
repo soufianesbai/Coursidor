@@ -1,0 +1,209 @@
+\documentclass{article}
+% Encodage et langue
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% Mathématiques
+\usepackage{amsmath, amssymb}
+
+% Mise en page
+\usepackage[a4paper, height=22cm ,width=13.5cm]{geometry}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{float}
+% Graphiques et dessins
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{backgrounds}
+
+% Encadrés et couleurs
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+% Algorithmes
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+
+% Listings (code source)
+\usepackage{listings}
+
+% En-têtes/pieds de page
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% Hyperliens
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black]{hyperref}
+
+
+% Pour arrière-plan avec TikZ
+\usepackage{eso-pic}
+
+\definecolor{darkgreen}{rgb}{0,0.4,0}
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  columns=flexible,
+  frame=single,
+  captionpos=b,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  showstringspaces=false,
+  tabsize=2,
+  morekeywords={vertex_t,gsl_spmatrix_uint, data_t,dir_t, move_t},
+  keywordstyle=\color{blue}\bfseries,
+  morekeywords=[2]{sequent,element,sequent_with_element,sequent_without_element }, 
+  keywordstyle=[2]\color{darkgreen}\bfseries,
+  identifierstyle=\color{black},
+  commentstyle=\color{gray}\ttfamily\itshape,
+  stringstyle=\color{orange},
+  escapeinside={(*@}{@*)},
+}
+
+
+\usepackage{graphicx}
+
+\begin{document}
+
+% Première page avec arrière-plan
+\begin{titlepage}
+\AddToShipoutPictureBG*{
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[opacity=1, inner sep=0pt] at (current page.center) {
+      \includegraphics[width=\paperwidth,height=\paperheight]{img/poster.png}};
+  \end{tikzpicture}
+}
+\begin{center}
+    \vspace*{2cm}
+\end{center}
+\end{titlepage}
+
+\newpage
+
+% Deuxième page - titre et auteurs
+\begin{titlepage}
+\begin{center}
+
+% Logos en haut
+\vspace*{0.5cm}
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.4\linewidth]{img/enseirb.png}
+\end{minipage}%
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.4\linewidth]{img/logo.png}
+\end{minipage}
+
+\vspace{1.5cm}
+
+% Titre
+\rule{\textwidth}{1pt}
+\vspace{0.6cm}
+
+{\Huge \textbf{COURSIDOR}}\\[0.4cm]
+{\Large Rapport de projet S6}
+
+\vspace{0.6cm}
+\rule{\textwidth}{1pt}
+
+\vspace{2cm}
+
+% Auteurs
+{\large \textbf{Auteurs}}\\[0.3cm]
+{\normalsize
+Anass \textsc{Quatra} \\
+Mohamed Aziz \textsc{Migaou} \\
+Mohamed Amine \textsc{Benkadur} \\
+Soufiane \textsc{Sbai}}\\[1cm]
+
+% Encadrant
+{\large \textbf{Encadrant}}\\[0.3cm]
+{\normalsize Loic \textsc{Trupin}}
+
+\vfill
+
+% Informations complémentaires
+{\large Département Informatique\\
+ENSEIRB-MATMECA -- Bordeaux INP\\[0.3cm]
+Année universitaire 2024--2025}
+
+\end{center}
+\end{titlepage}
+
+% Table des matières
+\tableofcontents
+\newpage
+
+
+\section{Introduction}
+
+Le projet portera sur la création d’un jeu automatisé inspiré du jeu de stratégie Quoridor. Cette version revisitée, appelée Coursidor, propose une mécanique enrichie dans laquelle deux joueurs s’affrontent sur un plateau, avec pour objectif de visiter un ensemble de points spécifiques avant de revenir à leur position de départ. Le premier joueur à accomplir cette boucle est déclaré vainqueur.\\
+
+Chaque joueur contrôle un pion qu’il peut déplacer, selon les règles de déplacement valides. Il dispose également d’un nombre limité de murs qu’il peut utiliser pour gêner la progression de son adversaire.\\
+
+Le plateau est modélisé sous forme de graphe, ce qui permet de représenter efficacement les cases, les connexions possibles, ainsi que les effets du placement des murs. Les déplacements et les décisions stratégiques des joueurs sont guidés par des algorithmes de recherche de chemin, comme DIJKSTRA, TSP ou MINMAX, permettant de déterminer les trajectoires optimales vers les objectifs.\\
+
+Le déroulement du jeu est entièrement automatisé à l’aide d’un serveur central qui orchestre les différentes phases de la partie : initialisation, gestion des tours, communication entre les joueurs et vérification des règles. Les joueurs, quant à eux, sont représentés par des clients autonomes implémentant diverses stratégies, allant de comportements aléatoires à des raisonnements plus élaborés basés sur l’analyse du plateau.\\
+
+L’objectif de ce projet est de proposer une simulation complète et fidèle du jeu Coursidor, reposant sur des fondations algorithmiques solides et une architecture logicielle bien définie. Ce rapport présentera donc les différentes composantes techniques du jeu et les choix réalisés au cours de son développement.\\
+
+\section{Organisation modulaire et gestion des dépendances}
+
+Pour faciliter la maintenance et éviter la duplication de code, nous avons mis les fonctions communes aux clients ont été regroupées dans un fichier partagé \verb|common.c| (et son header \verb|common.h|) utilisé par toutes les stratégies.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/depend.jpg}
+    \caption{Graphe de dépendances}
+    \label{fig:depend}
+\end{figure}
+
+La figure~\ref{fig:depend} montre les dépendances entre les fichiers principaux du projet, dont \verb|move.h|, \verb|graphe.h|, \verb|state.h|, \verb|player.h| et \verb|common.h|, base commune utilisée par les différentes stratégies implémentées dans \verb|players.c| représentant les implémentations des stratégies des joueurs.
+
+\section{Implémentation des graphes}
+
+Dans ce projet, les graphes jouent un rôle central puisqu’ils définissent le \verb|board|, autrement dit, la surface sur laquelle l’action du jeu se déroule. Chaque type de graphe repose sur une organisation spécifique des nœuds et des connexions entre les cases. C’est pourquoi l’intégration des trois types — \verb|TRIANGULAR|, \verb|CYCLIC| et \verb|HOLEY| — est incontournable : ils permettent d’instaurer des logiques de déplacement variées et d’adapter la topologie du terrain aux mécaniques de jeu envisagées.
+
+\subsection{Bibliothèque \textit{GSL}}
+
+L’implémentation des graphes dans ce projet utilise la structure \verb|gsl_spmatrix_uint| de la bibliothèque \textit{GNU Scientific Library} (GSL). Cette structure représente une matrice creuse, ce qui signifie qu’elle ne stocke que les arêtes existantes entre les sommets, économisant ainsi beaucoup de mémoire par rapport à une matrice pleine.\\
+
+Chaque sommet est identifié par un indice unique, et une valeur non nulle en position \verb|(i, j)| indique la présence d’une arête entre le sommet \verb|i| et le sommet \verb|j|. Pour un graphe non orienté, chaque arête est ajoutée dans les deux sens.
+
+\subsection*{Exemple avec un graphe simple non orienté}
+
+Considérons le graphe suivant, représenté par 4 sommets connectés en forme de carré :
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.2\linewidth]{img/GSL.jpg}
+    \caption{Graphe non orienté à 4 sommets connectés en carré}
+    \label{fig:exemple}
+\end{figure}
+
+
+La matrice d’adjacence pleine pour ce graphe est :
+
+\[
+\begin{bmatrix}
+0 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0 \\
+0 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0 \\
+\end{bmatrix}
+\]
+
+Avec \verb|gsl_spmatrix_uint|, seules les positions correspondant aux arêtes (valeurs 1) sont stockées, évitant de conserver tous les zéros.\\
+
+Pour construire cette matrice creuse, on ajoute les arêtes ainsi (dans les deux sens car le graphe est non orienté) :
+
+\begin{verbatim}
+Pour tout (i, j) voisins dans [0, 3] :
+    gsl_spmatrix_uint_set(t, i, j, 1);
+    gsl_spmatrix_uint_set(t, j, i, 1);
+\end{verbatim}
