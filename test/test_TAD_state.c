@@ -285,7 +285,7 @@ void test_accessors() {
   printf("test_accessors passed!\n\n");
 }
 
-int main() {
+void all_TAD_tests() {
   printf("Starting state TAD tests...\n\n");
 
   // Run all tests
@@ -296,5 +296,4 @@ int main() {
   test_accessors();
 
   printf("All tests completed successfully!\n");
-  return 0;
 }

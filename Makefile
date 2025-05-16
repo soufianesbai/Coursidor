@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client:  tspPlayer.so killer.so xMinMax.so #xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1.so 
+client:  tspPlayer.so killer.so vMinMax.so xrandom_onlyMoves.so xrandom_MovesAndWalls.so xstrategy1_2.so xstrategy1.so 
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -42,11 +42,8 @@ strategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o state.o
 killer.so: src/strategy1_3.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-xMinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
+vMinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
-
-MinMax_test: test/MinMax_test.c src/minmaxPlayer.c common.o graph.o
-	$(CC) -o $@ $^ $(CFLAGS) $(LDFLAGS) -Isrc
 
 strategy2.so: src/strategy2.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
@@ -57,13 +54,10 @@ tspPlayer.so: src/TSPplayer.c graph.o common.o state.o
 server: src/server.c move.o client graph.o common.o state.o
 	$(CC) -o $@ src/server.c move.o  state.o common.o graph.o $(CFLAGS) $(LDFLAGS)
 
-alltests: test/test_simple.c src/graph.h src/graph.c common.o state.o
-	$(CC) -o $@ src/graph.c state.o common.o test/test_simple.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS) -Isrc
+alltests: test/all_tests.c test/test.c test/test_TAD_state.c common.o state.o
+	$(CC) -o $@ test/all_tests.c test/test.c test/test_TAD_state.c state.o common.o src/graph.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS) -Isrc
 
-tad_tests : test/test_TAD_state.c src/state.c src/state.h graph.o common.o state.o
-	$(CC) -o $@ state.o common.o graph.o test/test_TAD_state.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS) -Isrc
-
-test: alltests tad_tests #MinMax_test
+test: alltests tad_tests
 
 install: server client alltests
 	cp server alltests *.so install/
