@@ -439,3 +439,203 @@ L’interface du module \texttt{state.h} propose les fonctions suivantes :
 \end{itemize}
 
 Cette approche basée sur le motif \textit{undo/redo} est cruciale pour l’efficacité des algorithmes d’exploration comme Minmax (qui sera abordé dans la section \ref{minmax}).
+\subsubsection*{Accès en lecture seule à l’état}
+
+Les fonctions suivantes permettent aux fichiers externes de consulter les informations de la structure cachée sans pouvoir les modifier :
+\begin{itemize}
+  \item \texttt{vertex\_t statePos(unsigned id, state\_t *s);} : position du joueur $id$.
+  \item \texttt{enum dir\_t stateDir(unsigned id, state\_t *s);} : direction du dernier coup du joueur $id$.
+  \item \texttt{vertex\_t *stateObj(unsigned id, state\_t *s);} : pointeur vers les objectifs restants.
+  \item \texttt{unsigned stateNumObj(unsigned id, state\_t *s);} : nombre d’objectifs restants.
+  \item \texttt{unsigned stateNumWalls(unsigned id, state\_t *s);} : murs restants.
+  \item \texttt{gsl\_spmatrix\_uint *stateMatrix(state\_t *s);} : matrice d’adjacence représentant le graphe du jeu.
+\end{itemize}
+
+\subsection{Mécanisme de retour en arrière : structure \texttt{data\_t}}
+
+La structure \texttt{data\_t} contient les informations nécessaires pour annuler un mouvement effectué sur l’état du jeu. Elle est retournée par la fonction \texttt{newState}, puis transmise à \texttt{revertState} pour revenir à l’état précédent.
+
+Voici le rôle de chacun des champs :
+
+\begin{lstlisting}[caption={Définition du type \texttt{data\_t} en C}, label={lst:data}]
+struct data_t {
+  vertex_t p;              
+  enum dir_t dir;         
+  struct move_t oldMove;   
+  enum dir_t d[2];         
+  int checkedObj;          
+  vertex_t obj[3];
+};
+\end{lstlisting}
+
+Cette structure permet de stocker les informations minimales pour une annulation d’un coup, tout en prenant en compte ses effets secondaires comme la validation d’objectifs, le changement de direction ainsi que le changement de la matrice d'adjacence.\\
+
+Ce mécanique de restauration de l’état (\textit{revert}) a été conçue spécifiquement pour améliorer l'implémentation de l’algorithme \texttt{MinMax}, présenté dans la section \ref{minmax}.  
+Elle permet de simuler un coup, d’évaluer ses conséquences, puis de revenir à l’état précédent.
+
+\section{Serveur du jeu}
+
+Le serveur orchestre l’ensemble des phases clés de la partie, depuis l’initialisation jusqu’à la gestion des tours, en passant par la communication entre les joueurs et la vérification des règles du jeu. 
+
+\subsection{Chargement dynamique des stratégies}
+
+Une des fonctionnalités essentielles du serveur est de charger dynamiquement les bibliothèques .so. Chaque joueur doit fournir une bibliothèque partagée contenant les trois fonctions standard : \texttt{initialize}, \texttt{play}, et \texttt{finalize}.
+Les deux bibliothèques partagées sont chargées comme suit :
+\vspace{0.5cm}
+\begin{lstlisting}[language=C, caption={Chargement dynamique des bibliothèques joueurs}]
+client1 = dlopen(lib_path1, RTLD_NOW);
+client2 = dlopen(lib_path2, RTLD_NOW);
+\end{lstlisting}
+\vspace{0.5cm}
+
+ Ensuite les fonctions sont extraites via \texttt{dlsym} :
+ \vspace{0.3cm}
+\begin{lstlisting}[language=C, caption={Récupération des fonctions du joueur}]
+initialize1 = dlsym(client1, "initialize");
+play1 = dlsym(client1, "play");
+finalize1 = dlsym(client1, "finalize");
+\end{lstlisting}
+\vspace{0.3cm}
+
+  Toutefois, comme le chargement des bibliothèques s'effectue de manière dynamique à l'exécution, sans passer par une compilation statique, il est indispensable de vérifier systématiquement la disponibilité et la validité des fonctions exportées. En cas d'erreur, le programme affiche un message explicite et s'arrête :
+
+\vspace{0.3cm}
+\begin{lstlisting}[language=C, caption={Vérification de l'intégrité du chargement}]
+if (!initialize1 || !play1 || !finalize1) {
+    fprintf(stderr, "Error loading functions from %s: %s\n", lib_path1, dlerror());
+    exit(1);
+}
+\end{lstlisting}
+\vspace{0.3cm}
+
+Cela garantit que chaque module joueur respecte bien l’interface attendue.
+
+\subsection{Initialisation du jeu et des états}
+
+Lors de la phase d\textquotesingle initialisation, le serveur crée deux graphes représentant le terrain de jeu, un pour chaque joueur, ainsi qu\textquotesingle un état global partagé qui contient toutes les informations nécessaires au déroulement de la partie (positions des joueurs, objectifs, murs, etc.). Cette création est réalisée via la fonction \texttt{graph\_create} :
+
+\vspace{0.3cm}
+\begin{lstlisting}[language=C, caption={Vérification de l'intégrité du chargement}]
+struct graph_t *graph1 = graph_create(type, m);
+struct graph_t *graph2 = graph_create(type, m);
+struct graph_t *graph  = graph_create(type, m);
+\end{lstlisting}
+\vspace{0.3cm}
+
+Une fois les graphes prêts, le serveur appelle la fonction \texttt{initialize} des deux clients respectifs. Chaque client reçoit son identifiant (0 ou 1) et son graphe correspondant.
+.
+
+\subsection{Déroulement de la partie}
+
+Le serveur exécute la boucle principale de la partie dans la fonction \texttt{game}. Celle-ci simule les tours successifs jusqu’à un nombre maximal d’itérations ou jusqu’à ce qu’une condition de victoire soit remplie.
+
+À chaque tour :
+\begin{itemize}
+  \item Le serveur interroge le joueur actif en appelant sa fonction \texttt{play} avec le dernier coup joué.
+  \item Il vérifie la validité du coup via \texttt{validAction}, qui applique les règles du jeu.
+  \item Si le coup est invalide, la partie est immédiatement terminée, avec victoire accordée à l’adversaire.
+  \item Sinon, l’état de la partie est mis à jour, et le serveur bascule au joueur suivant.
+\end{itemize}
+
+
+\subsection{Communication et affichage}
+Pour rendre la partie plus lisible, notamment en phase de développement ou de debug, le serveur utilise un mécanisme simple d’affichage console pour visualiser l’état du graphe après chaque coup lorsque le mode \texttt{verbose} est activé. Il informe également sur l’issue de la partie, précisant la raison de la victoire (fautes de l’adversaire ou réussite des objectifs).
+
+\subsection{Nettoyage et finalisation}
+
+En fin de partie, le serveur libère toutes les ressources allouées, en appelant les fonctions \texttt{finalize} des clients, puis en fermant les bibliothèques dynamiques via \texttt{dlclose}. Il libère aussi la mémoire allouée aux graphes et états.
+
+\section{Une première strategie de jeu : Dijkstra}
+
+L’algorithme de Dijkstra calcule le plus court chemin à partir d’un sommet dans un graphe sans poids négatifs. Il est efficace, correct, et termine toujours.\\
+\noindent Dans notre cas, nous utilisons une version simplifiée adaptée à un graphe non pondéré (à poids unitaires), ce qui permet d’utiliser une file simple plutôt qu’une file de priorité. Cela réduit la complexité à $\mathcal{O}(V + E)$.
+
+
+
+\subsection{Pseudo-code algorithmique}
+\label{subsec:dijkstra}
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\KwIn{Deux sommets $u$ et $v$, et une matrice creuse $t$ représentant le graphe}
+\KwOut{Le plus court chemin de $u$ à $v$, ou \texttt{NULL} s’il n’existe pas}
+
+$n \leftarrow \texttt{nbr de sommets}$\;
+\texttt{distance[0..n-1]} $\leftarrow \infty$\;
+\texttt{parent[0..n-1]} $\leftarrow -1$\;
+\texttt{visited[0..n-1]} $\leftarrow$ tableau de zéros\;
+Initialiser une file vide \texttt{queue}\;
+\texttt{distance[u]} $\leftarrow 0$\;
+Enfiler $u$ dans \texttt{queue}\;
+
+\While{\texttt{queue} n’est pas vide}{
+  \texttt{current} $\leftarrow$ défiler un sommet de \texttt{queue}\;
+    \texttt{visited[current]} $\leftarrow$ 1;
+
+  
+  \For{chaque voisin de \texttt{current}}{
+    \If{\texttt{!visited[voisin]} and \texttt{distance[voisin]} > \texttt{distance[current]+1}}{
+      \texttt{distance[voisin]} $\leftarrow$ \texttt{distance[current]} $+ 1$\;
+      \texttt{parent[voisin]} $\leftarrow$ \texttt{current}\;
+      Enfiler \texttt{voisin} dans \texttt{queue}\;
+      \If{\texttt{voisin} == $v$}{
+        \texttt{sortir}
+      }
+    }
+  }
+}
+
+\If{\texttt{distance[v]} == $\infty$}{
+  \Return \texttt{NULL}
+}
+
+Reconstruire et retourner le chemin de $u$ vers $v$ via \texttt{parent[]}\;
+\Return chemin
+\caption{Dijkstra}
+\end{algorithm}
+
+
+
+
+
+\subsection{Explication du fonctionnement}
+
+L’algorithme commence par initialiser toutes les distances à l’infini, sauf celle du sommet de départ $u$, qui est mise à zéro. Il utilise une file pour traiter les sommets à explorer. À chaque itération, le sommet en tête de file est retiré et ses voisins sont examinés. Si un voisin n’a pas encore été visité et que le chemin passant par le sommet courant permet de réduire sa distance, alors sa distance est mise à jour, son parent est enregistré, et il est ajouté à la file.\\
+
+ Le processus continue jusqu’à ce que le sommet cible $v$ soit trouvé ou que la file soit vide (aucun chemin possible). Si un chemin a été trouvé, il est reconstruit en remontant depuis $v$ vers $u$ à l’aide du tableau des parents.
+
+\subsection{Amélioration par l’exploitation des règles du jeu}
+
+Au cours du développement du projet, nous avons implémenté une version améliorée de l'algorithme de Dijkstra, capable de renvoyer le plus court chemin en tenant compte de tous les mouvements possibles dans le jeu (et non plus seulement des déplacements d'un seul pas).\\
+
+Cela a été rendu possible grâce à la fonction \texttt{valide\_moves}, qui retourne l'ensemble des mouvements valides à partir d'une position donnée et d'une direction précédente. Il suffit alors de modifier la ligne 11 du pseudo-code définie dans la section \ref{subsec:dijkstra}, en remplaçant la boucle sur les voisins par une boucle sur les mouvements fournis par \texttt{valide\_moves}.\\
+
+Cette amélioration a permis d'affiner notre stratégie et d'augmenter nos chances de victoire en raccourcissant efficacement le chemin vers l'objectif.
+
+\subsection{Stratégie du joueur utilisant Dijkstra}
+
+Dans le cadre de notre jeu, l'algorithme de Dijkstra est utilisé pour calculer la distance entre la position du joueur et son objectif le plus proche, ainsi que celle de l'adversaire. Le joueur compare ces distances afin de déterminer son action :
+
+\begin{itemize}
+    \item Si le joueur est plus proche de son objectif ou à égalité, il se déplace vers le sommet accessible le plus proche de son objectif en suivant le chemin le plus court.
+    \item Si l'adversaire est plus proche, le joueur place un mur pour bloquer son chemin.
+\end{itemize}
+
+Il s'agit de notre première stratégie développée, permettant au joueur de prendre des décisions en temps réel basées sur l'analyse de la situation, en combinant l'optimisation des déplacements et la perturbation du parcours de l'adversaire.
+
+
+\section{Algorithme de Held-Karp modifié pour un TSP partiel}
+
+Nous avons observé que le joueur utilisant uniquement Dijkstra se dirige systématiquement vers l’objectif le plus proche. Cette stratégie, bien qu’efficace localement, mène souvent à des parcours sous-optimaux à l’échelle globale.\\
+
+Pour anticiper les déplacements à venir et choisir un meilleur chemin dans l’ensemble, nous avons adopté une approche inspirée du problème du voyageur de commerce (TSP), adaptée à notre contexte. Elle nous permet de planifier un trajet globalement optimal passant par tous les objectifs, avec un retour au point de départ. Nous avons pour cela modifié l’algorithme de Held-Karp afin qu’il prenne en compte les spécificités de notre jeu.
+
+\subsection{Pseudo-code}
+
+L’algorithme  \ref{algo:tsp}  suivant présente une implémentation dynamique du problème du voyageur de commerce partiel adapté à notre contexte. Il calcule le chemin optimal passant par tous les objectifs, en partant d’une position donnée et en terminant à un sommet final spécifié.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\label{algo:tsp}
+\KwIn{Un ensemble de sommets $V = \{v_1, v_2, \dots, v_{k}\}$, un graphe $G$, un sommet de départ $fr \in V$, un sommet d'arrivée $to \in V$}
+\KwOut{Le plus court chemin passant par chaque sommet de $V$, de $fr$ à $to$}
