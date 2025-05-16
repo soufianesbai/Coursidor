@@ -98,6 +98,8 @@ void dotfile(char *name, gsl_spmatrix_uint *t);
 
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 
+void dotfile_holey(char *name, gsl_spmatrix_uint *t);
+
 pos point_to_pos(vertex_t v, int m);
 
 int validAction(unsigned int id, struct move_t move, struct state_t *s);
