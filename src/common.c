@@ -1,5 +1,55 @@
 #include "common.h"
 
+/* Computes next move
+ * PARAM:
+ * - previous_move: the move from the previous player. If this is the
+ *                  first move of the game, the move type is equal to NO_TYPE
+ * RETURNS:
+ * - the next move for the player.
+ */
+
+struct move_t
+commonPlay(const struct move_t previous_move, unsigned int player_id,
+           struct state_t *s,
+           enum move_type_t (*Choice)(unsigned int, struct state_t *),
+           vertex_t (*Vertex)(unsigned int, struct state_t *),
+           struct edge_t *(*Edge)(unsigned int, struct state_t *)) {
+
+  freeData(newState(previous_move, s));
+
+  struct move_t next_move;
+  next_move.c = player_id;
+  enum move_type_t op_choice = Choice(player_id, s);
+
+  if (op_choice == MOVE) {
+    assert(Vertex);
+    vertex_t move = Vertex(player_id, s);
+    next_move.t = MOVE;
+    next_move.m = move;
+  } else if (op_choice == WALL) {
+    assert(Edge);
+    struct edge_t *e = Edge(player_id, s);
+    if (e == NULL) {
+      assert(Vertex);
+      vertex_t move = Vertex(player_id, s);
+      next_move.t = MOVE;
+      next_move.m = move;
+    } else {
+      next_move.t = WALL;
+      next_move.e[0] = e[0];
+      next_move.e[1] = e[1];
+      free(e);
+      printf(
+          "\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
+          COLOR(player_id), LETTER(player_id), RESET_COLOR, next_move.e[0].fr,
+          next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
+    }
+  } else {
+    next_move.t = NO_TYPE;
+  }
+  freeData(newState(next_move, s));
+  return next_move;
+}
 gsl_spmatrix_uint *csrToNormal(gsl_spmatrix_uint *t) {
   unsigned int n = t->size1;
   gsl_spmatrix_uint *normal = gsl_spmatrix_uint_alloc(n, n);
@@ -85,38 +135,6 @@ void print_csr_arrays(const gsl_spmatrix_uint *t) {
 //   }
 //   printf(" -> 0\n\n");
 // }
-
-void initializeCommon(struct player_t *player, unsigned int player_id,
-                      struct graph_t *graph) {
-  player->color = (player_id == 0) ? BLACK : WHITE;
-  player->position = graph->start[player_id];
-  player->previous_dir = 0;
-  player->num_remaining_objectives = graph->num_objectives;
-  player->remaining_objectives =
-      (vertex_t *)malloc(graph->num_objectives * sizeof(vertex_t));
-  memcpy(player->remaining_objectives, graph->objectives,
-         sizeof(vertex_t) * graph->num_objectives);
-
-  player->adversary_position = graph->start[!player_id];
-
-  player->adversary_num_remaining_objectives = graph->num_objectives;
-  player->adversary_remaining_objectives = (vertex_t *)malloc(
-      player->adversary_num_remaining_objectives * sizeof(vertex_t));
-  memcpy(player->adversary_remaining_objectives, graph->objectives,
-         sizeof(vertex_t) * graph->num_objectives);
-  player->adversary_previous_dir = 0;
-  // calcul de m : needed for the graph T
-  if (graph->type == TRIANGULAR)
-    player->m = -1 * (graph->num_edges - 3 * graph->num_vertices - 3) / 6;
-  else
-    player->m = -1;
-
-  // constante à chaque début de jeux àcompleter;
-  player->remaining_walls = graph->num_edges / ((player->m) * (player->m)) - 1;
-  player->g = graph;
-  printf("Player %s%c%s has %d walls\n", COLOR(player->color),
-         LETTER(player->color), RESET_COLOR, player->remaining_walls);
-}
 
 // fonction qui retourne la direction (N,NE...) à partir de l'enum_dir
 const char *direction_to_string(enum dir_t dir) {
@@ -977,11 +995,4 @@ size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
     }
   }
   return min;
-}
-
-void finalizeCommon(struct player_t *p) {
-  free_graph(p->g);
-  free(p->remaining_objectives);
-  free(p->adversary_remaining_objectives);
-  free(p);
 }

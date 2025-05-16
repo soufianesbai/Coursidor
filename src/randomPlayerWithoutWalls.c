@@ -31,15 +31,14 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
-enum move_type_t optimalChoice(const struct move_t previous_move) {
-  (void)previous_move;
+enum move_type_t optimalChoice(unsigned int i, struct state_t *t) {
+  i = i;
+  t = t;
   // version simple : choisit 'MOVE' toujours
   return MOVE;
 }
 
-vertex_t optimalVertex(const struct move_t previous_move) {
-  // version simple : renvoie un sommet accessible & vide
-  (void)previous_move;
+vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
   int i = 0;
   while (possibilities[i] != stateMatrix(s)->size1)
@@ -81,11 +80,6 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   printf("\nno new position was found !\n");
   return statePos(id, s);
 }
-// fonction non utilisée dans la version simple
-struct edge_t *optimalEdge(const struct move_t previous_move) {
-  (void)previous_move;
-  return NULL;
-};
 
 /* Computes next move
  * PARAM:
@@ -96,22 +90,7 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move, s));
-
-  struct move_t next_move;
-  next_move.c = id;
-  enum move_type_t op_choice = optimalChoice(previous_move);
-  if (op_choice == MOVE) {
-    vertex_t op_vertex = optimalVertex(previous_move);
-    next_move.t = MOVE;
-    printf("returned %u \n", op_vertex);
-    next_move.m = op_vertex;
-  } else {
-    next_move.t = NO_TYPE;
-  }
-
-  freeData(newState(next_move, s));
-  return next_move;
+  return commonPlay(previous_move, id, s, optimalChoice, optimalVertex, NULL);
 }
 
 /* Clean up the resources the player has been using. Is called once at

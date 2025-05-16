@@ -2,19 +2,6 @@
 #include <assert.h>
 #include <dlfcn.h>
 
-void test_initialize() {
-  printf("%s\t", __func__);
-  for (size_t i = 0; i < 2; i++) {
-    struct graph_t *graph = graph_create(0, 3);
-    struct player_t *p = (struct player_t *)malloc(sizeof(struct player_t));
-    initializeCommon(p, i, graph);
-    assert(p->color == i);
-    assert(p->g == graph);
-    finalizeCommon(p);
-  }
-  printf("OK\n");
-}
-
 void print_neighbors(gsl_spmatrix_uint *t, unsigned int size, unsigned int i) {
   printf("[ ");
   for (unsigned int k = 0; k < size; k++) {
@@ -347,7 +334,6 @@ void test_heuristiqueM() {
 }
 
 int main() {
-  test_initialize();
   test_cyclic();
   test_graph_triangulaire();
   test_distance_et_shortestPath_Tringulaire();

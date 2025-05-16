@@ -15,21 +15,6 @@
 #define INVALIDWALL 4
 #define WALLSRANOUT 5
 
-struct player_t {
-  enum player_color_t color;
-  vertex_t position;
-  enum dir_t previous_dir;
-  unsigned int remaining_walls;
-  unsigned int num_remaining_objectives;
-  vertex_t *remaining_objectives;
-  vertex_t adversary_position;
-  unsigned int adversary_num_remaining_objectives;
-  vertex_t *adversary_remaining_objectives;
-  enum dir_t adversary_previous_dir;
-  struct graph_t *g;
-  int m;
-};
-
 struct cost_t {
   int mask;
   size_t l;
@@ -47,6 +32,13 @@ struct path_t {
   enum dir_t *dirs;
   size_t length;
 };
+
+struct move_t
+commonPlay(const struct move_t previous_move, unsigned int player_id,
+           struct state_t *s,
+           enum move_type_t (*Choice)(unsigned int, struct state_t *),
+           vertex_t (*Vertex)(unsigned int, struct state_t *),
+           struct edge_t *(*Edge)(unsigned int, struct state_t *));
 void freePathContent(struct path_t path);
 struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
                                      vertex_t jmp, int valid,
@@ -61,9 +53,6 @@ gsl_spmatrix_uint *gsl_spmatrix_uint_clone(const gsl_spmatrix_uint *A);
 void print_csr_arrays(const gsl_spmatrix_uint *t);
 
 // void print_cyclic_graph(const gsl_spmatrix_uint *t);
-
-void initializeCommon(struct player_t *p, unsigned int player_id,
-                      struct graph_t *graph);
 
 const char *direction_to_string(enum dir_t dir);
 
@@ -112,8 +101,6 @@ void dotfile(char *name, gsl_spmatrix_uint *t);
 void dotfile_cyclic(char *name, gsl_spmatrix_uint *t);
 
 pos point_to_pos(vertex_t v, int m);
-
-void finalizeCommon(struct player_t *p);
 
 int validAction(unsigned int id, struct move_t move, struct state_t *s);
 
