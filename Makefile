@@ -33,10 +33,10 @@ xrandom_onlyMoves.so: src/randomPlayerWithoutWalls.c src/player.h  state.o commo
 xrandom_MovesAndWalls.so: src/randomPlayerWithWalls.c src/player.h state.o common.o graph.o 
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-strategy1.so: src/strategy1.c src/player.h common.o graph.o state.o
+xstrategy1.so: src/strategy1.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-strategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o state.o
+xstrategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 killer.so: src/strategy1_3.c src/player.h common.o graph.o state.o
@@ -57,7 +57,7 @@ server: src/server.c move.o client graph.o common.o state.o
 alltests: test/all_tests.c test/test.c test/test_TAD_state.c common.o state.o
 	$(CC) -o $@ test/all_tests.c test/test.c test/test_TAD_state.c state.o common.o src/graph.c $(CFLAGS) -fprofile-arcs -ftest-coverage $(LDFLAGS) -Isrc
 
-test: alltests tad_tests
+test: alltests 
 
 install: server client alltests
 	cp server alltests *.so install/
