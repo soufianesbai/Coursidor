@@ -174,15 +174,16 @@ int evaluate_state(struct state_t *s, int depth) {
   int player_objectives = (int)stateNumObj(player_id, s);
   int opponent_objectives = (int)stateNumObj(!player_id, s);
   int objective_diff = opponent_objectives - player_objectives;
-  
+
   // Calculate progress on objectives
   int obj_progress = num_obj - player_objectives;
-  
+
   // Evaluate mobility/freedom of movement
   int player_mobility = count_neighbors(stateMatrix(s), statePos(player_id, s));
-  int opponent_mobility = count_neighbors(stateMatrix(s), statePos(!player_id, s));
+  int opponent_mobility =
+      count_neighbors(stateMatrix(s), statePos(!player_id, s));
   int mobility_diff = player_mobility - opponent_mobility;
-  
+
   // Count remaining walls
   int player_walls = stateNumWalls(player_id, s);
   int opponent_walls = stateNumWalls(!player_id, s);
@@ -198,19 +199,17 @@ int evaluate_state(struct state_t *s, int depth) {
   const int WEIGHT_PROGRESS = 3000;
   const int WEIGHT_MOBILITY = 500;
   const int WEIGHT_WALLS = 300;
-  
+
   // Calculate weighted score with improved factors
   int score = WEIGHT_OBJECTIVES * objective_diff +
-              WEIGHT_DISTANCE * distance_diff +
-              WEIGHT_PROGRESS * obj_progress +
-              WEIGHT_MOBILITY * mobility_diff +
-              WEIGHT_WALLS * wall_diff;
-              
+              WEIGHT_DISTANCE * distance_diff + WEIGHT_PROGRESS * obj_progress +
+              WEIGHT_MOBILITY * mobility_diff + WEIGHT_WALLS * wall_diff;
+
   // Boost score if close to winning (few objectives left)
   if (player_objectives <= 1) {
     score += 10000;
   }
-  
+
   // Extra penalty if opponent is close to winning
   if (opponent_objectives <= 1) {
     score -= 12000;
@@ -547,7 +546,7 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     //            (player_walls > 0 &&
     //             (unsigned int)player_walls >= stateNumWalls(!id, s))) {
     //   // Opponent is ahead or equal - consider walls
-      // return all_Children(id, s);
+    // return all_Children(id, s);
   } else {
     // We're ahead - focus on efficient movement
     return Smart_Move_Children(id, s);
