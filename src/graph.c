@@ -684,7 +684,6 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
   k += m;
 }
 
-
 // Builds a cyclic graph (likely a hexagonal lattice) by setting directional
 // edges in matrix t.
 void cyclic_graph(gsl_spmatrix_uint *t, unsigned int m) {
