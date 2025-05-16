@@ -24,28 +24,26 @@
 // ======================================================================
 
 struct journey_t {
-  vertex_t s, f;       // Start and finish vertices
-  size_t distance;     // Path length (number of steps)
-  vertex_t *path;      // Path as an array of vertices
+  vertex_t s, f;   // Start and finish vertices
+  size_t distance; // Path length (number of steps)
+  vertex_t *path;  // Path as an array of vertices
 };
 
 // ======================================================================
 // Global variables
 // ======================================================================
 
-unsigned int player_id;              // ID of the current player
-struct state_t *state;               // Current game state
-int num_obj;                         // Initial number of objectives
-int depth = 5;                       // Default search depth for Minimax
-int advers_placed_a_wall = 0;        // Flag to track if opponent placed a wall
+unsigned int player_id;       // ID of the current player
+struct state_t *state;        // Current game state
+int num_obj;                  // Initial number of objectives
+int depth = 5;                // Default search depth for Minimax
+int advers_placed_a_wall = 0; // Flag to track if opponent placed a wall
 
 // Special sentinel state to mark invalid or end-of-path states
 const struct state_t *sentinel = (const struct state_t *)0xdeadbeef;
 
 // Check if a state is the sentinel value
-int is_sentinel(const struct state_t *state) {
-  return (state == sentinel);
-}
+int is_sentinel(const struct state_t *state) { return (state == sentinel); }
 
 // ======================================================================
 // Journey Management Functions
@@ -103,8 +101,10 @@ struct journey_t *closestJourney(unsigned int id, struct state_t *s) {
     closest = makeJourney(start, objectives[0], stateMatrix(s));
 
     for (size_t i = 1; i < numObjectives; i++) {
-      struct journey_t *current = makeJourney(start, objectives[i], stateMatrix(s));
-      if (current && (closest == NULL || current->distance < closest->distance)) {
+      struct journey_t *current =
+          makeJourney(start, objectives[i], stateMatrix(s));
+      if (current &&
+          (closest == NULL || current->distance < closest->distance)) {
         if (closest)
           freeJourney(closest);
         closest = current;
@@ -154,8 +154,10 @@ int evaluate_state(struct state_t *s, int depth) {
   struct journey_t *aj = closestJourney(!player_id, s);
 
   if (!pj || !aj) {
-    if (pj) freeJourney(pj);
-    if (aj) freeJourney(aj);
+    if (pj)
+      freeJourney(pj);
+    if (aj)
+      freeJourney(aj);
     return 0;
   }
 
@@ -163,8 +165,8 @@ int evaluate_state(struct state_t *s, int depth) {
   int min_distance = (int)aj->distance;
   int distance_diff = min_distance - max_distance;
 
-  int objective_diff = (int)stateNumObj(!player_id, s) -
-                       (int)stateNumObj(player_id, s);
+  int objective_diff =
+      (int)stateNumObj(!player_id, s) - (int)stateNumObj(player_id, s);
 
   int obj_evolution = num_obj - (int)stateNumObj(player_id, s);
 
@@ -227,12 +229,7 @@ struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
     return NULL;
 
   struct accessibles_t *valid = accessibleFrom(
-    statePos(id, s),
-    stateDir(id, s),
-    statePos(!id, s),
-    1,
-    stateMatrix(s)
-  );
+      statePos(id, s), stateDir(id, s), statePos(!id, s), 1, stateMatrix(s));
 
   struct move_t *result = malloc((valid->l + 1) * sizeof(struct move_t));
   if (result == NULL) {
@@ -248,7 +245,8 @@ struct move_t *Smart_Move_Children(unsigned int id, struct state_t *s) {
     if (valid->v[i] == statePos(!id, s))
       continue;
 
-    // Prefer directions that align with or are close to the player's current direction
+    // Prefer directions that align with or are close to the player's current
+    // direction
     if (valid->d[i] == stateDir(id, s) ||
         valid->d[i] == next_dir(stateDir(id, s)) ||
         valid->d[i] == prev_dir(stateDir(id, s))) {
@@ -436,16 +434,19 @@ struct move_t *all_Children(unsigned int id, struct state_t *s) {
   }
 
   // Choose move generation strategy based on opponent's last action
-  struct move_t *moves = (advers_placed_a_wall == 1) ? Move_Children(id, s)
-                                                     : Smart_Move_Children(id, s);
+  struct move_t *moves = (advers_placed_a_wall == 1)
+                             ? Move_Children(id, s)
+                             : Smart_Move_Children(id, s);
 
   struct move_t *walls = Wall_Children(id, s); // Generate wall actions
 
   // Count valid moves and walls
   int count_moves = 0;
   int count_walls = 0;
-  for (int i = 0; moves[i].t != NO_TYPE; i++) count_moves++;
-  for (int i = 0; walls[i].t != NO_TYPE; i++) count_walls++;
+  for (int i = 0; moves[i].t != NO_TYPE; i++)
+    count_moves++;
+  for (int i = 0; walls[i].t != NO_TYPE; i++)
+    count_walls++;
 
   // Allocate space for all actions + final NO_TYPE
   struct move_t *all_moves =
@@ -480,13 +481,15 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
     return NULL; // Safety check
   }
 
-  struct journey_t *my_path = closestJourney(id, s);       // Our path
-  struct journey_t *opp_path = closestJourney(!id, s);      // Opponent's path
+  struct journey_t *my_path = closestJourney(id, s);   // Our path
+  struct journey_t *opp_path = closestJourney(!id, s); // Opponent's path
 
   // In case shortest path computation failed, fallback to all options
   if (!my_path || !opp_path) {
-    if (my_path) freeJourney(my_path);
-    if (opp_path) freeJourney(opp_path);
+    if (my_path)
+      freeJourney(my_path);
+    if (opp_path)
+      freeJourney(opp_path);
     return all_Children(id, s);
   }
 
@@ -525,16 +528,20 @@ struct move_t *Children(unsigned int id, struct state_t *s) {
 // The best-evaluated moves will be considered first in MinMax.
 void sort_states_by_value(struct move_t *moves, struct state_t *s,
                           unsigned int id, int depth) {
-  if (!moves) return;
+  if (!moves)
+    return;
 
   // Count how many moves are available
   int count = 0;
-  while (moves[count].t != NO_TYPE) count++;
-  if (count == 0) return;
+  while (moves[count].t != NO_TYPE)
+    count++;
+  if (count == 0)
+    return;
 
   // Allocate score array
   int *values = malloc(sizeof(int) * count);
-  if (!values) return;
+  if (!values)
+    return;
 
   for (int i = 0; i < count; i++) {
     // Ignore moves leading to illegal player positions
