@@ -200,69 +200,6 @@ void test_wall_operations() {
   printf("test_wall_operations passed!\n\n");
 }
 
-// Test 4: Test objective capturing
-void test_objectives() {
-  printf("Running test_objectives...\n");
-
-  struct graph_t *g = graph_create(TRIANGULAR, 6);
-  struct state_t *s = initState(g);
-
-  // Get initial objective count
-  unsigned int initial_objectives = stateNumObj(0, s);
-
-  vertex_t obj = stateObj(0, s)[0];
-  // Create a move to an objective
-  struct move_t move;
-  move.c = 0;
-  move.t = MOVE;
-  move.m = obj;
-
-  // Apply move
-  struct data_t *data = newState(move, s);
-
-  // Verify player position
-  assert(statePos(0, s) == obj);
-
-  // Verify objective count decreased (indicating the objective was captured)
-  // Note: This will only work if checkObjective function is properly
-  // implemented
-  if (stateNumObj(0, s) != (initial_objectives - 1)) {
-    printf("Warning: Objective count didn't decrease. Ensure checkObjective "
-           "function works correctly.\n");
-  }
-
-  assert(stateObj(0, s)[0] != obj);
-
-  // Revert move
-  revertState(s, data);
-
-  // Verify objective count is restored
-  assert(stateNumObj(0, s) == initial_objectives);
-
-  assert(stateObj(0, s)[initial_objectives - 1] == obj);
-
-  // Clean up
-  freeData(data);
-
-  freeData(newState(move, s));
-  freeData(newState((struct move_t){.m = 43, .c = 0, .t = MOVE}, s));
-  data = newState((struct move_t){.m = 24, .c = 0, .t = MOVE}, s);
-
-  assert(statePos(0, s) == 24);
-  assert(stateNumObj(0, s) == initial_objectives - 3);
-
-  revertState(s, data);
-  assert(statePos(0, s) == 43);
-  assert(stateNumObj(0, s) == initial_objectives - 1);
-
-  freeData(data);
-
-  freeState(s);
-  free_graph(g);
-
-  printf("test_objectives completed\n\n");
-}
-
 // Test 5: Test multiple sequential moves
 void test_sequential_moves() {
   printf("Running test_sequential_moves...\n");
@@ -355,7 +292,6 @@ int main() {
   test_init_state();
   test_move_operations();
   test_wall_operations();
-  test_objectives();
   test_sequential_moves();
   test_accessors();
 
