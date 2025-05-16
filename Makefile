@@ -39,10 +39,10 @@ strategy1.so: src/strategy1.c src/player.h common.o graph.o state.o
 strategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-strategy1_3.so: src/strategy1_3.c src/player.h common.o graph.o state.o
+killer.so: src/strategy1_3.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-MinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
+xMinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 MinMax_test: test/MinMax_test.c src/minmaxPlayer.c common.o graph.o
