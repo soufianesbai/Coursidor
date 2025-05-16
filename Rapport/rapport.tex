@@ -639,3 +639,215 @@ L’algorithme  \ref{algo:tsp}  suivant présente une implémentation dynamique 
 \label{algo:tsp}
 \KwIn{Un ensemble de sommets $V = \{v_1, v_2, \dots, v_{k}\}$, un graphe $G$, un sommet de départ $fr \in V$, un sommet d'arrivée $to \in V$}
 \KwOut{Le plus court chemin passant par chaque sommet de $V$, de $fr$ à $to$}
+
+$n \gets |V|$\;
+$C \gets \texttt{matrice}(2^n, n, +\infty)$\tcp*{initialiser toutes les valeurs à $\infty$}
+$parent \leftarrow \texttt{matrice}(2^n, n, -1)$\tcp*{initialiser  le tableau des parents}
+
+
+\For{$j \leftarrow 1$ \KwTo $n$}{
+  $C[\{v_j\}][j] \leftarrow d(fr, v_j, G)$ \tcp*{Initialiser les valeurs des singletons}
+}
+
+\For{chaque sous-ensemble $S \subseteq V$ tel que $|S| \geq 2$}{
+  \For{chaque sommet $j \in S$}{
+    \For{chaque sommet $i \in S$, $i \ne j$}{
+      $\left(C[S][j],parent[S][j]\right) \gets \texttt{handle}\left(C, S, j, i\right)$\;
+    }
+  }
+}
+
+$dernierSommet \gets \min_{v_j \in V} \bigl( C[V][j] + d(v_j, \text{to}, G) \bigr)$; 
+
+\Return \texttt{constructPath}$(parent,dernierSommet)]$\; 
+\caption{TSP partiel de $fr$ à $to$}
+\end{algorithm}
+
+
+\subsection{Addaptation et correction}
+
+Pour être compatibles avec les contraintes de notre projet, nous avons choisis d'adapter l’algorithme de Held-Karp, une solution dynamique classique au problème du voyageur de commerce (TSP). L’idée était de trouver le plus court chemin qui passe par tous les objectifs, en partant d’un point \(fr\) et en revenant à un point \(to\).\\
+
+Nous aurions pu construire un nouveau tableau d’objectifs en plaçant explicitement \(fr\) en début et \(to\) en fin pour rendre le problème plus compatible avec la version classique de l’algorithme (avec une modification pour éxiger qu'on commence par $fr$ et en finissant par $fr$). Mais cela aurait nécessité une allocation mémoire supplémentaire et une duplication des données fournies par le TAD \texttt{state}.\\
+
+Nous avons donc préféré adapter légèrement l’algorithme pour qu’il tienne compte de \(fr\) et \(to\) sans modifier le tableau existant. Dans notre version (algorithme~\ref{algo:tsp}), \(fr\) n’est pas inclus dans l’ensemble des sommets à parcourir. À la place, on initialise les coûts en calculant la distance entre \(fr\) et chaque sommet \(v\), ce qui permet de conserver la structure du Held-Karp tout en répondant aux spécificités du jeu.\\
+
+Ainsi, pour chaque sous-ensemble \(S\) et chaque sommet \(j \in S\), l’algorithme construit progressivement le chemin optimal, garantissant un résultat correct sans complexifier inutilement notre implémentation.
+
+
+\subsection{Analyse de la complexité}
+
+Au départ, nous pensions lancer l’algorithme une seule fois et stocker son résultat, puis le modifier à chaque ajout de mur. Finalement, en l’implémentant, nous avons constaté qu’il était très rapide à exécuter, car sa complexité est exponentielle uniquement par rapport au nombre d’objectifs — qui reste très limité dans notre jeu. \\
+
+Plus précisément, la complexité est en \(\mathcal{O}(n^2 \cdot 2^n \cdot C_d)\), où \(n\) est le nombre d’objectifs et \(C_d\) la complexité de calcul des distances (par exemple avec Dijkstra). Cela reste raisonnable tant que \(n\) est petit, ce qui est toujours le cas dans notre contexte. Cette approche s’est donc révélée suffisamment efficace pour être utilisée à chaque tour sans optimisation particulière.
+
+\subsection{Implémentation en C}
+
+Au début, nous avons envisagé de représenter une séquence de sommets par une structure contenant le couple \texttt{(array, index)} : un tableau contenant les sommets et un index permettant de localiser la position dans la matrice des coûts, une solution initiale qui était intuitive vue la formulation de l'algorithme.
+Cependant, cette approche s’est rapidement révélée inutilement complexe : les allocations et recherches dans le tableau étaient coûteuses en temps, et la gestion des nombreux sous-ensembles nécessaires à l’algorithme devenait trop lourde et complexe à manipuler.\\
+
+Après quelques recherches simples, nous avons finalement opté pour une solution beaucoup plus efficace : représenter chaque ensemble de sommets par un masque binaire (un \texttt{int} en C), où chaque bit correspond à la présence (1) ou l’absence (0) d’un sommet.\\
+
+Elle nous permet d’effectuer toutes les opérations classiques sur les ensembles \textbf{—} test d’appartenance, ajout, suppression \textbf{—} en temps constant grâce à des opérations bit à bit (AND, OR, SHIFT), ce qui est parfaitement adapté pour parcourir efficacement l’ensemble des sous-ensembles dans l’algorithme de Held-Karp.
+
+\subsubsection*{Test d'appartenance d’un sommet $element$ à un ensemble $sequent$ :}
+\begin{lstlisting}
+if (sequent & (1 << element))
+\end{lstlisting}
+
+\subsubsection*{Ajout d’un sommet $element$ à un ensemble $sequent$ :}
+\begin{lstlisting}
+sequent_with_element = sequent | (1 << element)
+\end{lstlisting}
+
+\subsubsection*{Suppression d’un sommet $element$ d’un ensemble $sequent$ :}
+\begin{lstlisting}
+sequent_without_element = sequent & ~(1 << element)
+\end{lstlisting}
+
+\subsection{Stratégie du joueur utilisant Held-Karp adpaté}
+
+Dans notre jeu, la solution de Held-Karp est exploitée par le joueur pour déterminer une séquence optimale de déplacements passant par tous les objectifs, dans un ordre quelconque, avant de revenir à sa position de départ.\\
+
+Connaissant à l’avance cet ordre, le joueur peut optimiser ses déplacements en effectuant, lorsque c’est pertinent, des sauts de 2 ou 3 cases. Cela permet de mieux gérer les déplacements, en validant certains objectifs à l’aller, d’autres au retour, tout en progressant vers les suivants.\\
+
+L’algorithme~\ref{algo:tsp-player} illustre comment le joueur utilise ce chemin pour choisir intelligemment sa prochaine action, en se basant sur la trajectoire globale calculée par l’algorithme~\ref{algo:tsp}.
+
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\label{algo:tsp-player}
+\KwIn{Etat du jeu $s$, id du joueur $id$}
+\KwOut{Un choix de déplacement optimale en exploitant l'algorithme \ref{algo:tsp}}
+
+$fr \gets statePos(id,s)$; \tcp*{position actuelle}
+
+$to \gets stateStart(id,s)$; \tcp*{position initiale}
+
+$tsp\_result \gets$ \texttt{solve\_tsp}(objectives, $G$, $fr$, $to$);\\
+
+$best \gets$ \texttt{bestMove}($tsp\_result$, $s$); \tcp*{choix de déplacement optimale}
+
+\Return \texttt{makeMove}($id$, $best$)
+\caption{TSP partiel de $fr$ à $to$}
+\end{algorithm}
+
+\subsubsection*{Une stratégie simplifiée mais efficace}
+
+Idéalement, un chemin optimal passant par tous les objectifs devrait tenir compte des déplacements disponibles à chaque étape, qui dépendent de la direction précédente du joueur. Cependant, intégrer cette contrainte directement dans l’algorithme de Held-Karp s’est avéré beaucoup plus complexe que prévu.\\
+
+En effet, cela impliquerait de mémoriser, pour chaque sous-ensemble visité, la direction par laquelle le joueur est arrivé — une information difficile à gérer, notamment lorsque la taille du sous-ensemble dépasse deux éléments, car il devient alors complexe d’identifier quel sommet était l’avant-dernier visité.  
+Et même si l’on parvenait à gérer cette information, l’intégration de cette logique dans les boucles internes de l’algorithme alourdirait considérablement sa structure et sa lisibilité.\\
+
+Pour contourner cette difficulté, nous avons préféré une approche plus simple tout en restant efficace. Nous utilisons l’algorithme de Held-Karp tel quel pour déterminer l’ordre optimal objectifs (en ne considérant pas les mouvements basés sur les directions). Puis,  un second algorithme (fonction \texttt{bestMove}) analyse les mouvements actuellement possibles, et choisit celui qui couvre le plus d'objectifs dans l'ordre fournis par notre version de Held-Karp.
+
+
+\section{Algorithme MinMax et élagage Alpha–Beta}
+\label{minmax}
+
+Dans Coursidor, la décision optimale du joueur repose sur l’exploration des états à venir afin d’anticiper les réponses de l’adversaire. L’algorithme MinMax permet de rechercher, jusqu’à une profondeur fixée, le coup maximisant la valeur de l'evaluation minimale que l’adversaire peut imposer.
+
+\subsection{Fonctionnement de l'algorithme et correction}
+
+L’algorithme MinMax explore récursivement l’arbre des états de jeu jusqu’à la profondeur $d$. À chaque nœud :
+
+\begin{itemize}
+\item MAX cherche à \emph{maximiser} la valeur renvoyée par la fonction d’évaluation.
+\item MIN cherche à \emph{minimiser} cette valeur.
+\item L’algorithme est symétrique entre MAX et MIN. L’usage systématique de la fonction \texttt{Children} qui génère les coups possibles à jouer à partie d'un état donné, couplé à la validation interne des coups, garantit que seules des actions légales sont prises en compte dans la simulation. Les conditions d’arrêt couvrent tous les cas terminaux (victoire, blocage, profondeur), assurant une exploration correcte et robuste.
+\end{itemize}
+
+\subsection{Implémentation}
+
+Dans notre implémentation, nous avons suivi la démarche suivante en nous basant sur deux fonctions clés :
+
+\begin{itemize}
+\item La fonction \texttt{MinMax(state\_t* s, int d, unsigned id, int alpha, int beta)} contenant l'implémentation de l'algorithme MinMax qui suit exactement le pseudocode donné ci-après.
+\item La fonction \texttt{Children(id, s)} utilisée pour générer les coups possibles à jouer à partir d'un état courant et la fonction \texttt{evaluate\_state} permettant d’évaluer les états de l'arbre lorsqu'on atteint des états feuilles de l'arbre.
+\end{itemize}
+
+\subsubsection*{Évolution cruciale de notre implémentation}
+
+Initialement, chaque appel récursif à \texttt{MinMax} dupliquait intégralement la structure \texttt{state\_t} représentant l’état du jeu. Cette approche entraînait une consommation mémoire élevée, particulièrement marquée dès les premières profondeurs de recherche.\\
+
+Pour remédier à cette surcharge, nous avons introduit la fonction \texttt{revertState} expliquée dans la section TAD \texttt{state}), en complément de \texttt{newState}. Désormais, un seul état de jeu \texttt{s} est utilisé tout au long de l'exploration. Chaque coup est simulé sur cet état via \texttt{newState}, et les modifications sont sauvegardées dans une structure \texttt{data\_t}, contenant uniquement les informations nécessaires au rollback. L’appel à \texttt{revertState} permet de revenir à l’état précédent à la fin de chaque branche de l’arbre d’exploration.\\
+
+Ce mécanisme permet une réduction significative de la mémoire utilisée et une exécution plus rapide grâce à la réutilisation des structures.
+
+\subsection{Principe de l’élagage Alpha–Beta}
+
+\begin{itemize}
+\item \textbf{Alpha} représente la meilleure borne inférieure du score que MAX peut garantir.
+\item \textbf{Beta} représente la meilleure borne supérieure du score que MIN peut garantir.
+\item L’élagage Alpha–Beta met à jour dynamiquement ces bornes et interrompt l’exploration dès qu’un sous-arbre ne peut plus modifier les bornes, garantissant que le résultat reste identique à un MinMax complet tout en réduisant drastiquement le nombre de nœuds visités.
+\end{itemize}
+
+\subsection{Pseudo-code MinMax}
+
+Voici le pseudo-code détaillé de l’algorithme MinMax avec élagage Alpha–Beta, tel qu’implémenté dans notre projet.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\KwIn{État du jeu $s$, profondeur $d$, joueur courant $p \in \{\text{MAX}, \text{MIN}\}$, bornes $\alpha, \beta$}
+\KwOut{Valeur d'évaluation du nœud courant}
+\uIf{($d=0$ \textbf{ou} état terminal)}{
+\Return $\texttt{evaluate\_state}(s,d)$;
+}
+\uIf{$p = \text{MAX}$}{
+$v \gets -\infty$;
+\For{chaque coup $m \in \texttt{Children}(\text{MAX}, s)$}{
+$d_m \gets \texttt{newState}(m, s)$;
+$v_m \gets \texttt{MinMax}(s, d - 1, \text{MIN}, \alpha, \beta)$;
+\texttt{revertState}(s, d_m);
+\texttt{freeData}(d_m);
+$v \gets \max(v, v_m)$; \\
+$\alpha \gets \max(\alpha, v)$;
+\If{$\alpha \ge \beta$}
+\quad \textbf{break};
+}
+\Return $v$;
+}
+\Else{
+$v \gets +\infty$;
+\For{chaque coup $m \in \texttt{Children}(\text{MIN}, s)$}{
+$d_m \gets \texttt{newState}(m, s)$;
+$v_m \gets \texttt{MinMax}(s, d - 1, \text{MAX}, \alpha, \beta)$;
+\texttt{revertState}(s, d_m);
+\texttt{freeData}(d_m);
+$v \gets \min(v, v_m)$; \\
+$\beta \gets \min(\beta, v)$;
+\If{$\alpha \ge \beta$}
+\quad \textbf{break};
+}
+\Return $v$;
+}
+\caption{MinMax avec élagage Alpha–Beta}
+\end{algorithm}
+
+\subsection{Complexité et améliorations}
+
+\begin{itemize}
+\item Dans notre implémentation initiale, la complexité brute de MinMax était de $O(b^d)$, avec $b$ le facteur de branchement (nombre de coups possibles), et $d$ la profondeur maximale de recherche.
+\item Pour améliorer cette complexité, nous avons introduit l’élagage Alpha–Beta, qui réduit cette complexité au cas idéal à $O(b^{d/2})$, en coupant les branches non prometteuses grâce à un tri préalable des coups.
+\item Dans notre cas, $b$ varie entre 6 et 13 (au maximum, placement de 6 murs autour de l'adversaire et 7 coups de mouvement valides sans retour en arrière pour minimiser le facteur de branchement), et $d$ est typiquement compris entre 6 et 8, ce qui permet un calcul en temps réel.
+\item Une autre amélioration majeure a été l’introduction de la fonction \texttt{sort\_children}, qui applique une évaluation rapide (profondeur nulle) sur les états fils et trie les coups dans l’ordre correspondant au joueur (pour le joueur \texttt{MAX}, elle trie les coups dans un ordre décroissant, et pour l'adversaire \texttt{MIN}, dans l'ordre croissant). Ainsi :
+\begin{itemize}
+\item les meilleurs coups sont explorés en premier pour chacun des joueurs,
+\item l’élagage Alpha–Beta devient bien plus efficace,
+\item dans le meilleur des cas, la complexité tend vers $O(b^{d/2})$ au lieu de $O(b^d)$ initialement.
+\end{itemize}
+\end{itemize}
+
+% --------------------------------------------------------------
+
+\section{Conclusion}
+
+Dans le cadre du projet de programmation Coursidor, nous avons pu mettre en œuvre et approfondir les compétences acquises au cours de l’année, notamment en matière de structures de données, d’algorithmique et de programmation modulaire.\\
+
+Tout au long du développement, nous avons été confrontés à des problématiques variées, comme la représentation du plateau sous forme de graphe, l’implémentation d’algorithmes de recherche de chemin, ou encore la gestion d’interactions complexes entre les joueurs et les règles du jeu. Ces défis nous ont poussés à réfléchir de manière rigoureuse et à concevoir des solutions efficaces et adaptées au contexte du projet.\\
+
+Au-delà des aspects techniques, ce projet nous a également permis de mieux appréhender la gestion d’un code structuré et évolutif, en organisant les différentes fonctionnalités de manière claire et modulaire. L’expérience acquise en matière de travail sur un projet long et en équipe de quatre a été très formatrice, tant sur le plan de l’organisation que sur celui de la persévérance face aux difficultés.
+
+
+
+\end{document}
