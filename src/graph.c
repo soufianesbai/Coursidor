@@ -657,7 +657,7 @@ void holey_graph(gsl_spmatrix_uint *t, unsigned int m) {
   }
   k += m + 1;
   for (unsigned int i = 0; i < m - 1; i++) {
-    int j = m+1;
+    int j = m + 1;
     gsl_spmatrix_uint_set(t, i + k, i + k + 1, E);
     gsl_spmatrix_uint_set(t, i + k + 1, i + k, W);
     gsl_spmatrix_uint_set(t, k + i, k - j + i, NW);

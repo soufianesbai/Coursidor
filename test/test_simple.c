@@ -49,15 +49,15 @@ void test_cyclic() {
   printf("OK\n");
 }
 
-void test_holey(){
+void test_holey() {
   printf("%s\t", __func__);
 
-  struct graph_t *graph1 = graph_create(2 , 6);
+  struct graph_t *graph1 = graph_create(2, 6);
   assert(graph1 != NULL);
   dotfile_holey("holey_m6.dot", graph1->t);
   free_graph(graph1);
 
-  struct graph_t *graph2 = graph_create(2 , 9);
+  struct graph_t *graph2 = graph_create(2, 9);
   assert(graph2 != NULL);
   dotfile_holey("holey_m9.dot", graph2->t);
   free_graph(graph2);
