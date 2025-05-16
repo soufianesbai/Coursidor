@@ -30,9 +30,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
-// Determines whether the player should move or place a wall based on
-// the distance to their closest objective compared to that of their opponent.
-enum move_type_t optimalChoice() {
+enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   if (!stateNumWalls(id, s) || stateNumObj(!id, s) > stateNumObj(id, s))
     return MOVE;
 
@@ -47,9 +45,7 @@ enum move_type_t optimalChoice() {
   return MOVE;
 }
 
-// Returns the best cell to move to by following the shortest path to the
-// objective, considering all possible moves allowed by the game rules.
-vertex_t optimalVertex() {
+vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t obj = closestObjective(id, s);
   vertex_t *shortest_path = shortestPath(
@@ -104,9 +100,7 @@ vertex_t optimalVertex() {
   return choice;
 };
 
-// Find a pair of edges to place a wall that would slow down
-// the opponent without blocking all possible paths.
-struct edge_t *optimalEdge() {
+struct edge_t *optimalEdge(unsigned int id, struct state_t *s) {
   gsl_spmatrix_uint *t = stateMatrix(s);
   vertex_t objective = closestObjective(!id, s);
   vertex_t *adversary_shortestPath =
@@ -158,37 +152,8 @@ struct edge_t *optimalEdge() {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move, s));
-  struct move_t next_move;
-  next_move.c = id;
-  enum move_type_t op_choice = optimalChoice();
-
-  if (op_choice == MOVE) {
-    vertex_t move = optimalVertex();
-    next_move.t = MOVE;
-    next_move.m = move;
-  } else if (op_choice == WALL) {
-    struct edge_t *e = optimalEdge();
-    if (e == NULL) {
-      vertex_t move = optimalVertex();
-      next_move.t = MOVE;
-      next_move.m = move;
-    } else {
-      next_move.t = WALL;
-      next_move.e[0] = e[0];
-      next_move.e[1] = e[1];
-      free(e);
-      printf(
-          "\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-          COLOR(id), LETTER(id), RESET_COLOR, next_move.e[0].fr,
-          next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
-    }
-  } else {
-    next_move.t = NO_TYPE;
-  }
-
-  freeData(newState(next_move, s));
-  return next_move;
+  return commonPlay(previous_move, id, s, optimalChoice, optimalVertex,
+                    optimalEdge);
 }
 
 /* Clean up the resources the player has been using. Is called once at

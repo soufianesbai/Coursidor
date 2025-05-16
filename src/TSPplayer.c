@@ -247,7 +247,7 @@ vertex_t bestChoice(vertex_t jmp, vertex_t dests[3], struct accessibles_t *acc,
 }
 
 // on supposant que le numObjectives >= 1
-vertex_t bestObjective(tsp_result_t result, unsigned int id,
+vertex_t bestMove(tsp_result_t result, unsigned int id,
                        struct state_t *s) {
   vertex_t dest = result.path[0];
   vertex_t dest1 =
@@ -359,25 +359,19 @@ vertex_t bestObjective(tsp_result_t result, unsigned int id,
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   tsp_result_t result =
       solve_tsp(stateObj(id, s), stateNumObj(id, s), stateMatrix(s));
-  // printf("Optimal TSP path: ");
-  // for (int i = 0; result.path[i] != UINT_MAX; i++) {
-  //   printf("%u ", result.path[i]);
-  // }
-  // printf("\nCost: %d\n", result.cost);
-  vertex_t to = bestObjective(result, id, s);
+  vertex_t to = bestMove(result, id, s);
   free(result.path);
   return to;
 }
 
+enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
+  id = id;
+  s = s;
+  return MOVE;
+}
+
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move, s));
-
-  vertex_t to = optimalVertex(id, s);
-
-  struct move_t next_move = makeMove(id, to);
-
-  freeData(newState(next_move, s));
-  return next_move;
+  return commonPlay(previous_move, id, s, optimalChoice, optimalVertex, NULL);
 }
 
 void finalize() { freeState(s); }

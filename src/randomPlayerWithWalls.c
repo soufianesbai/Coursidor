@@ -30,15 +30,11 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
-enum move_type_t optimalChoice(const struct move_t previous_move) {
-  // version simple : choisit 'MOVE' toujours
-  (void)previous_move;
+enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   return (stateNumWalls(id, s) && (rand() % 2)) ? WALL : MOVE;
 }
 
-vertex_t optimalVertex(const struct move_t previous_move) {
-  // version simple : renvoie un sommet accessible & vide
-  (void)previous_move;
+vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
   vertex_t choice;
   vertex_t *adversary_possibilities =
@@ -78,8 +74,7 @@ vertex_t optimalVertex(const struct move_t previous_move) {
   return statePos(id, s);
 }
 
-struct edge_t *optimalEdge(const struct move_t previous_move) {
-  (void)previous_move;
+struct edge_t *optimalEdge(unsigned int id, struct state_t *s) {
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
   vertex_t start = statePos(!id, s);
   gsl_spmatrix_uint *t = stateMatrix(s);
@@ -133,31 +128,8 @@ struct edge_t *optimalEdge(const struct move_t previous_move) {
  */
 
 struct move_t play(const struct move_t previous_move) {
-  freeData(newState(previous_move, s));
-
-  struct move_t next_move;
-  next_move.c = id;
-  enum move_type_t op_choice = optimalChoice(previous_move);
-
-  if (op_choice == MOVE) {
-    vertex_t op_vertex = optimalVertex(previous_move);
-    next_move.t = MOVE;
-    next_move.m = op_vertex;
-  } else if (op_choice == WALL) {
-    struct edge_t *e = optimalEdge(previous_move);
-    next_move.t = WALL;
-    next_move.e[0] = e[0];
-    next_move.e[1] = e[1];
-    free(e);
-    printf("\nPlayer %s%c%s has placed a wall between %u -- %u and %u -- %u\n",
-           COLOR(id), LETTER(id), RESET_COLOR, next_move.e[0].fr,
-           next_move.e[0].to, next_move.e[1].fr, next_move.e[1].to);
-  } else {
-    next_move.t = NO_TYPE;
-  }
-
-  freeData(newState(next_move, s));
-  return next_move;
+  return commonPlay(previous_move, id, s, optimalChoice, optimalVertex,
+                    optimalEdge);
 }
 
 /* Clean up the resources the player has been using. Is called once at

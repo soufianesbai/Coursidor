@@ -13,7 +13,7 @@ build: client server test
 format:
 	clang-format --style=file -i src/*.[ch] test/*.[ch]
 
-client:  tspPlayer.so MinMax.so #strategy1_3.so xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1.so 
+client:  tspPlayer.so killer.so xMinMax.so #xrandom_onlyMoves.so xrandom_MovesAndWalls.so strategy1_2.so strategy1.so 
 
 graph.o: src/graph.c src/graph.h
 	$(CC) -c -o $@ $< $(CFLAGS)
@@ -39,10 +39,10 @@ strategy1.so: src/strategy1.c src/player.h common.o graph.o state.o
 strategy1_2.so: src/strategy1_2.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-strategy1_3.so: src/strategy1_3.c src/player.h common.o graph.o state.o
+killer.so: src/strategy1_3.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
-MinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
+xMinMax.so: src/minmaxPlayer.c src/player.h common.o graph.o state.o
 	$(CC) -shared -o $@ $^ $(CFLAGS) $(LDFLAGS) -Wl,-Bsymbolic
 
 MinMax_test: test/MinMax_test.c src/minmaxPlayer.c common.o graph.o
