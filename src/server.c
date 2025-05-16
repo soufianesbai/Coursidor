@@ -194,7 +194,7 @@ int main(int argc, char *argv[]) {
   }
 
   char lib1[100] = "tspPlayer.so";
-  char lib2[100] = "MinMax.so";
+  char lib2[100] = "xMinMax.so";
 
   // After parsing options, expect exactly two player libraries
   if (optind + 2 == argc) {

@@ -136,7 +136,7 @@ void print_csr_arrays(const gsl_spmatrix_uint *t) {
 //   printf(" -> 0\n\n");
 // }
 
-// fonction qui retourne la direction (N,NE...) à partir de l'enum_dir
+// function that returns the direction (N, NE, ...) from the enum_dir
 const char *direction_to_string(enum dir_t dir) {
   switch (dir) {
   case NO_EDGE:
@@ -160,7 +160,7 @@ const char *direction_to_string(enum dir_t dir) {
   }
 }
 
-// fontion qui renvoie la direction entre deux sommets
+// function that returns the direction between two vertices
 enum dir_t get_direction(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return (gsl_spmatrix_uint_get(t, u, v));
 }
@@ -190,14 +190,14 @@ vertex_t *neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   size_t count = 0;
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     if (t->data[i] == WALL_DIR)
-      continue; // on ne prend pas en compte les murs
-    neighbors[count++] =
-        t->i[i]; // on récupère l'indice du ligne de chaque élement non nul
+      continue;                   // walls are not taken into account
+    neighbors[count++] = t->i[i]; // get the row index of each non-zero element
   }
   neighbors[count] = t->size1; // Indicate end of list
   return neighbors;
 }
 
+// returns the number of neighbors of a given vertex
 int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   vertex_t *neighbs = neighbors(u, t);
   int i = 0;
@@ -207,6 +207,7 @@ int num_neighbors(vertex_t u, gsl_spmatrix_uint *t) {
   return i;
 }
 
+// boolean that checks whether a vertex has a neighbor or not
 int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (size_t i = 0; i < t->size2; i++) {
     if (gsl_spmatrix_uint_get(t, u, i) == type) {
@@ -216,6 +217,7 @@ int has_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   return 0;
 }
 
+// return the neighbor of a vertex in a given direction
 vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   for (int i = t->p[u]; i < t->p[u + 1]; i++) {
     if (t->data[i] == type) {
@@ -225,11 +227,13 @@ vertex_t get_neighbor(vertex_t u, gsl_spmatrix_uint *t, enum dir_t type) {
   return t->size2;
 }
 
+// checks if two vertices are neighbors
 int areNeighbors(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   return gsl_spmatrix_uint_get(t, u, v) != NO_EDGE &&
          gsl_spmatrix_uint_get(t, u, v) != WALL_DIR;
 }
 
+// checks if the wall placement is valid
 int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t) {
 
   return (e[0].fr <= t->size1 && e[0].to <= t->size1 && e[1].fr <= t->size1 &&
@@ -241,6 +245,7 @@ int isValidWall(struct edge_t e[2], gsl_spmatrix_uint *t) {
           gsl_spmatrix_uint_get(t, e[1].fr, e[1].to) != NO_EDGE);
 }
 
+// placement of a wall
 struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
   struct move_t m;
   m.c = id;   // Player making the move
@@ -253,6 +258,8 @@ struct move_t makeWall(int id, vertex_t s, vertex_t f1, vertex_t f2) {
   m.e[1].to = f2;
   return m;
 }
+
+// move towards a given vertex
 struct move_t makeMove(int id, vertex_t to) {
   struct move_t m;
   m.c = id;   // Player making the move
@@ -260,6 +267,8 @@ struct move_t makeMove(int id, vertex_t to) {
   m.m = to;   // Target vertex for the move
   return m;
 }
+
+// checks if an action (move or wall) is valid
 int validAction(unsigned int id, struct move_t move, struct state_t *s) {
 
   if (move.c != id) {
@@ -311,7 +320,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
 
   for (size_t i = 0; i < n; i++) {
     dist[i] = SIZE_MAX;
-    parent[i] = -1; // nbr de sommets +1
+    parent[i] = -1;
   }
 
   dist[u] = 0;
@@ -339,7 +348,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
   }
 
   if (dist[v] == SIZE_MAX) {
-    // Aucun chemin trouvé
+    // No path found
     free(dist);
     free(parent);
     free(queue);
@@ -347,7 +356,7 @@ vertex_t *shortestPath(vertex_t u, vertex_t v, gsl_spmatrix_uint *t) {
     return NULL;
   }
 
-  // Reconstruire le chemin depuis v vers u
+  // Reconstruct the path from v to u
   size_t path_len = dist[v] + 1;
   vertex_t *path = malloc(path_len * sizeof(vertex_t));
   vertex_t temp = v;
@@ -467,7 +476,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   a->v = accessible;
   a->d = directions;
 
-  // Tableau pour savoir quels voisins ont déjà été ajoutés
+  // Array to track which neighbors have already been added
   vertex_t added[t->size1];
   for (size_t i = 0; i < t->size1; i++) {
     added[i] = 0;
@@ -487,7 +496,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
   }
   free(forward);
 
-  // 2. Recherche dans les directions +30° et -30° jusqu'à 2 sommets dans chaque
+  // 2. Search in the +30° and -30° directions up to 2 vertices in each
   // direction
   enum dir_t sides[2] = {next_dir(prevDir), prev_dir(prevDir)};
   for (int i = 0; i < 2; i++) {
@@ -505,7 +514,7 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
     free(side);
   }
 
-  // 3. Ajouter tous les voisins voisins restants non pris en compte
+  // 3. Add all remaining neighbors not yet considered
   for (int k = t->p[fr]; k < t->p[fr + 1]; k++) {
     if (t->data[k] == WALL_DIR)
       continue;
@@ -520,9 +529,9 @@ struct accessibles_t *accessibleFrom(vertex_t fr, enum dir_t prevDir,
     }
   }
 
-  // 4. Recherche des adversaires adjacents et possibilité de saut
+  // 4. Search for adjacent opponents and possible jump
   if (areNeighbors(fr, jmp, t)) {
-    // Trouver les cases adjacentes à l'adversaire
+    // Find the squares adjacent to the opponent
     for (int k = t->p[jmp]; k < t->p[jmp + 1]; k++) {
       if (t->data[k] == WALL_DIR)
         continue;
@@ -562,7 +571,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
 
   int *visited = calloc(n, sizeof(int));
   enum dir_t *dir_from =
-      malloc(n * sizeof(enum dir_t)); // pour garder la direction d'arrivée
+      malloc(n * sizeof(enum dir_t)); // to keep the arrival direction
   vertex_t *queue = malloc(n * sizeof(vertex_t));
   size_t front = 0, rear = 0;
 
@@ -595,7 +604,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
         dist[next] = dist[current] + 1;
         parent[next] = current;
 
-        // nouvelle direction
+        // new direction
         dir_from[next] = directions[i];
 
         queue[rear++] = next;
@@ -618,7 +627,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
     return (struct path_t){NULL, NULL, SIZE_MAX};
   }
 
-  // Reconstruire le chemin
+  // Reconstruct the path
   size_t len = dist[to] + 1;
   vertex_t *path = malloc(len * sizeof(vertex_t));
   enum dir_t *path_dir = malloc((len - 1) * sizeof(enum dir_t));
@@ -642,6 +651,7 @@ struct path_t shortestPath_GameRules(vertex_t nodes[3], enum dir_t start_dir,
   return (struct path_t){path, path_dir, len};
 }
 
+// frees the content of the path
 void freePathContent(struct path_t path) {
   if (path.path != NULL) {
     free(path.path);
@@ -831,12 +841,12 @@ void dotfile_cyclic(char *name, gsl_spmatrix_uint *t) {
 
   struct edge_t *arretes = edgesCompressed(t);
 
-  // Ajout des sommets
+  // Adding vertices
   for (vertex_t i = 0; i < t->size1; i++) {
     fprintf(file, "  %u;\n", i);
   }
 
-  // Ajout des arêtes
+  // Adding edges
   for (size_t i = 0; i < t->size1 * t->size1; i++) {
     if (arretes[i].to == t->size1)
       break;
@@ -944,6 +954,7 @@ int index(unsigned int value, unsigned int t[], int size) {
 //   }
 // }
 
+// Converts a vertex index to its corresponding position (q, r)
 pos point_to_pos(unsigned int v, int m) {
   pos p = {0, 0};
   unsigned int origins[2 * m - 1];
@@ -988,15 +999,21 @@ pos point_to_pos(unsigned int v, int m) {
   return p;
 }
 
+// Computes the Euclidean distance between two positions on the grid.
 double euclideenne(pos a, pos b) {
   int dq = a.q - b.q;
   int dr = a.r - b.r;
   return sqrt(dq * dq + dr * dr);
 }
 
+// Heuristic function estimating the distance between start and objective
+// vertices using Euclidean distance.
 double heuristique(vertex_t start, vertex_t objective, int m) {
   return euclideenne(point_to_pos(start, m), point_to_pos(objective, m));
 }
+
+// A smarter heuristic estimating distance between vertices using hex grid
+// properties and alternative path calculations.
 size_t heuristiqueSmart(vertex_t start, vertex_t objective, int m) {
   pos a = indexToPos(start, m);
   pos b = indexToPos(objective, m);

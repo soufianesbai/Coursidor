@@ -349,14 +349,12 @@ void test_heuristiqueM() {
   printf("OK\n");
 }
 
-int main() {
+void all_tests() {
   test_cyclic();
   test_graph_triangulaire();
   test_distance_et_shortestPath_Tringulaire();
   test_distance_et_shortestPath_Circulaire();
-  // test_valid_moves();
   test_point_to_pos();
   test_heuristiqueM();
   test_holey();
-  return 0;
 }

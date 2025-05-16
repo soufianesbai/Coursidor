@@ -31,6 +31,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
+// Always chooses the move type 'MOVE' (simple version)
 enum move_type_t optimalChoice(unsigned int i, struct state_t *t) {
   i = i;
   t = t;
@@ -38,6 +39,8 @@ enum move_type_t optimalChoice(unsigned int i, struct state_t *t) {
   return MOVE;
 }
 
+// Selects a random neighboring vertex to move to, avoiding the opponent's
+// position
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
   int i = 0;

@@ -30,10 +30,12 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   free_graph(graph);
 }
 
+// Chooses randomly between placing a wall or moving, if walls remain
 enum move_type_t optimalChoice(unsigned int id, struct state_t *s) {
   return (stateNumWalls(id, s) && (rand() % 2)) ? WALL : MOVE;
 }
 
+// Selects a random neighbor vertex to move to, avoiding the opponent's position
 vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   vertex_t *possibilities = neighbors(statePos(id, s), stateMatrix(s));
   vertex_t choice;
@@ -74,6 +76,8 @@ vertex_t optimalVertex(unsigned int id, struct state_t *s) {
   return statePos(id, s);
 }
 
+// Finds an edge adjacent to the opponent's position where placing a wall
+// still allows all objectives to be reachable
 struct edge_t *optimalEdge(unsigned int id, struct state_t *s) {
   struct edge_t *edges = (struct edge_t *)malloc(2 * sizeof(struct edge_t));
   vertex_t start = statePos(!id, s);
