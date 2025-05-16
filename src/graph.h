@@ -58,7 +58,7 @@ struct graph_t {
 
 // fonctions auxiliaires graph Triangulaire
 typedef struct {
-  int q, r; // q: column
+  int q, r;
 } pos;
 vertex_t posToIndex(pos p, int m);
 pos indexToPos(vertex_t k, int m);
